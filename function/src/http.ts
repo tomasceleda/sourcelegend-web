@@ -2,6 +2,25 @@
 export interface Req { method: string; path: string; query: URLSearchParams; headers: Record<string, string>; body: string }
 export interface Res { status: number; headers: Record<string, string>; body: string | Uint8Array }
 
+// A request as the host hands it over: `url` is a path or an absolute address, whose host is ignored.
+export function toReq(method: string, url: string, headers: Record<string, string | string[] | undefined>, body: string): Req {
+  const parsed = !url.startsWith('/') && URL.canParse(url) ? new URL(url) : new URL(`http://host/${url.replace(/^\//, '')}`);
+  let path = parsed.pathname;
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // a malformed escape stays as it came
+  }
+  const lowered: Record<string, string> = {};
+  for (const [name, value] of Object.entries(headers)) {
+    if (value === undefined) continue;
+    const key = name.toLowerCase();
+    const joined = Array.isArray(value) ? value.join(', ') : value;
+    lowered[key] = Object.hasOwn(lowered, key) ? `${lowered[key]}, ${joined}` : joined;
+  }
+  return { method: method.toUpperCase(), path, query: parsed.searchParams, headers: lowered, body };
+}
+
 const SECURITY_HEADERS = {
   'content-security-policy': "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   'x-content-type-options': 'nosniff',

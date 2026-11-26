@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { Deps, Op, Row, Table } from '../src/deps.ts';
+import { toReq } from '../src/http.ts';
 import type { Req } from '../src/http.ts';
 import { loadPages } from '../src/pages.ts';
 
@@ -92,23 +93,11 @@ export function memoryTable(): Table {
   };
 }
 
-function request(method: string, target: string, headers: Record<string, string>, body: string): Req {
-  const url = new URL(target, 'http://site.test');
-  let path = url.pathname;
-  try {
-    path = decodeURIComponent(path);
-  } catch {
-    // a malformed escape stays as it came
-  }
-  const lowered = Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]));
-  return { method, path, query: url.searchParams, headers: lowered, body };
-}
-
 export function get(path: string, headers: Record<string, string> = {}): Req {
-  return request('GET', path, headers, '');
+  return toReq('GET', path, headers, '');
 }
 
 export function post(path: string, form: Record<string, string>, headers: Record<string, string> = {}): Req {
   const all = { 'content-type': 'application/x-www-form-urlencoded', ...headers };
-  return request('POST', path, all, new URLSearchParams(form).toString());
+  return toReq('POST', path, all, new URLSearchParams(form).toString());
 }

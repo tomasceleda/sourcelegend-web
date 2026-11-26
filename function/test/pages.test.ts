@@ -95,6 +95,9 @@ test('the home page says what is sent and stored', async () => {
     'mailto:support@example.com',
     'removes your registration',
     'under a tag no longer tied to you',
+    'It sends Aitee Creative s.r.o., which runs this site,',
+    'Aitee Creative s.r.o., IČO 28872738, Voskovcova 1075/51, 152 00 Praha 5',
+    'href="/license"',
   ]) {
     assert.ok(html.includes(words), words);
   }

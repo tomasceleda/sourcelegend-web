@@ -98,6 +98,9 @@ What Code Story sends and stores · License · support@…
   `function/pages/_frame.html` (the head, the header with its navigation, the footer, both themes), and one body per page,
   `function/pages/<name>.html`. The first build has one body, `home.html`, shown at `/`. Adding a page later is adding a
   file and a navigation entry in the frame; no route or Terraform change.
+- **The license page** (2026-11-26): the footer's *License* is the page `/license` (`license.html`), the text of
+  [the license design](2026-11-26-license-design.md) with the site's address filled in. It is reached from the footer only,
+  not the navigation.
 - A page's name is lowercase letters, digits and `-`. `install.sh`, `latest.json`, `early.json`, `d`, `api`, `assets` and
   Azure's own `.auth` are taken by the contract and can never be page names; the route for pages matches only a name with a
   body file.
@@ -187,6 +190,9 @@ What Code Story sends and stores · License · support@…
   is used for (support, news about versions, matching installs to the person) and that a mail to the support address removes
   the registration, while the install records stay until they expire, under a tag no longer tied to the person *(user
   decision, 2026-11-26)*. The owner removes a row by hand in the portal; there is no admin page.
+- **Who keeps it.** Aitee Creative s.r.o. runs the site and keeps the data above *(user decision, 2026-11-26; the license
+  design)*. The page names it with its IČO and address, and its sentence on what is sent says the app sends to it; the
+  product's three other texts (install script, Settings, license) change with it, which is the owner's step there.
 - The page's text about what is sent and stored is one of the four places the product promises it (the page, the install
   script, the app's Settings, the license); the four must say the same.
 

@@ -198,10 +198,12 @@ test('the hidden website field filled in: the sent page, no mail, no entry', asy
   assert.deepEqual(await deps.pending.list(''), []);
 });
 
-test('an Origin of another site is 403; no Origin, or the site its own, is accepted', async () => {
+test('an Origin of another site, or null, is 403; no Origin, or the site its own, is accepted', async () => {
   const { deps } = clocked();
   const evil = await ask(deps, 'jan@example.com', {}, { Origin: 'https://evil.example' });
   assert.equal(evil.status, 403);
+  // What a browser sends from a page under referrer-policy no-referrer, or from a sandboxed frame.
+  assert.equal((await ask(deps, 'jan@example.com', {}, { Origin: 'null' })).status, 403);
   assert.deepEqual(deps.sent, []);
   assert.equal((await ask(deps, 'a@example.com')).status, 200);
   assert.equal((await ask(deps, 'b@example.com', {}, { Origin: 'https://site.test' })).status, 200);

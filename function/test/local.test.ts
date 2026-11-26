@@ -59,8 +59,14 @@ async function start(dir: string, ...args: string[]): Promise<Runner> {
       check();
     });
   const exited = new Promise<never>((_, reject) => child.on('exit', (code) => reject(new Error(`the runner exited with ${code}`))));
-  const base = await Promise.race([waitFor(() => true), exited]);
-  return { base, lines, waitFor, stop: () => child.kill() };
+  try {
+    const base = await Promise.race([waitFor(() => true), exited]);
+    return { base, lines, waitFor, stop: () => child.kill() };
+  } catch (err) {
+    // No runner is handed back, so nobody else would stop it.
+    child.kill();
+    throw err;
+  }
 }
 
 function events(lines: string[]): { event: string; props: Record<string, string> }[] {
@@ -142,7 +148,7 @@ describe('the local runner, signed out', () => {
     assert.equal(res.status, 401);
   });
 
-  test('a request with Host: evil.example gets pages and mails naming the configured base', async () => {
+  test('a request with Host: evil.example gets pages and mails naming the configured base; the link registers', async () => {
     const page = await rawRequest(`${runner.base}/`, 'GET', { host: 'evil.example' });
     assert.equal(page.status, 200);
     assert.ok(page.body.includes(`curl -fsSL ${runner.base}/install.sh | sh`));
@@ -163,14 +169,12 @@ describe('the local runner, signed out', () => {
     assert.equal(mail.to, 'jan@example.com');
     assert.match(mail.body, new RegExp(`${runner.base.replace(/\./g, '\\.')}/api/confirm\\?t=[0-9a-f]{32}`));
     assert.ok(!mail.body.includes('evil.example'));
-  });
 
-  test("the mail's link registers the address", async () => {
-    const line = await runner.waitFor((l) => l.includes('"mail"'));
-    const link = /http:\S+\/api\/confirm\?t=[0-9a-f]{32}/.exec(JSON.parse(line).mail.body)![0];
-    const res = await fetch(link);
-    assert.equal(res.status, 200);
-    assert.ok((await res.text()).includes('Registered as jan@example.com'));
+    // The mail's link registers the address.
+    const link = /http:\S+\/api\/confirm\?t=[0-9a-f]{32}/.exec(mail.body)![0];
+    const confirmed = await fetch(link);
+    assert.equal(confirmed.status, 200);
+    assert.ok((await confirmed.text()).includes('Registered as jan@example.com'));
   });
 });
 

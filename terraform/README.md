@@ -1,0 +1,220 @@
+# The Azure side of Code Story's site
+
+Everything here is the owner's to run: `az login`, `terraform apply`, registering the OAuth apps, publishing the Function,
+uploading a release and `terraform destroy`. The builder only checked the files with `terraform init -backend=false`, `fmt` and
+`validate`; nothing here has run against Azure yet.
+
+## 1. What `apply` creates
+
+In one resource group, `<prefix>-site`:
+
+- **The release storage account** `<prefix>files`: no anonymous read and no shared keys. It holds the private container
+  `releases` (the files a release uploads) and the tables `people` (registrations) and `pending` (typed addresses waiting for
+  their confirmation).
+- **The Function app** `<prefix>-site` on a Flex Consumption plan (`<prefix>-plan`), Node 24, with its own storage account
+  `<prefix>host` (the host's leases and the deployed package, nothing of the site's data), App Service Authentication with the
+  providers you configured, and a system-assigned identity. That identity may: ask for the delegation key that signs download
+  links (*Storage Blob Delegator* on the release account), read the container (*Storage Blob Data Reader*), read and write the
+  two tables (*Storage Table Data Contributor*) and send mail (the custom role `<prefix>-mail-sender`). Nothing else.
+- **Mail:** a Communication Services resource `<prefix>-mail`, its email service `<prefix>-email` and the Azure-managed sender
+  domain (or `sender_domain`), linked to each other.
+- **Records:** a Log Analytics workspace `<prefix>-logs` keeping `retention_days` days, Application Insights `<prefix>-insights`
+  on it, and seven saved searches in the category *Code Story*.
+- **For you:** *Storage Blob Data Contributor* on the `releases` container, so the upload lines below work.
+
+**It costs money on your subscription**, all of it usage-based and small at this scale: the Function's executions and memory
+time (it scales to zero, with no always-ready instance), the two storage accounts, Log Analytics ingestion and the retention past
+the free days (365 days by default, so a year of installs stays countable), and each mail sent. Check the Azure pricing pages
+for today's numbers.
+
+## 2. The commands
+
+From this folder, `terraform/`:
+
+```sh
+az login
+cp terraform.tfvars.example terraform.tfvars   # then fill it in; it is gitignored, never commit it
+terraform init
+terraform apply
+```
+
+`terraform.tfvars` and the state file (`terraform.tfstate`, also gitignored) hold the OAuth secrets and the host storage's key.
+Keep both on your machine only.
+
+Then publish the Function's code with the lines `terraform output -raw publish` prints, run from the repository's root:
+
+```sh
+npm --prefix function install            # once
+npm --prefix function run package        # builds function/dist/site.zip
+az functionapp deployment source config-zip -g <prefix>-site -n <prefix>-site --src function/dist/site.zip
+```
+
+Publish again after every change to `function/`. A change to the `.tf` files or to `terraform.tfvars` takes another
+`terraform apply`, which doesn't republish the code.
+
+The values to fill in:
+
+| Variable | What |
+|---|---|
+| `subscription_id` | `az account show --query id -o tsv` |
+| `location` | an Azure region that offers the Flex Consumption plan, for example `westeurope` |
+| `data_location` | where Communication Services keeps its data at rest: `Europe` by default |
+| `prefix` | 3 to 12 lowercase letters and digits; the site is `https://<prefix>-site.azurewebsites.net`, and the storage account names `<prefix>files` and `<prefix>host` must be free in all of Azure |
+| `support_email` | the address the page names for support and for removing a registration |
+| `github_…`, `google_…`, `microsoft_…` | from the OAuth apps (section 3); a provider left empty has no button |
+| `sender_domain` | empty: the Azure-managed domain, which needs no DNS (your own domain is deferred) |
+| `retention_days` | 30 to 730; 365 by default |
+| `mail_per_hour` | the site's cap on confirmation mails per hour; 10, the Azure-managed domain's own limit |
+
+The first `apply` needs no OAuth app: leave the six provider values empty, apply, register the apps with the `base` output, then
+fill them in and apply again.
+
+## 3. Registering each OAuth app
+
+`<base>` is the `base` output (`terraform output -raw base`). Each provider calls back to
+`<base>/.auth/login/<provider>/callback`. Only a person's identity is asked for; no access to repositories, mail or files.
+
+**GitHub** (github.com, *Settings → Developer settings → OAuth Apps → New OAuth App*; an OAuth app, not a GitHub App):
+
+- Application name: Code Story; Homepage URL: `<base>`; Authorization callback URL: `<base>/.auth/login/github/callback`.
+- *Generate a new client secret*.
+- The Client ID goes into `github_client_id`, the secret into `github_client_secret`. Terraform asks for the scope `user:email`,
+  so the Function can read the account's primary verified address even when the profile hides it.
+
+**Google** (Google Cloud console, a project of its own):
+
+- *Google Auth Platform* (the OAuth consent screen): app name, support email, audience *External*, the scopes `openid`, `email`
+  and `profile` only. Publish it (*In production*); in *Testing* only the test users you list can sign in.
+- *Clients → Create client*, type *Web application*: Authorized JavaScript origin `<base>`; Authorized redirect URI
+  `<base>/.auth/login/google/callback`.
+- The Client ID goes into `google_client_id`, the Client secret into `google_client_secret`.
+
+**Microsoft** (Microsoft Entra admin center, *App registrations → New registration*):
+
+- Supported account types: *Accounts in any organizational directory and personal Microsoft accounts*.
+- Redirect URI: platform *Web*, `<base>/.auth/login/aad/callback`.
+- *Certificates & secrets → New client secret*; copy its Value at once, it isn't shown again. Note when it expires: a new one
+  then goes into `terraform.tfvars` and another `apply`.
+- *Token configuration → Add optional claim*, token type *ID*: `email` and `xms_edov` (whether Microsoft has verified the
+  address). Without them a work account is registered with no email.
+- The Application (client) ID goes into `microsoft_client_id`, the secret's Value into `microsoft_client_secret`. Terraform signs
+  in through `https://login.microsoftonline.com/common/v2.0`, so any organisation's and personal accounts are taken.
+
+## 4. Publishing a release
+
+The product's release script builds into its `dist/` folder and uploads nothing. Upload with the lines
+`terraform output -raw upload` prints, `<dist>` being that `dist/` folder and `<version>` the version just built:
+
+```sh
+az storage blob upload-batch --auth-mode login --account-name <prefix>files -d releases -s <dist> --pattern "codestory-<version>.tar.gz"
+az storage blob upload-batch --auth-mode login --account-name <prefix>files -d releases -s <dist> --pattern "*.sh" --overwrite
+az storage blob upload-batch --auth-mode login --account-name <prefix>files -d releases -s <dist> --pattern "*.json" --overwrite
+```
+
+In this order: the package first, so a version file never names a package that isn't there yet. The package line has no
+`--overwrite`, so a version's package, once uploaded, never changes under the checksum the version files give; and it names this
+version's package only, since `dist/` keeps the earlier ones and `az` stops at a blob that already exists. The role that lets you
+upload can take a few minutes to arrive after the first `apply`; a 403 right after it is that.
+
+## 5. The checks by hand after the first `apply`
+
+None of this can be tested without Azure. Each check says what to look at and what to do if it fails.
+
+1. **The page and the install script.** `<base>/` shows the home page, not the Functions welcome page (the setting
+   `AzureWebJobsDisableHomepage` hides that one). `curl -sI <base>/install.sh` answers a redirect to a blob address with a
+   signature, and `curl -fsSL <base>/install.sh` gets the file. *Fallback:* a 500 with "Something went wrong" means the app
+   started but a setting or a role is missing: the Function's log (Application Insights, *Failures* or `traces`) names it. A
+   failure to sign the link names the delegation key: check *Storage Blob Delegator* on `<prefix>files` for the app's identity
+   (role assignments can take a few minutes to arrive).
+2. **The authentication settings.** In the portal, the app's *Authentication* page shows the providers you configured, *Allow
+   unauthenticated access*, and the token store on. Each button on the page signs in and comes back to the page with the install
+   line. *Fallback:* if the Flex Consumption plan refused the settings, the older consumption plan takes them: switch
+   `function.tf` to `azurerm_linux_function_app` on a `Y1` plan.
+3. **A made-up sign-in is refused.** The Function trusts the `x-ms-client-principal` header only because App Service
+   Authentication removes one a client sends. This check is essential:
+
+   ```sh
+   p=$(printf '{"auth_typ":"github","claims":[{"typ":"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier","val":"1"}]}' | base64 | tr -d '\n')
+   curl -s -o /dev/null -w '%{http_code}\n' -H "x-ms-client-principal: $p" <base>/api/register
+   ```
+
+   It must print `401`. Authentication is enabled even with no provider configured, so this holds then too; check it again
+   after any change to the providers. *Fallback:* if it prints `200`, take the site down (`az functionapp stop`) until
+   `/api/register` checks the session itself by asking `<base>/.auth/me` with the request's cookie.
+4. **The ticked box survives the sign-in.** Tick *news*, sign in, and look at your row in the `people` table (section 6): `news`
+   is `true`. *Fallback:* a nonce kept in the `pending` table, carried through the sign-in in place of the box's value.
+5. **The verified email of each provider.** A GitHub account whose email is private is registered with its primary verified
+   address: this needs the token store, which hands the Function the GitHub token. A personal Microsoft account and a work
+   account of another organisation are each registered with the right email, or with none when Microsoft hasn't verified it.
+   *Fallbacks:* no email for GitHub means no token reached the Function: the token store on Flex Consumption may need a blob
+   container (`token_store_sas_setting_name`, a SAS address, which the keyless release account can't give; the host account
+   can). No email for Microsoft: check the optional claims `email` and `xms_edov`; if sign-in itself fails, tick *ID tokens*
+   under the app registration's *Authentication*.
+6. **The confirmation mail.** Type an address into the form: the mail arrives, look in the spam folder too, from
+   `DoNotReply@…azurecomm.net`, sent by the app's identity with the custom role `<prefix>-mail-sender`. *Fallback:* if the send
+   is refused for want of a permission, assign the narrowest built-in role that sends (*Communication and Email Service Owner*)
+   on `<prefix>-mail` in place of the custom one. The Azure-managed domain also limits the checks on a mail's status to 20 an
+   hour; if the log shows mails failing with status 429 while they still arrive, the Function's wait for the send's result
+   spends that limit, and the mail adapter should stop waiting once the service has accepted the mail.
+7. **Where an event is placed.** Open `<base>/`, then in the Log Analytics workspace run
+   `AppEvents | where Name == "page" | take 10`: the event is there under its name, with `page` in `Properties`. Look at
+   `ClientCountryOrRegion`, `ClientStateOrProvince`, `ClientCity` and `ClientIP`. The Function sends its custom events with no
+   client address, so Application Insights will likely place them at the Function's own Azure region, not the visitor's country
+   and city. Whatever is found, make the page's sentence about location true ("This site stores the country and city your
+   address maps to, not the address", in `function/pages/home.html`): if the events hold the Function's region, the sentence
+   must change, and it changes in the product's three other places too (the install script, the app's Settings and the
+   license). That is the owner's change, made in all four at once.
+8. **A cold start.** Leave the site alone until the app has scaled to zero (an idle hour is plenty; the app's
+   *Metrics* show the instance count), then
+   time `curl -fsSL -o /dev/null -w '%{time_total}\n' <base>/install.sh` and look for its `install` event in `AppEvents`. Loading
+   `applicationinsights` 3.x alone costs about 1 to 1.6 seconds. If the wait disappoints, or the event is missing (an event
+   that isn't sent within 2 seconds is dropped so the install goes on), the levers are: an always-ready instance (`always_ready`
+   in `function.tf`; it costs money every hour), `applicationinsights` 2.x, or a small `fetch` to the ingestion endpoint in
+   place of the package. The owner's choice.
+9. **The product's install script against the real address, once:** `curl -fsSL <base>/install.sh | sh` on a clean machine,
+   after a first release is uploaded (section 4), and then `codestory update`. Each request shows up in `AppEvents`.
+
+The `apply` also warns (a `check` block) if Azure gave the app a host name other than `<prefix>-site.azurewebsites.net`, since
+the pages and mails use that address: then set `base` in `main.tf` to the `base` output and apply again.
+
+## 6. Looking a person up, and removing one
+
+- **Looking up.** In the portal, `<prefix>files` → *Storage browser* → *Tables* → `people`. His registration is the row keyed
+  `t:<tag>`, holding his name, email, providers, `news` and tag; find it by his email or name. Then run the saved search
+  *Installs and last seen per tag* (Log Analytics → *Logs* → *Queries* → *Code Story*) and find his tag in it, and his aliases'
+  tags if the row lists any. A saved search without its own time filter takes the time range picked above the query, *Last 24
+  hours* at first: widen it.
+- **Removing.** In the `people` table, delete every row that points to him: his `t:<tag>` row, a `t:` row whose `aliasOf` is his
+  tag, and the `e:` row (his email) and `i:` rows (one per provider sign-in) whose `tag` is his tag. The `e:` and `i:` keys are
+  encoded, so find those rows by their `tag` column. The `pending` table's rows for an address he typed go by themselves
+  within 30 days. His events stay, under a tag nobody owns any more.
+
+## 7. Removing it all
+
+```sh
+terraform destroy
+```
+
+It removes the resource group with everything in it: the releases, the registrations and the records. The custom role and the
+role assignments go with it. The OAuth apps stay where you registered them; delete them there.
+
+## Notes from the build
+
+Where the provider's documentation (azurerm 5.15.0) differed from the plan, the documentation was followed:
+
+- **azurerm 5.x, not 4.x.** 5.15.0 is the newest release; the plan, written from memory, said 4.x. Two of 5.0's changes show
+  here: the provider no longer registers Azure resource providers on its own, so `main.tf` lists the six this needs; and
+  Communication Services' `data_location` is now required, so it is a variable (`Europe` by default).
+- **`azurerm_function_app_flex_consumption` takes `auth_settings_v2`**, so the Flex Consumption plan stays; the `Y1` fallback
+  isn't needed unless Azure itself refuses (check 2).
+- **Application Insights' connection string** goes in `site_config.application_insights_connection_string`, as the documentation
+  asks; the provider writes it as the setting `APPLICATIONINSIGHTS_CONNECTION_STRING`, the name `config.ts` reads.
+- **The host's own storage account uses its key** (`StorageAccountConnectionString`, the documentation's example). With the
+  identity instead, the provider (5.15.0) still writes an `AzureWebJobsStorage` connection string with an empty key. That account
+  holds no data of the site's; the release account stays keyless.
+- **Node 24:** Flex Consumption offers Node 22, 24 and 26 (preview); 24 is the newest that isn't a preview, and the code is built
+  for it.
+- **The upload's package line** names `codestory-<version>.tar.gz`: `az storage blob upload-batch` defaults to no overwrite and
+  stops with an error at a blob that already exists, and `dist/` keeps the earlier packages.
+- **The Azure-managed domain's limits** are 5 mails a minute and 10 an hour, as `mail_per_hour` assumed, and 20 status checks an
+  hour (check 6).

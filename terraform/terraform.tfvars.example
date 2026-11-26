@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars (gitignored) and fill in. Never commit the copy: it holds the OAuth secrets.
+
+subscription_id = ""
+location        = "westeurope"
+data_location   = "Europe"
+prefix          = ""
+support_email   = ""
+
+# A provider left empty has no sign-in button. terraform/README.md says where each value comes from.
+github_client_id        = ""
+github_client_secret    = ""
+google_client_id        = ""
+google_client_secret    = ""
+microsoft_client_id     = ""
+microsoft_client_secret = ""
+
+# Empty: the Azure-managed sender domain, which needs no DNS.
+sender_domain = ""
+
+retention_days = 365
+mail_per_hour  = 10

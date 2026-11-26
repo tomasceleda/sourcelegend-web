@@ -27,6 +27,11 @@ time (it scales to zero, with no always-ready instance), the two storage account
 the free days (365 days by default, so a year of installs stays countable), and each mail sent. Check the Azure pricing pages
 for today's numbers.
 
+**No cap on scale-out.** Terraform sets no `maximum_instance_count`, so the provider sets its default, 100 instances, and
+the app scales out that far: a flood of requests is served, and billed. To cap it, add
+`maximum_instance_count = <n>` to `azurerm_function_app_flex_consumption.site` in `function.tf` and apply; requests past the
+cap then wait or fail. The owner's choice; none is set.
+
 ## 2. The commands
 
 From this folder, `terraform/`:
@@ -59,9 +64,9 @@ The values to fill in:
 | `subscription_id` | `az account show --query id -o tsv` |
 | `location` | an Azure region that offers the Flex Consumption plan, for example `westeurope` |
 | `data_location` | where Communication Services keeps its data at rest: `Europe` by default |
-| `prefix` | 3 to 12 lowercase letters and digits; the site is `https://<prefix>-site.azurewebsites.net`, and the storage account names `<prefix>files` and `<prefix>host` must be free in all of Azure |
+| `prefix` | 3 to 12 lowercase letters and digits; the site is `https://<prefix>-site.azurewebsites.net`, so `<prefix>-site` must be free as an azurewebsites.net host name, and the storage account names `<prefix>files` and `<prefix>host` must be free in all of Azure |
 | `support_email` | the address the page names for support and for removing a registration |
-| `github_…`, `google_…`, `microsoft_…` | from the OAuth apps (section 3); a provider left empty has no button |
+| `github_…`, `google_…`, `microsoft_…` | from the OAuth apps (section 3); a provider left empty has no button, and an id without its secret stops the `apply` |
 | `sender_domain` | empty: the Azure-managed domain, which needs no DNS (your own domain is deferred) |
 | `retention_days` | 30 to 730; 365 by default |
 | `mail_per_hour` | the site's cap on confirmation mails per hour; 10, the Azure-managed domain's own limit |
@@ -106,15 +111,23 @@ The product's release script builds into its `dist/` folder and uploads nothing.
 `terraform output -raw upload` prints, `<dist>` being that `dist/` folder and `<version>` the version just built:
 
 ```sh
-az storage blob upload-batch --auth-mode login --account-name <prefix>files -d releases -s <dist> --pattern "codestory-<version>.tar.gz"
-az storage blob upload-batch --auth-mode login --account-name <prefix>files -d releases -s <dist> --pattern "*.sh" --overwrite
-az storage blob upload-batch --auth-mode login --account-name <prefix>files -d releases -s <dist> --pattern "*.json" --overwrite
+az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/codestory-<version>.tar.gz -n codestory-<version>.tar.gz
+az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/install.sh -n install.sh --overwrite
+az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/early.json -n early.json --overwrite
+az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/latest.json -n latest.json --overwrite
 ```
 
-In this order: the package first, so a version file never names a package that isn't there yet. The package line has no
-`--overwrite`, so a version's package, once uploaded, never changes under the checksum the version files give; and it names this
-version's package only, since `dist/` keeps the earlier ones and `az` stops at a blob that already exists. The role that lets you
-upload can take a few minutes to arrive after the first `apply`; a 403 right after it is that.
+In this order: the package first, so a version file never names a package that isn't there yet, and the version files last. Each
+line names its file, so nothing else in `dist/` goes up: not the earlier packages, and not a test build in `dist/draft/`. The
+package line has no `--overwrite`, so a version's package, once uploaded, never changes under the checksum the version files
+give; `az` stops with `ResourceExistsError` if it is already there.
+
+- **A plain or an early release** (`npm run release`, `npm run release -- --early`): all four lines. An early release leaves
+  `dist/latest.json` as the site has it, so uploading it again changes nothing.
+- **A promote** (`npm run release -- --promote`) builds nothing and changes only `latest.json`: run the `latest.json` line alone.
+  The package is already on the site, and its line would stop at it.
+
+The role that lets you upload can take a few minutes to arrive after the first `apply`; a 403 right after it is that.
 
 ## 5. The checks by hand after the first `apply`
 
@@ -139,8 +152,11 @@ None of this can be tested without Azure. Each check says what to look at and wh
    ```
 
    It must print `401`. Authentication is enabled even with no provider configured, so this holds then too; check it again
-   after any change to the providers. *Fallback:* if it prints `200`, take the site down (`az functionapp stop`) until
-   `/api/register` checks the session itself by asking `<base>/.auth/me` with the request's cookie.
+   after any change to the providers. *Fallback:* if it prints `200`, the request was taken for a GitHub sign-in with the id
+   `1` and has already made a registration. Take the site down (`az functionapp stop`) until `/api/register` checks the session
+   itself by asking `<base>/.auth/me` with the request's cookie, and delete the rows it made in the `people` table (section 6:
+   the `t:` row whose `providers_json` holds `{"provider":"github","id":"1"}`, and the `i:` row whose `tag` is that row's
+   tag).
 4. **The ticked box survives the sign-in.** Tick *news*, sign in, and look at your row in the `people` table (section 6): `news`
    is `true`. *Fallback:* a nonce kept in the `pending` table, carried through the sign-in in place of the box's value.
 5. **The verified email of each provider.** A GitHub account whose email is private is registered with its primary verified
@@ -214,7 +230,8 @@ Where the provider's documentation (azurerm 5.15.0) differed from the plan, the 
   holds no data of the site's; the release account stays keyless.
 - **Node 24:** Flex Consumption offers Node 22, 24 and 26 (preview); 24 is the newest that isn't a preview, and the code is built
   for it.
-- **The upload's package line** names `codestory-<version>.tar.gz`: `az storage blob upload-batch` defaults to no overwrite and
-  stops with an error at a blob that already exists, and `dist/` keeps the earlier packages.
+- **The upload lines** name each file with `az storage blob upload`, not `upload-batch` with a pattern: a pattern's `*` also
+  matches across `/`, so it would take the test build in `dist/draft/` too, and without `--overwrite` it stops at the earlier
+  packages `dist/` keeps.
 - **The Azure-managed domain's limits** are 5 mails a minute and 10 an hour, as `mail_per_hour` assumed, and 20 status checks an
   hour (check 6).

@@ -6,9 +6,10 @@ output "base" {
 output "upload" {
   description = "Uploads a release: <dist> is the product's dist/ folder, <version> the version just built. The package goes first, so a version file never names a package that isn't there yet."
   value       = <<-EOT
-    az storage blob upload-batch --auth-mode login --account-name ${azurerm_storage_account.files.name} -d ${azurerm_storage_container.releases.name} -s <dist> --pattern "codestory-<version>.tar.gz"
-    az storage blob upload-batch --auth-mode login --account-name ${azurerm_storage_account.files.name} -d ${azurerm_storage_container.releases.name} -s <dist> --pattern "*.sh" --overwrite
-    az storage blob upload-batch --auth-mode login --account-name ${azurerm_storage_account.files.name} -d ${azurerm_storage_container.releases.name} -s <dist> --pattern "*.json" --overwrite
+    az storage blob upload --auth-mode login --account-name ${azurerm_storage_account.files.name} -c ${azurerm_storage_container.releases.name} -f <dist>/codestory-<version>.tar.gz -n codestory-<version>.tar.gz
+    az storage blob upload --auth-mode login --account-name ${azurerm_storage_account.files.name} -c ${azurerm_storage_container.releases.name} -f <dist>/install.sh -n install.sh --overwrite
+    az storage blob upload --auth-mode login --account-name ${azurerm_storage_account.files.name} -c ${azurerm_storage_container.releases.name} -f <dist>/early.json -n early.json --overwrite
+    az storage blob upload --auth-mode login --account-name ${azurerm_storage_account.files.name} -c ${azurerm_storage_container.releases.name} -f <dist>/latest.json -n latest.json --overwrite
   EOT
 }
 

@@ -108,4 +108,12 @@ resource "azurerm_function_app_flex_consumption" "site" {
       token_store_enabled = true
     }
   }
+
+  lifecycle {
+    # A client id without its secret would show a button whose sign-in fails. Whether a secret is empty isn't secret.
+    precondition {
+      condition     = alltrue([for p in local.providers : nonsensitive(local.secrets[p] != "")])
+      error_message = "A provider has its client id set but its client secret empty. Fill in both in terraform.tfvars, or empty both to leave the provider out."
+    }
+  }
 }

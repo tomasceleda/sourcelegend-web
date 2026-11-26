@@ -15,7 +15,7 @@ export interface Registration {
 
 type People = Pick<Deps, 'people' | 'now' | 'token'>;
 type Found = { reg: Registration; etag: string | undefined };
-type Done = { reg: Registration; made: boolean };
+export type Done = { reg: Registration; made: boolean };
 
 const TRIES = 5;
 const TAG_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';

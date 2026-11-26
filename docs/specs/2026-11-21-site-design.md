@@ -140,6 +140,10 @@ What Code Story sends and stores · License · support@…
   link `<base>/api/confirm?t=<token>`. Opening the link makes or finds the registration by its email, exactly as a sign-in does.
   - The link works until it expires, any number of times (mail scanners open links before people do, and confirming twice
     changes nothing). Asking again for the same address sends the same link again.
+  - Opening the link confirms it, whoever opens it: the person, his mail scanner, or the person a signed-in requester typed
+    the address of. A link asked for while signed in adds the address to the requester's registration, and the news answer
+    is the requester's. Accepted: the worst outcome is an address subscribed to news it didn't ask for *(user decision,
+    2026-11-26)*.
   - The form's answer is always "We sent a link to …", whether the address is registered or not.
   - Limits (builder's call): one mail per address per 10 minutes, a cap on mails per hour overall (so a script can't use up the
     mail service's quota), the fields' lengths capped, a hidden field that bots fill in. No CAPTCHA until abuse shows.

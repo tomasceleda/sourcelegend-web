@@ -382,7 +382,7 @@ loop. The stored session replays every step and view with the failing stand-in. 
 - Views of a step other than the stored ones are drawn on request (a *Draw* button); clips 1–3 need none of them.
 - The look: the diagram's card text is too small to read at page scale (the shape reads); some icons are empty boxes because
   this machine lacks an emoji/symbol font; the frames show no pointer, so the capture draws one; collapsing the sidebar keeps
-  the product's name "Code Story" out of the frames; the clip that cuts the wait says so in a band drawn over the frame.
+  the product's own name out of the frames; the clip that cuts the wait says so in a band drawn over the frame.
 
 
 ### The demo session on Polly #1579, 2026-11-24
@@ -404,17 +404,21 @@ recorded again from it with no Claude call: `clip-ask.gif` 0.25 MB, `clip-real-d
 
 ## The name
 
-- The pages say **SourceLegend** *(user decision, 2026-11-22: "the probably best product name for now")*, for three reasons the
-  owner gave: a legend explains the map, a legend is a story, and it sounds like legendary. The first is used in the motto;
-  the other two may appear once in the longer text, not more.
+- The product is **SourceLegend** *(user decision, 2026-11-22: "the probably best product name for now")*, at the domain
+  **sourcelegend.ai** *(user decision, 2026-11-26)*, for three reasons the owner gave: a legend explains the map, a legend is a
+  story, and it sounds like legendary. The first is used in the motto; the other two may appear once in the longer text, not
+  more.
+- Code Story was its working name, and every occurrence of it is renamed, the text about what is sent and stored included
+  *(user decision, 2026-11-26)*.
 - The name appears in the pages as one value the Function fills in, like the base address, so a later change is one edit
   *(builder's call)*.
-- **Not checked:** whether the name is free (domains, trademarks, same-name projects). The product's market note checked seven
-  other names and not this one. Looking it up sends the name to outside services, so it waits for the owner's word.
-- **Not decided:** whether the product itself is renamed. Until it is, the install line, `codestory register` and the text
-  about what is sent and stored keep the product's wording word for word (the footer link still reads "What Code Story sends and
-  stores"), while the header, the title and the presentation's own text say SourceLegend. The page carries one sentence that
-  links the two names (for example "SourceLegend installs as `codestory`"); its wording is the owner's.
+- **The product's own names follow later** *(user decision, 2026-11-26: the product has unmerged branches)*. Until the product
+  is renamed, the site keeps its command (`codestory register`, `codestory update`), its settings (`CODESTORY_*`) and its file
+  names (`codestory-<version>.tar.gz`, `codestory.db`) as they are, since an install line or the capture uses them as they
+  are. The page carries one sentence that links the two names (for example "SourceLegend installs as `codestory`") while they
+  differ; its wording is the owner's.
+- **The domain is not wired yet.** The site's address is still the Function app's own, `https://<prefix>-site.azurewebsites.net`
+  (the install design, *The page*). Pointing sourcelegend.ai at it, and the support and sender addresses on it, are open below.
 
 ## What changes in the install design
 
@@ -450,6 +454,7 @@ Steps 2 and 3 do not depend on each other; the capture's trial can start before 
 1. The motto (two candidates above) and the title of the uses section.
    Anything about using the product well that the product's documents do not say; the articles' texts are read by the owner.
    When the From Claude Code article goes public (it waits for the plugin).
-2. The name check, and whether the product is renamed.
+2. The name is settled (SourceLegend, sourcelegend.ai, 2026-11-26). Still open: the product's own rename (its command, settings
+   and file names) and pointing sourcelegend.ai at the site.
 3. Settled on 2026-11-22: the demo pull request (Polly #1511, replaced by #1579 on 2026-11-24), the dependencies of `capture/`, the word to run `generate`
    once for the trial, and its clips (1, 2 and 3).

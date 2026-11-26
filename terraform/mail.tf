@@ -26,7 +26,7 @@ resource "azurerm_communication_service_email_domain_association" "mail" {
 resource "azurerm_role_definition" "mail_sender" {
   name        = local.role_name
   scope       = azurerm_resource_group.site.id
-  description = "Sends mail through the Code Story site's Communication Services resource."
+  description = "Sends mail through the SourceLegend site's Communication Services resource."
   permissions {
     actions = [
       "Microsoft.Communication/CommunicationServices/Read",

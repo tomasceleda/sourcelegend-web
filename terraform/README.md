@@ -1,4 +1,4 @@
-# The Azure side of Code Story's site
+# The Azure side of SourceLegend's site
 
 Everything here is the owner's to run: `az login`, `terraform apply`, registering the OAuth apps, publishing the Function,
 uploading a release and `terraform destroy`. The builder only checked the files with `terraform init -backend=false`, `fmt` and
@@ -22,7 +22,7 @@ In one resource group, `<prefix>-site`:
 - **Mail:** a Communication Services resource `<prefix>-mail`, its email service `<prefix>-email` and the Azure-managed sender
   domain (or `sender_domain`), linked to each other.
 - **Records:** a Log Analytics workspace `<prefix>-logs` keeping `retention_days` days, Application Insights `<prefix>-insights`
-  on it, and seven saved searches in the category *Code Story*.
+  on it, and seven saved searches in the category *SourceLegend*.
 - **For you:** *Storage Blob Data Contributor* on the `releases` container, so the upload lines below work.
 
 **It costs money on your subscription**, all of it usage-based and small at this scale: the Function's executions and memory
@@ -84,7 +84,7 @@ fill them in and apply again.
 
 **GitHub** (github.com, *Settings → Developer settings → OAuth Apps → New OAuth App*; an OAuth app, not a GitHub App):
 
-- Application name: Code Story; Homepage URL: `<base>`; Authorization callback URL: `<base>/.auth/login/github/callback`.
+- Application name: SourceLegend; Homepage URL: `<base>`; Authorization callback URL: `<base>/.auth/login/github/callback`.
 - *Generate a new client secret*.
 - The Client ID goes into `github_client_id`, the secret into `github_client_secret`. Terraform asks for the scope `user:email`,
   so the Function can read the account's primary verified address even when the profile hides it.
@@ -230,7 +230,7 @@ the pages and mails use that address: then set `base` in `main.tf` to the `base`
 
 - **Looking up.** In the portal, `<prefix>files` → *Storage browser* → *Tables* → `people`. His registration is the row keyed
   `t:<tag>`, holding his name, email, providers, `news` and tag; find it by his email or name. Then run the saved search
-  *Installs and last seen per tag* (Log Analytics → *Logs* → *Queries* → *Code Story*) and find his tag in it, and his aliases'
+  *Installs and last seen per tag* (Log Analytics → *Logs* → *Queries* → *SourceLegend*) and find his tag in it, and his aliases'
   tags if the row lists any. A saved search without its own time filter takes the time range picked above the query, *Last 24
   hours* at first: widen it.
 - **Removing.** In the `people` table, delete every row of his, all of them: his `t:<tag>` row; every `t:` row whose

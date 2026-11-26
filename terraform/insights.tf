@@ -92,9 +92,9 @@ locals {
 
 resource "azurerm_log_analytics_saved_search" "site" {
   for_each                   = local.searches
-  name                       = "codestory-${each.key}"
+  name                       = "sourcelegend-${each.key}"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.site.id
-  category                   = "Code Story"
+  category                   = "SourceLegend"
   display_name               = each.value.title
   query                      = each.value.query
 }

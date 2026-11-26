@@ -1,6 +1,6 @@
-# Code Story's site
+# SourceLegend's site
 
-The public side of Code Story: the pages that present the product and install it, the registration, the download links and the
+The public side of SourceLegend, at sourcelegend.ai: the pages that present the product and install it, the registration, the download links and the
 record of installs and use. The product lives in `/workspace/codestory` and is closed source: this repository holds none of its
 source, and nothing of this repository goes into a release.
 
@@ -11,10 +11,23 @@ The site has two halves:
   [docs/plans/2026-11-21-site.md](docs/plans/2026-11-21-site.md). The product relies on *The site and its contract* in
   `/workspace/codestory/docs/superpowers/specs/2026-11-21-package-design.md`; where it and this repository's design differ, the
   **contract** wins.
-- **The presentation**: what Code Story is good for, feature highlights, videos and short animations. Its structure is open: it
+- **The presentation**: what SourceLegend is good for, feature highlights, videos and short animations. Its structure is open: it
   gets brainstormed and prototyped, then designed in its own spec under `docs/specs/`, before any of it is built.
 
 State on 2026-11-22: no code and no commit yet.
+
+## The name
+
+The product is **SourceLegend**, at the domain **sourcelegend.ai** (owner's decision, 2026-11-26). *Code Story* and `codestory`
+were its working name: rename every occurrence you meet to SourceLegend (`sourcelegend` in lowercase). Leave only what still has to match something real:
+
+- **The product's own names**, until the owner renames the product (it has unmerged branches): its folder `/workspace/codestory`,
+  its command (`codestory register`, `codestory update`), its settings (`CODESTORY_*`) and its file names
+  (`codestory-<version>.tar.gz`, `codestory.db`). The product's texts (install script, Settings, license) also still say Code
+  Story; what is sent and stored is promised in four places, so the owner renames them there.
+- **This repository's folder**, `/workspace/codestory-site`.
+
+The domain is not wired yet: the site still answers at `https://<prefix>-site.azurewebsites.net`.
 
 ## Product sources for the presentation
 
@@ -26,8 +39,8 @@ Read them in `/workspace/codestory`, which is read-only from here:
 - `specs/diagram_features.md`: how the diagram behaves.
 - `specs/decisions.md`: D1–D52, the record of what is built and what is deferred. Present as a feature only what it records as
   built; `ideas.md` and deferred items are wishes.
-- `docs/research/2026-10-22-market-and-name.md` and `2026-10-18-prior-art.md`: competitors and positioning. The market note also
-  advises renaming before going public, so the public name is still the owner's question.
+- `docs/research/2026-10-22-market-and-name.md` and `2026-10-18-prior-art.md`: competitors and positioning. Their names are
+  from before the rename (*The name*, below).
 
 ## Screenshots, videos and animations
 

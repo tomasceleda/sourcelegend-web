@@ -1,13 +1,13 @@
-# Code Story's site: the page, registration, downloads and tracking
+# SourceLegend's site: the page, registration, downloads and tracking
 
-Design, 2026-11-21. This repository (`codestory-site`) is the public side of Code Story: the page people install from, the
+Design, 2026-11-21. This repository (`codestory-site`) is the public side of SourceLegend: the page people install from, the
 registration, the download links and the record of installs and use. The product itself lives in the `codestory` repository and
 is closed source; nothing of it is here, and nothing of this repository is in a release (user decision, 2026-11-21: the page and
 the infrastructure have their own repository). The decisions are recorded in the product's `specs/decisions.md`, D51.
 
 ## Intent
 
-A developer opens one page, copies one line and installs Code Story. Anyone can download. Someone who registers gets a tagged
+A developer opens one page, copies one line and installs SourceLegend. Anyone can download. Someone who registers gets a tagged
 install, support by email and new versions first, and the owner can see who installed and who still uses it, without running
 anything per tester.
 
@@ -73,7 +73,7 @@ address, `https://<name>.azurewebsites.net`, which is the `<base>` of this docum
 ## The page
 
 ```
-Code Story                                   [what it does, a screenshot]
+SourceLegend                                   [what it does, a screenshot]
 
 Install
   curl -fsSL https://…/install.sh | sh                                   [Copy]
@@ -90,7 +90,7 @@ Register: support, and new versions first    (optional)
   → curl -fsSL 'https://…/install.sh?ref=k7f3q' | sh -s -- k7f3q         [Copy]
     Already installed?  codestory register k7f3q
 
-What Code Story sends and stores · License · support@…
+What SourceLegend sends and stores · License · support@…
 ```
 
 - **The site will have more pages** (user decision, 2026-11-21): features, docs, videos and the like come later, and the
@@ -112,9 +112,10 @@ What Code Story sends and stores · License · support@…
 - Every page view is recorded as a *page* event with the page's name, like the other routes' events (no cookie).
 - Not decided, for when they are written: where videos are hosted (an embed from a video site brings that site's cookies,
   which the "no analytics" promise would have to mention), and whether docs stay hand-written HTML or are made from Markdown.
-- Its address is the Function app's own for now (user decision, 2026-11-21: no subdomain needed). A domain of the owner's, if
-  ever wanted, is added to the Function app; old install lines keep working because the Azure address stays.
-- The support address is a Terraform variable filled in by the owner. The page's text about Code Story is drafted by the builder
+- Its address is the Function app's own for now (user decision, 2026-11-21: no subdomain needed). The owner's domain is
+  sourcelegend.ai (user decision, 2026-11-26), not wired yet; it is added to the Function app, and old install lines keep
+  working because the Azure address stays.
+- The support address is a Terraform variable filled in by the owner. The page's text about SourceLegend is drafted by the builder
   from the product's `specs/spec0.md` for the owner to edit.
 
 ## Registering
@@ -258,6 +259,6 @@ docs/specs/   this design
 
 1. The Azure points listed under *The host as code* can only be checked on the real subscription; each has a fallback that
    doesn't change what a tester sees (a custom role, a nonce for the checkbox, the handler's own check of the identity).
-2. Deferred by the owner: the newsletter, the sender address on his own domain, the page on his own domain, and the further
+2. Deferred by the owner: the newsletter, the sender address on his own domain (sourcelegend.ai), the page on that domain, and the further
    pages (features, docs, videos) with their two open points above.
-3. The page's text about Code Story, and the support address (a variable).
+3. The page's text about SourceLegend, and the support address (a variable).

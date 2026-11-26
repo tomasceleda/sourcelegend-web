@@ -22,7 +22,7 @@ const TOKEN = /^[0-9a-f]{32}$/;
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const COUNTER_DAYS = 2;
-const SUBJECT = 'Your Code Story install line';
+const SUBJECT = 'Your SourceLegend install line';
 
 const latestKey = (email: string, link: string | null) => `e:${encodeKey(email)}:${link === null ? '-' : encodeKey(link)}`;
 const tokenKey = (token: string) => `t:${token}`;
@@ -177,7 +177,7 @@ async function markSent(deps: Deps, key: string, token: string): Promise<void> {
 
 function mailBody(base: string, token: string): string {
   return [
-    'Someone asked for a Code Story install line for this address.',
+    'Someone asked for a SourceLegend install line for this address.',
     'Open this link to get it:',
     '',
     `${base}/api/confirm?t=${token}`,

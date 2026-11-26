@@ -1,5 +1,5 @@
 {
-  "name": "codestory-site-function",
+  "name": "sourcelegend-site-function",
   "private": true,
   "type": "module",
   "main": "dist/src/index.js",

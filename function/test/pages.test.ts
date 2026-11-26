@@ -62,7 +62,7 @@ test('GET / is the home page with the install line, the support address and the 
   assert.ok(html.includes('curl -fsSL https://site.test/install.sh | sh'));
   assert.ok(html.includes('Needs Linux, macOS or WSL, git and Claude Code.'));
   assert.ok(html.includes('support@example.com'));
-  assert.ok(html.includes('<title>Code Story</title>'));
+  assert.ok(html.includes('<title>SourceLegend</title>'));
   assert.ok(!html.includes('{{'), 'no placeholder is left');
   assert.deepEqual(deps.recorded, [{ kind: 'page', props: { page: 'home' } }]);
 });
@@ -134,13 +134,13 @@ test('the first build shows no navigation', async () => {
 });
 
 test('a second page is served inside the frame with its title, and the navigation shows its one link', async () => {
-  const pages = tempSite({ 'features.html': '<!-- title: Features · Code Story -->\n<h1>Features</h1>\n<p>Write to {{support}}.</p>\n' });
+  const pages = tempSite({ 'features.html': '<!-- title: Features · SourceLegend -->\n<h1>Features</h1>\n<p>Write to {{support}}.</p>\n' });
   const deps = fakeDeps({ pages });
   const res = await route(get('/features'), deps);
   assert.equal(res.status, 200);
   assert.equal(res.headers['content-security-policy'], "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   const html = body(res);
-  assert.ok(html.includes('<title>Features · Code Story</title>'));
+  assert.ok(html.includes('<title>Features · SourceLegend</title>'));
   assert.ok(html.includes('<h1>Features</h1>'));
   assert.ok(html.includes('<p>Write to support@example.com.</p>'));
   assert.ok(html.includes('<link rel="stylesheet" href="/assets/site.css">'), 'inside the frame');
@@ -292,7 +292,7 @@ test('GET /license is the license inside the frame, with the site address filled
   const res = await route(get('/license'), deps);
   assert.equal(res.status, 200);
   const html = body(res);
-  assert.ok(html.includes('<title>License · Code Story</title>'));
+  assert.ok(html.includes('<title>License · SourceLegend</title>'));
   for (const words of [
     'Copyright (c) 2026 Tomáš Čeleda',
     'free of charge, for any purpose',

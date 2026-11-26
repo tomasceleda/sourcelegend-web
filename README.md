@@ -1,6 +1,6 @@
-# Code Story's site
+# SourceLegend's site
 
-The public side of Code Story: the page that presents and installs it, the registration, the download links and the record of
+The public side of SourceLegend: the page that presents and installs it, the registration, the download links and the record of
 installs and use. One Azure Function app serves it all; the product calls it at `<base>/install.sh`, `<base>/latest.json`,
 `<base>/early.json` and `<base>/d/<file>`. The product itself is closed source and lives elsewhere: nothing of this repository goes
 into a release.

@@ -57,11 +57,11 @@ test('a request mails the link once, answers with the sent page and registers no
   assert.equal(deps.sent.length, 1);
   const mail = deps.sent[0]!;
   assert.equal(mail.to, 'jan@example.com');
-  assert.equal(mail.subject, 'Your Code Story install line');
+  assert.equal(mail.subject, 'Your SourceLegend install line');
   const { token } = linkIn(mail);
   assert.equal(
     mail.body,
-    'Someone asked for a Code Story install line for this address.\n' +
+    'Someone asked for a SourceLegend install line for this address.\n' +
       'Open this link to get it:\n' +
       '\n' +
       `https://site.test/api/confirm?t=${token}\n` +

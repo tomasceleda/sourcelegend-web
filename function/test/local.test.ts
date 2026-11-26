@@ -14,13 +14,13 @@ import { fakeDeps } from './fakes.ts';
 
 const RUNNER = join(import.meta.dirname, '../scripts/local.ts');
 const PACKAGE = 'codestory-0.1.0-linux-x64.tar.gz';
-const INSTALL_SH = '#!/bin/sh\necho "installing Code Story"\n';
+const INSTALL_SH = '#!/bin/sh\necho "installing SourceLegend"\n';
 
 interface Runner { base: string; lines: string[]; waitFor(match: (line: string) => boolean): Promise<string>; stop(): void }
 
 // A release folder: the install script, the two version files and a 1 kB package.
 function releaseDir(): { dir: string; sha256: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'codestory-local-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sourcelegend-local-'));
   const pkg = randomBytes(1024);
   const sha256 = createHash('sha256').update(pkg).digest('hex');
   writeFileSync(join(dir, PACKAGE), pkg);

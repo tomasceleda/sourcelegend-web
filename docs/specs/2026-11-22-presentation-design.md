@@ -78,7 +78,7 @@ Text on the left, clip on the right; the clip takes about two thirds of the widt
 bigger as it was")*. On a 1366×768 screen everything in this sketch is visible without scrolling.
 
 ```
-SourceLegend                                              Features · Install
+SourceLegend                                               Features · Install
 ┌───────────────────────────┬──────────────────────────────────────────────┐
 │ Agents write the code.    │                                              │
 │ You read the legend.      │                                              │
@@ -176,79 +176,92 @@ to the owner. The pages follow it for structure and look; where it and this docu
 ### Features
 
 *(User decision, 2026-11-25: "at this moment the features section in artifact is too fragmented. let's use this structure",
-the structure being the *Features* part of [../ideas.md](../ideas.md). It replaces the eleven teasers in five groups and the
+the structure being the *Features* part of [../ideas.md](../ideas.md); and 2026-11-26: "update the mockup to match this
+description", after a first version that reordered and renamed it. It replaces the eleven teasers in five groups and the
 eleven feature pages of 2026-11-22.)*
 
 Features has two levels: a **summary** page with one teaser per feature, and one **article** per feature. There are five
-features, the owner's:
+features, in the owner's order and under the owner's titles:
 
-| # | Article | Page | Teaser clip |
+| # | Article | Page | Teaser |
 |---|---|---|---|
 | 1 | Sessions and the main chat | `feature-sessions` | clip 1 |
 | 2 | Pull requests and git diffs | `feature-diffs` | clip 2 |
-| 3 | Issues | `feature-issues` | clip 9 |
-| 4 | From Claude Code (the owner's "MCP") | `feature-mcp` | clip 12, once it can be recorded |
-| 5 | How it works | `how-it-works` | none: a list of its points |
+| 3 | How it works | `how-it-works` | the article's picture, no clip |
+| 4 | Issues | `feature-issues` | clip 9 |
+| 5 | MCP | `feature-mcp` | clip 12, once it can be recorded |
 
 - **The summary** (`features.html`): the teasers stacked, each a wide clip with its text beside it, alternating sides, never
-  side by side *(user decision, 2026-11-22: "these are diagrams, they take space")*. A teaser is the article's title, two
-  sentences, three points that name what the article covers, and a link to the article. It ends with the honest line: one
-  person, on your machine, C# and TypeScript.
-- **The order** on the summary puts *How it works* last, as a block without a clip *(builder's call; the owner's notes list it
-  third)*. The navigation keeps its *How it works* link, which goes to the same article.
+  side by side *(user decision, 2026-11-22: "these are diagrams, they take space")*. A teaser is the article's title, one or
+  two sentences, the article's sections as points, and a link to the article. It ends with the honest line: one person, on
+  your machine, C# and TypeScript.
+- The navigation keeps its *How it works* link, which goes to the same article *(builder's call)*.
 - **An article** has a link back to the summary, the title, a lead sentence, its sections, and links to the previous and the
   next article. A section holds its text and, where there is one, a clip with a caption beside it. In the mockup the articles
   are placeholders: the sections are set, the text is to be written from `docs/features_summary.md` and `specs/decisions.md`
   and read by the owner.
 
-The sections of each article are the owner's notes; the clip in each is the builder's placing.
+The sections of each article are the owner's notes, one section per line of the notes and nothing added; the clip in each is
+the builder's placing.
 
 1. **Sessions and the main chat.**
    - *Organised into sessions.*
-   - *1. Start a session by asking a question.* Clip 1 (about a change), clip 5 (about code that is already there). Links to
-     the diff article, to Issues ("you can add a code review") and to From Claude Code.
-   - *2. See the diagrams.* The story is organised into steps; each step can have several diagrams. *Dig deeper* (clip 3),
-     *Ask AI* (clip 11: a thread on an item; comments have no article of their own), a line that in a change the diagrams
-     show the diff (link to the diff article), *Go to the code* (clips 6 and 7).
+   - *1. Start a session by asking a question.* Clip 1. Links to the diff article, to Issues ("you can add a code review")
+     and to MCP ("or you can start directly from claude").
+   - *2. See the diagrams.* The main story is organised into steps; each step can have multiple diagrams. Then the owner's
+     four: *Dig deeper* (clip 3), *Ask AI* (clip 11: a thread on an item; comments have no article of their own), *See the
+     diffs in the diagrams* (clip 2, with a link to the diff article), *Go to the code* (clip 6).
    - *3. Ask follow-up questions.* Clip 4. The session is extended; "there can be multiple walkthroughs if needed" is the
      owner's line and is checked against the product before it is written.
-2. **Pull requests and git diffs.** *Start a session on a pull request* (select it, or describe it in the prompt: D48's *PR…*
-   and *Find*); *Select a branch and what it is diffed against* (D48); *The diff in the diagrams* (clip 2; D32, D34);
-   *Configure branches and diffs* (the repositories dialog, D47); *Update on new changes* (to check against the product).
-3. **Issues.** The lead is the owner's reason of 2026-11-22: a finding needs a decision on how to fix it, and review text
-   alone rarely shows what the issue is about. *Start with a code review* (the start page's review step: built-in, a custom
-   skill or a report, D48 items 13–24); *Issues are displayed* (clips 8 and 9); *Ask AI follow-up questions, and answer them*
-   (clip 10); *Mark them for Claude to fix* (the "fix it" list; link to From Claude Code).
-4. **From Claude Code.** *How to use it from Claude Code*; *Starting a session*; *Fixing issues*. D50's endpoint is on the
-   product's main branch; the plugin for Claude Code (`client-plugin/`, with the skills that start a session and work the
-   issues) is not. The article and its teaser go public when the plugin ships; until then the summary has four teasers
-   *(builder's call, from the anti-goal about features that are not built)*.
-5. **How it works** *(the owner's points, 2026-11-25, replacing the four sections of 2026-11-22)*: *The server*; *It uses your
-   local Claude* (it needs the reader's Claude subscription and no additional one); *It runs Claude in your project* (it sees
-   the project's `CLAUDE.md`, rules and context, so no extra setup); *Sessions are stored in a local database*; *Changes are
-   marked from git diff*; *A language server is optional* (with it, "Go to definition" and "Find all references" are exact).
-   One picture: the browser, the server, Claude Code and the repository, all on the reader's machine. No clips.
+2. **Pull requests and git diffs.** Opens with clip 2 (D32, D34). *Start a session: select a pull request, or prompt it*
+   (D48's *PR…* and *Find*); *Git: select a branch or a pull request* (D48); *Configure branches and diffs* (the repositories
+   dialog, D47); *Update on new changes* (to check against the product).
+3. **How it works** *(the owner's points, 2026-11-25, replacing the four sections of 2026-11-22)*: *The server*; *How it uses
+   your local Claude* (it needs the reader's Claude subscription); *It runs Claude in your project*; *No extra setup* (Claude
+   sees the project's `CLAUDE.md`, rules and all context details); *A local database stores the sessions*; *Git diff
+   highlights the changes*; *A language server is optional* (not necessary, but if installed it helps with "Go to definition"
+   and "See all references"). One picture: the browser, the server, Claude Code and the repository, all on the reader's
+   machine. No clips.
    - Whatever it says about what leaves the machine repeats the promise text of the four places and adds nothing to it.
    - "Getting good answers" and "What it can't do yet" of the earlier proposal are dropped; how to use the product is the
      Sessions article.
+4. **Issues.** *Start with a code review* (on the start-session page: built-in, a custom skill or a report, D48 items 13–24;
+   clip 8); *Issues are displayed* (clip 9); *Ask AI follow-up questions* (clip 10); *Answer them*; *Mark them for Claude to
+   fix* (link to MCP).
+5. **MCP.** *How to use it from Claude*; *Starting a session*; *Fixing issues*. Written from the product's design
+   (`docs/superpowers/specs/2026-11-21-mcp-sessions-design.md`, D50): the plugin with its skills `start-session` and
+   `work-issues`, installed by the installer's question or `codestory plugin install`. *(User decision, 2026-11-26: "the MCP
+   is implemented already and will be merged. use the specs": the article and its teaser are public like the others.)*
+
+**The articles' texts** are drafted in the mockup *(user decision, 2026-11-26: "Fill in the 'to write text'")*, from
+`specs/decisions.md`; the pages take them from there, and the owner reads them. Facts the drafts rest on, which the owner's
+notes do not say: a pull request is read from local git as a branch and its base, with no call to GitHub or Azure DevOps
+(D48, D30); "multiple walkthroughs" are tabs in one session (D20); "update on new changes" is the warning line's *Update the
+map…* (D31, D47), which an app-made worktree never shows (D48.4); TypeScript has no language server, so its navigation is
+marked probable (D21, D29).
+
+**Each clip has a screenplay** in the mockup *(user decision, 2026-11-26: "add contents to the clips as storyboards - what
+are the scenes")*: the scenes as small bullet points inside the clip box, four or five a clip *(user decision, 2026-11-26, after a version with drawn scenes: "the screenplay can be pure textual")*. The scenes are the step
+lists below; for clips 8 and 12 the mockup's screenplay is newer than the list and wins.
 
 The clips keep their numbers. What each shows, step by step *(builder's proposal; the mockup shows the same steps inside each
-clip's box)*. Waiting for Claude is cut out of a clip.
+clip's box)*. Waiting for Claude is cut out of a clip. Clips 5 and 7 have no place in the articles since 2026-11-26, because
+the owner's notes have no line for them; they stay in the list as candidates.
 
 | Clip | In article | Built in |
 |---|---|---|
 | 1. Ask in plain words, get a diagram of the change | Sessions | D19, D31, D48 |
-| 2. Changes marked from the real diff; Before / Changes / After | Diffs | D32, D34 |
+| 2. Changes marked from the real diff; Before / Changes / After | Diffs, and Sessions | D32, D34 |
 | 3. A walk-through, step by step, down to the code | Sessions | D26, D28, D36 |
 | 4. Ask a follow-up and the story grows | Sessions | D3, D19 |
-| 5. Ask about a concept in a codebase, with no change involved | Sessions | D1, D15, D45 |
+| 5. Ask about a concept in a codebase, with no change involved | none | D1, D15, D45 |
 | 6. Click any item and land in its code and its diff | Sessions | D22 |
-| 7. Navigate like an IDE: go to definition, find references | Sessions | D29 |
+| 7. Navigate like an IDE: go to definition, find references | none | D29 |
 | 8. Issues from a review, or raised by you | Issues | D23, D48 |
 | 9. See what an issue is about: on the map and on a timeline | Issues | D23, D36 |
 | 10. Discuss how to fix an issue, decide, copy the "fix it" list | Issues | D23 |
 | 11. Ask Claude about an item, in a thread | Sessions | D23 |
-| 12. Start a session from Claude Code and let it fix the issues | From Claude Code | D50, when its plugin ships |
+| 12. Start a session from Claude Code and let it fix the issues | MCP | D50 |
 
 1. You type "Explain the changes on this branch" and press Enter → The session shows what is compared: the branch and its base → The wait is cut. The diagram appears: only the classes the change touches, in lanes → The story opens, step by step
 2. The Changes view: added items green, removed ones struck through, changed methods marked "~". A class card shows "+2 −1 ~3" → The pointer rests on a changed method: its diff pops up → Switch to Before: the old structure → Switch to After: the new structure
@@ -453,7 +466,6 @@ Steps 2 and 3 do not depend on each other; the capture's trial can start before 
 
 1. The motto (two candidates above) and the title of the uses section.
    Anything about using the product well that the product's documents do not say; the articles' texts are read by the owner.
-   When the From Claude Code article goes public (it waits for the plugin).
 2. The name is settled (SourceLegend, sourcelegend.ai, 2026-11-26). Still open: the product's own rename (its command, settings
    and file names) and pointing sourcelegend.ai at the site.
 3. Settled on 2026-11-22: the demo pull request (Polly #1511, replaced by #1579 on 2026-11-24), the dependencies of `capture/`, the word to run `generate`

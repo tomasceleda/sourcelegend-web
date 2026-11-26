@@ -1,12 +1,31 @@
 # Copy to terraform.tfvars (gitignored) and fill in. Never commit the copy: it holds the OAuth secrets.
+# terraform/README.md, section 2, says more about each value.
 
+# The Azure subscription that pays for the site: `az account show --query id -o tsv`.
 subscription_id = ""
-location        = "westeurope"
-data_location   = "Europe"
-prefix          = ""
-support_email   = ""
 
-# A provider left empty has no sign-in button. terraform/README.md says where each value comes from.
+# The Azure region; it must offer the Flex Consumption plan.
+location = "westeurope"
+
+# Where the mail service keeps its data at rest, for example Europe or United States.
+data_location = "Europe"
+
+# The start of every resource name: 3 to 12 lowercase letters and digits, no hyphens.
+# It makes the site's public address, https://<prefix>-site.azurewebsites.net, which install lines keep using,
+# so it can't change once people install from it without a destroy and a new apply.
+# <prefix>-site must be free as a host name, <prefix>files and <prefix>host as storage accounts, in all of Azure.
+prefix = "sourcelegend"
+
+# The site's own domain (README, section 2a), for example sourcelegend.ai. Leave it empty for the first apply: the
+# two DNS records it needs come from that apply's `dns` output. Then set it and apply again.
+domain = ""
+
+# The address the page names for support and for removing a registration.
+support_email = "info@sourcelegend.ai"
+
+# The OAuth apps (README, section 3). At least one provider is needed even for the first apply; register it against
+# https://<prefix>-site.azurewebsites.net before applying. A provider left empty has no sign-in button; an id
+# without its secret stops the apply.
 github_client_id        = ""
 github_client_secret    = ""
 google_client_id        = ""
@@ -17,5 +36,9 @@ microsoft_client_secret = ""
 # Empty: the Azure-managed sender domain, which needs no DNS.
 sender_domain = ""
 
+# How many days Log Analytics keeps the events, 30 to 730. The page promises a year: another value changes that
+# sentence in all four places that promise it.
 retention_days = 365
-mail_per_hour  = 10
+
+# The most confirmation mails the site sends in an hour, all addresses together: the Azure-managed domain's limit.
+mail_per_hour = 10

@@ -1,0 +1,20 @@
+{
+  "change": "s_3028cdc3501a",
+  "product": "b0fba9b19de58fd945b4066c978dd6a53acdef2d",
+  "demo": {
+    "url": "https://github.com/App-vNext/Polly.git",
+    "pr": 1579,
+    "base": "6999e7c9ab0df7afe45a448d57e519f66b470d87",
+    "head": "a0e77356a8ae74f98d4da8e70edbe677e21eec8e",
+    "branch": "delay-pipeline-disposal"
+  },
+  "prompt": "Explain the changes on this branch",
+  "review": "src/review-1579.md",
+  "made": "2026-11-24T20:56:07.495Z",
+  "followUps": [
+    "Explain in the overview why it was done",
+    "Add a new first step to the walk-through that describes the original bug, the \"before\": what users saw and why it happened in the code on main, before this branch. The bug report is Polly issue #1578, \"ObjectDisposedException thrown if a request is inflight when configuration is reloaded\":\n\n> Testing out Polly 8.0.0-beta.1 in an internal production application, we have observed the following exception thrown when using a resilience strategy occur if the application's configuration is reloaded while the policy is in use.\n>\n> System.ObjectDisposedException: Cannot access a disposed object.\n> Object name: 'CircuitStateController'.\n>    at Polly.CircuitBreaker.CircuitStateController`1.EnsureNotDisposed()\n>    at Polly.CircuitBreaker.CircuitStateController`1.OnActionSuccessAsync(Outcome`1 outcome, ResilienceContext context)\n>    at Polly.CircuitBreaker.CircuitBreakerResilienceStrategy`1.ExecuteCore[TState](Func`3 callback, ResilienceContext context, TState state)\n>    at Polly.Utils.Pipeline.BridgeComponent`1.<ConvertValueTask>g__ConvertValueTaskAsync|5_0[TTo](ValueTask`1 valueTask, ResilienceContext resilienceContext)\n>    at Polly.Utils.Pipeline.CompositeComponent.ExecuteCoreWithTelemetry[TResult,TState](Func`3 callback, ResilienceContext context, TState state)\n>    at Polly.ResiliencePipeline.ExecuteAsync[TResult](Func`2 callback, ResilienceContext context)\n>\n> Over a pool of 6 EC2 instances handling ~8,500 requests per minute between them at the time, we had 2 occurrences, so imagine there's an element of chance to whether or not it happens when the application is under load when the configuration is reloaded.\n\nA maintainer replied: \"The solution is to keep track of active executions in circuit breaker and delay the disposal until the pipeline serves no more executions.\"",
+    "Give the step \"A reload drains the replaced pipeline\" a sequence diagram that is the \"after\" of the first step's diagram (\"Issue #1578: reload during an in-flight call (main)\"): the same reload scenario, with the same participants in the same order, but on this branch, where the execution tracker counts the in-flight call, disposal waits for it, the call reports its result to a live circuit breaker and succeeds, and only then are the old strategies disposed. Mark what the branch adds. In the first step, point to that step as the fix, so the two diagrams read as before and after."
+  ],
+  "changed": "2026-11-25T20:57:29.132Z"
+}

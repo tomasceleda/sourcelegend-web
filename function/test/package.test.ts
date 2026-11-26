@@ -21,4 +21,6 @@ test('the package holds what Azure runs, and nothing of the sources', { skip: ha
   assert.deepEqual(own.filter((name) => name.endsWith('.ts')), []);
   assert.deepEqual(own.filter((name) => /(^|\/)(test|scripts)\//.test(name)), []);
   assert.deepEqual(names.filter((name) => name.endsWith('local.settings.json')), []);
+  assert.deepEqual(names.filter((name) => /\.(map|d\.ts|d\.mts|d\.cts)$/.test(name)), []);
+  assert.ok(names.some((name) => /^node_modules\/@azure\/[^/]+\/dist\/esm\/.+\.js$/.test(name)), 'the esm builds stay');
 });

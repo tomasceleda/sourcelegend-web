@@ -26,6 +26,7 @@ test('a full environment gives the whole configuration', () => {
     container: 'releases',
     mailEndpoint: 'https://cs-mail.europe.communication.azure.com',
     mailSender: 'DoNotReply@example.azurecomm.net',
+    insights: 'InstrumentationKey=00000000-0000-0000-0000-000000000000',
   });
 });
 
@@ -44,10 +45,17 @@ test('MAIL_PER_HOUR defaults to 10, and must be a whole number above 0', () => {
   }
 });
 
-test('SITE_BASE must be an https address without a trailing slash', () => {
-  assert.throws(() => readConfig({ ...FULL, SITE_BASE: 'http://site.test' }), /SITE_BASE/);
-  assert.throws(() => readConfig({ ...FULL, SITE_BASE: 'https://site.test/' }), /SITE_BASE/);
-  assert.throws(() => readConfig({ ...FULL, SITE_BASE: 'https://' }), /SITE_BASE/);
+test('SITE_BASE must be an https address without a trailing slash, a query or a fragment', () => {
+  for (const bad of ['http://site.test', 'https://site.test/', 'https://', 'https://site.test?x', 'https://site.test#y', 'https://site.test/a?x=1', 'https://site.test/a#y']) {
+    assert.throws(() => readConfig({ ...FULL, SITE_BASE: bad }), /SITE_BASE/, bad);
+  }
+  assert.equal(readConfig({ ...FULL, SITE_BASE: 'https://site.test/sub' }).base, 'https://site.test/sub');
+});
+
+test('the settings are read trimmed', () => {
+  const config = readConfig({ ...FULL, SITE_BASE: ' https://site.test ', APPLICATIONINSIGHTS_CONNECTION_STRING: ' InstrumentationKey=1\n' });
+  assert.equal(config.base, 'https://site.test');
+  assert.equal(config.insights, 'InstrumentationKey=1');
 });
 
 test('PROVIDERS empty or missing means no providers', () => {

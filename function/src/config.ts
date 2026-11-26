@@ -1,6 +1,6 @@
 import type { Config, Provider } from './deps.ts';
 
-export type AzureConfig = Config & { account: string; container: string; mailEndpoint: string; mailSender: string };
+export type AzureConfig = Config & { account: string; container: string; mailEndpoint: string; mailSender: string; insights: string };
 
 const PROVIDERS: Provider[] = ['github', 'google', 'aad'];
 
@@ -13,15 +13,14 @@ export function readConfig(env: Record<string, string | undefined>): AzureConfig
   };
 
   const base = need('SITE_BASE');
-  if (!/^https:\/\/[^/\s]+(\/[^\s]*[^/\s])?$/.test(base)) {
-    throw new Error(`The setting SITE_BASE must be an https:// address without a trailing slash, not ${base}.`);
+  if (!/^https:\/\/[^/?#\s]+(\/[^?#\s]*[^/?#\s])?$/.test(base)) {
+    throw new Error(`The setting SITE_BASE must be an https:// address without a trailing slash, a query or a fragment, not ${base}.`);
   }
   const providers = (env.PROVIDERS ?? '').split(',').map((p) => p.trim()).filter(Boolean);
   const unknown = providers.find((p) => !(PROVIDERS as string[]).includes(p));
   if (unknown) throw new Error(`The setting PROVIDERS names ${unknown}, which isn't one of ${PROVIDERS.join(', ')}.`);
   const perHour = env.MAIL_PER_HOUR?.trim() || '10';
   if (!/^[1-9][0-9]*$/.test(perHour)) throw new Error(`The setting MAIL_PER_HOUR must be a whole number above 0, not ${perHour}.`);
-  need('APPLICATIONINSIGHTS_CONNECTION_STRING');
 
   return {
     base,
@@ -32,5 +31,6 @@ export function readConfig(env: Record<string, string | undefined>): AzureConfig
     container: need('CONTAINER'),
     mailEndpoint: need('MAIL_ENDPOINT'),
     mailSender: need('MAIL_SENDER'),
+    insights: need('APPLICATIONINSIGHTS_CONNECTION_STRING'),
   };
 }

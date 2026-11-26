@@ -22,12 +22,12 @@ const here = import.meta.dirname;
 export const ROOT = [join(here, '..'), join(here, '../..')].find((dir) => existsSync(join(dir, 'host.json'))) ?? join(here, '../..');
 
 export function buildDeps(env: Record<string, string | undefined>): Deps {
-  const { base, support, providers, mailPerHour, account, container, mailEndpoint, mailSender } = readConfig(env);
+  const { base, support, providers, mailPerHour, account, container, mailEndpoint, mailSender, insights } = readConfig(env);
   const credential = new DefaultAzureCredential();
   return {
     config: { base, support, providers, mailPerHour },
     files: azureFiles(credential, account, container),
-    events: azureEvents(env.APPLICATIONINSIGHTS_CONNECTION_STRING!),
+    events: azureEvents(insights),
     people: azureTable(credential, account, 'people'),
     pending: azureTable(credential, account, 'pending'),
     mail: azureMail(credential, mailEndpoint, mailSender),

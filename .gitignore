@@ -5,3 +5,5 @@ node_modules/
 terraform.tfvars
 local.settings.json
 .superpowers/
+.claude/worktrees/
+.claude/settings.local.json

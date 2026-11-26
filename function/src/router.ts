@@ -2,6 +2,7 @@ import type { Deps } from './deps.ts';
 import { download, install, versionFile } from './downloads.ts';
 import { notFound, text } from './http.ts';
 import type { Req, Res } from './http.ts';
+import { asset, page, pageAt } from './pages.ts';
 
 const CONTRACT_FILES = new Set(['/install.sh', '/latest.json', '/early.json']);
 
@@ -24,6 +25,12 @@ export async function route(req: Req, deps: Deps): Promise<Res> {
     return download(req, deps, path.slice('/d/'.length));
   }
 
-  // /api/…, /assets/<file>, / and /<name> come with the pages and the registration.
+  // /api/… comes with the registration.
+  if (path.startsWith('/api/')) return notFound();
+
+  if (path.startsWith('/assets/')) return isGet ? asset(deps, path.slice('/assets/'.length)) : notAllowed();
+
+  const name = pageAt(deps.pages, path);
+  if (name) return isGet ? page(req, deps, name) : notAllowed();
   return notFound();
 }

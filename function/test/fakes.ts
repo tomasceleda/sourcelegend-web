@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import type { Deps, Op, Row, Table } from '../src/deps.ts';
 import type { Req } from '../src/http.ts';
+import { loadPages } from '../src/pages.ts';
+
+// The real pages and assets, read once.
+const pages = loadPages(join(import.meta.dirname, '../pages'), join(import.meta.dirname, '../assets'));
 
 type Fakes = {
   sent: { to: string; subject: string; body: string }[];
@@ -35,7 +40,7 @@ export function fakeDeps(over: Partial<Deps> = {}): Deps & Fakes {
         sent.push({ to, subject, body });
       },
     },
-    pages: { frame: '', bodies: new Map(), assets: new Map() },
+    pages,
     async githubEmail() {
       return null;
     },

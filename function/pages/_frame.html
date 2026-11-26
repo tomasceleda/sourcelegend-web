@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="/">Code Story</a>
+<!-- nav -->
+<nav class="site-nav" aria-label="Pages">
+<a href="/features" data-page="features">Features</a>
+<a href="/docs" data-page="docs">Docs</a>
+<a href="/videos" data-page="videos">Videos</a>
+</nav>
+<!-- /nav -->
+</header>
+<main>
+{{body}}
+</main>
+<footer class="site-footer">
+<a href="/#sent-and-stored">What Code Story sends and stores</a>
+<span aria-hidden="true">·</span>
+<a href="mailto:{{support}}">{{support}}</a>
+</footer>
+</body>
+</html>

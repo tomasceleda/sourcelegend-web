@@ -1,0 +1,7 @@
+node_modules/
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+local.settings.json
+.superpowers/

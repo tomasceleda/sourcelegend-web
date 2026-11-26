@@ -117,12 +117,20 @@ test('github: an answer of none, or a failing call, is no email', async (t) => {
     null,
   );
   assert.equal(error.mock.callCount(), 1);
+  assert.deepEqual(error.mock.calls[0]!.arguments, ['github email not read: the call to GitHub failed']);
 });
 
 test('aad: the email when xms_edov is true or 1', async () => {
   const other = { tid: '11111111-2222-3333-4444-555555555555' };
   assert.equal(await emailOf(headers('aad', { oid: 'o', email: 'Jan@Example.com', xms_edov: 'true', ...other })), 'jan@example.com');
   assert.equal(await emailOf(headers('aad', { oid: 'o', email: 'jan@example.com', xms_edov: '1', ...other })), 'jan@example.com');
+});
+
+test('aad: the email under the long emailaddress claim, with the same rule', async () => {
+  const tid = '11111111-2222-3333-4444-555555555555';
+  assert.equal(await emailOf(headers('aad', { oid: 'o', [EMAILADDRESS]: 'Jan@Example.com', xms_edov: 'true', tid })), 'jan@example.com');
+  assert.equal(await emailOf(headers('aad', { oid: 'o', [EMAILADDRESS]: 'jan@example.com', tid: CONSUMERS })), 'jan@example.com');
+  assert.equal(await emailOf(headers('aad', { oid: 'o', [EMAILADDRESS]: 'jan@example.com', tid })), null);
 });
 
 test('aad: the email of a personal account (the consumer tenant)', async () => {

@@ -35,6 +35,7 @@ test('no sign-in header: 401 with the anonymous block and "Sign in first."', asy
   const deps = fakeDeps();
   const res = await route(get('/api/register'), deps);
   assert.equal(res.status, 401);
+  assert.equal(res.headers['cache-control'], 'no-store');
   const html = body(res);
   assert.ok(html.includes('Sign in first.'));
   assert.ok(html.includes('Sign in with GitHub'));

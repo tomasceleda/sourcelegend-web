@@ -69,15 +69,16 @@ async function verifiedEmail(
       if (!token) return null;
       try {
         return await githubEmail(token);
-      } catch (err) {
-        console.error('github email not read:', err);
+      } catch {
+        // A fixed message only: nothing the adapter put in its error, so the token can't reach the log.
+        console.error('github email not read: the call to GitHub failed');
         return null;
       }
     }
     case 'aad': {
       const edov = claim(['xms_edov'])?.toLowerCase();
       const personal = claim(TENANT_CLAIMS)?.toLowerCase() === CONSUMER_TENANT;
-      return edov === 'true' || edov === '1' || personal ? claim(['email']) : null;
+      return edov === 'true' || edov === '1' || personal ? claim(EMAIL_CLAIMS) : null;
     }
   }
 }

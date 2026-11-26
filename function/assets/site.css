@@ -38,6 +38,12 @@ a { color: var(--accent); }
   margin: 0 auto;
   padding: 0 1rem;
 }
+/* Their rules span the text's width, as the sections' do. */
+.site-header, .site-footer {
+  max-width: none;
+  margin-inline: max(1rem, (100% - 58rem) / 2);
+  padding-inline: 0;
+}
 
 .site-header {
   display: flex;
@@ -58,7 +64,7 @@ main section:last-child { border-bottom: 0; }
 
 h1 { font-size: 2rem; margin: 0 0 1rem; }
 h2 { font-size: 1.3rem; margin: 0 0 1rem; }
-.aside { color: var(--muted); font-size: 0.95rem; font-weight: normal; }
+.aside { display: inline-block; color: var(--muted); font-size: 0.95rem; font-weight: normal; }
 
 .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
 .shot-placeholder {
@@ -86,6 +92,7 @@ h2 { font-size: 1.3rem; margin: 0 0 1rem; }
 }
 .command code { flex: 1; overflow-x: auto; white-space: nowrap; }
 code { font-family: var(--mono); font-size: 0.9rem; }
+p code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--panel); }
 .note { color: var(--muted); }
 
 button, .button {
@@ -107,6 +114,7 @@ button[hidden] { display: none; }
 .registered { font-weight: 600; }
 
 .register-form .news { display: block; margin-bottom: 1rem; }
+.register-form .news input { margin-left: 0; }
 .providers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .or { color: var(--muted); margin: 0.75rem 0; }
 .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

@@ -5,10 +5,19 @@
   "main": "dist/src/index.js",
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "package": "node scripts/package.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@azure/communication-email": "1.1.0",
+    "@azure/data-tables": "13.3.2",
+    "@azure/functions": "4.17.1",
+    "@azure/identity": "4.14.1",
+    "@azure/storage-blob": "12.34.0",
+    "applicationinsights": "3.17.1"
   }
 }

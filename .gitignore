@@ -1,4 +1,5 @@
 node_modules/
+function/dist/
 .terraform/
 *.tfstate
 *.tfstate.*

@@ -36,6 +36,13 @@ function clean(value: string): string {
   return [...value.replace(/\p{Cc}/gu, '')].slice(0, 64).join('');
 }
 
+// A failure as its status and code only, never its message or the object: a table's error names the row it was
+// asked for, and a row's key can hold an email.
+export function failure(err: unknown): string {
+  const { statusCode, code } = (typeof err === 'object' && err !== null ? err : {}) as { statusCode?: unknown; code?: unknown };
+  return `status ${String(statusCode ?? 'none')}, code ${String(code ?? 'none')}`;
+}
+
 // Records an event with the contract's query values. An answer never waits on the sink for more than 2 seconds,
 // and never fails because of it.
 export async function record(deps: Deps, kind: string, req: Req, extra: Record<string, string> = {}): Promise<void> {

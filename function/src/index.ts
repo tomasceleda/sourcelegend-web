@@ -11,6 +11,7 @@ import { githubEmail } from './azure/github.ts';
 import { azureMail } from './azure/mail.ts';
 import { azureTable } from './azure/table.ts';
 import { readConfig } from './config.ts';
+import { failure } from './deps.ts';
 import type { Deps } from './deps.ts';
 import { sweepPending } from './email.ts';
 import { text, toReq } from './http.ts';
@@ -42,6 +43,10 @@ export function buildDeps(env: Record<string, string | undefined>): Deps {
 let built: Deps | null = null;
 const deps = (): Deps => (built ??= buildDeps(process.env));
 
+// An Azure service's error is logged as its status and code only: its message and its request can name a row keyed by
+// an email. Any other error is logged whole, so that a missing setting is named.
+const fromAzure = (err: unknown) => typeof err === 'object' && err !== null && ('statusCode' in err || 'request' in err);
+
 // A request through the router; an exception, the settings' included, is logged and answered with a plain 500.
 export async function answer(request: HttpRequest, getDeps: () => Deps, logError: (...args: unknown[]) => void): Promise<HttpResponseInit> {
   try {
@@ -49,9 +54,19 @@ export async function answer(request: HttpRequest, getDeps: () => Deps, logError
     const res = await route(req, getDeps());
     return { status: res.status, headers: res.headers, body: req.method === 'HEAD' ? undefined : res.body };
   } catch (err) {
-    logError('route failed:', err);
+    if (fromAzure(err)) logError(`route failed (${failure(err)})`);
+    else logError('route failed:', err);
     const res = text(500, 'Something went wrong. Try again in a few minutes.');
     return { status: res.status, headers: res.headers, body: res.body };
+  }
+}
+
+// The daily sweep; its failure reaches the host's log, so an Azure error goes there as its status and code only.
+export async function sweep(deps: Pick<Deps, 'pending' | 'now'>): Promise<number> {
+  try {
+    return await sweepPending(deps);
+  } catch (err) {
+    throw fromAzure(err) ? new Error(`sweep failed (${failure(err)})`) : err;
   }
 }
 
@@ -65,6 +80,6 @@ app.http('site', {
 app.timer('sweep', {
   schedule: '0 30 3 * * *',
   handler: async (_timer, context) => {
-    context.log(`sweep: ${await sweepPending(deps())} pending rows removed`);
+    context.log(`sweep: ${await sweep(deps())} pending rows removed`);
   },
 });

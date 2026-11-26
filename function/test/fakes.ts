@@ -93,6 +93,16 @@ export function memoryTable(): Table {
   };
 }
 
+// A table's error as the Azure SDK makes it: its message and its request name the row, whose key can hold an email.
+export function serviceError(key: string): Error {
+  return Object.assign(new Error(`The row ${key} could not be read`), {
+    name: 'RestError',
+    statusCode: 500,
+    code: 'InternalError',
+    request: { url: `https://account.table.core.windows.net/people(PartitionKey='r',RowKey='${key}')` },
+  });
+}
+
 export function get(path: string, headers: Record<string, string> = {}): Req {
   return toReq('GET', path, headers, '');
 }

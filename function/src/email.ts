@@ -1,3 +1,4 @@
+import { failure } from './deps.ts';
 import type { Deps, Op, Row, Table } from './deps.ts';
 import { notFound, text } from './http.ts';
 import type { Req, Res } from './http.ts';
@@ -49,7 +50,7 @@ export async function requestEmail(req: Req, deps: Deps): Promise<Res> {
   try {
     prepared = await prepare(deps, email, form.get('news') === '1', link);
   } catch (err) {
-    console.error('pending entry not saved:', err);
+    console.error(`pending entry not saved (${failure(err)})`);
     return failed();
   }
   if (prepared.kind === 'capped') {
@@ -170,7 +171,7 @@ async function markSent(deps: Deps, key: string, token: string): Promise<void> {
     }
     console.error(`pending: sentAt not saved, ${TRIES} writes in a row met a conflict`);
   } catch (err) {
-    console.error('pending: sentAt not saved:', err);
+    console.error(`pending: sentAt not saved (${failure(err)})`);
   }
 }
 

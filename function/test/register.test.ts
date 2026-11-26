@@ -4,7 +4,7 @@ import { route } from '../src/router.ts';
 import { label } from '../src/register.ts';
 import type { Registration } from '../src/registrations.ts';
 import type { Res } from '../src/http.ts';
-import { fakeDeps, get, memoryTable, post } from './fakes.ts';
+import { fakeDeps, get, memoryTable, post, serviceError } from './fakes.ts';
 
 const NAMEID = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
 
@@ -147,6 +147,18 @@ test('a people table that always conflicts: 503 with what to do next, and no eve
   assert.ok(!html.includes('codestory register'));
   assert.deepEqual(deps.recorded, []);
   assert.equal(error.mock.callCount(), 1);
+});
+
+test('a table error is logged as its status and code only, never the row it names', async (t) => {
+  const error = t.mock.method(console, 'error', () => {});
+  const table = memoryTable();
+  const deps = fakeDeps({ people: { ...table, get: (key) => Promise.reject(serviceError(key)) } });
+  const res = await route(get('/api/register', GOOGLE), deps);
+  assert.equal(res.status, 503);
+  assert.deepEqual(
+    error.mock.calls.map((call) => call.arguments),
+    [['registration not saved (status 500, code InternalError)']],
+  );
 });
 
 test('a header that is not a sign-in is 401', async () => {

@@ -5,7 +5,7 @@ import { sweepPending } from '../src/email.ts';
 import { encodeKey } from '../src/registrations.ts';
 import type { Deps, Op } from '../src/deps.ts';
 import type { Req, Res } from '../src/http.ts';
-import { fakeDeps, get, memoryTable, post } from './fakes.ts';
+import { fakeDeps, get, memoryTable, post, serviceError } from './fakes.ts';
 
 const NAMEID = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
 const START = new Date('2026-11-21T10:00:00Z').getTime();
@@ -255,6 +255,27 @@ test('mail.send throwing: 503 with the message, sentAt unset; an immediate secon
   failing = false;
   assert.equal((await ask(deps)).status, 200);
   assert.deepEqual(sent, ['jan@example.com']);
+});
+
+test('table errors are logged as their status and code only, never the row they name', async (t) => {
+  const error = t.mock.method(console, 'error', () => {});
+  const table = memoryTable();
+  let broken = true;
+  const { deps } = clocked({
+    pending: { ...table, get: (key) => (broken ? Promise.reject(serviceError(key)) : table.get(key)) },
+    mail: {
+      async send() {
+        broken = true;
+      },
+    },
+  });
+  assert.equal((await ask(deps)).status, 503);
+  broken = false;
+  assert.equal((await ask(deps)).status, 200);
+  assert.deepEqual(error.mock.calls.map((call) => call.arguments), [
+    ['pending entry not saved (status 500, code InternalError)'],
+    ['pending: sentAt not saved (status 500, code InternalError)'],
+  ]);
 });
 
 test('a github person with no email adds one while signed in, and confirms signed out: his row gets it, same tag', async () => {

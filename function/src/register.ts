@@ -1,4 +1,4 @@
-import { record } from './deps.ts';
+import { failure, record } from './deps.ts';
 import type { Deps } from './deps.ts';
 import type { Req, Res } from './http.ts';
 import { identityOf, principal } from './identity.ts';
@@ -33,7 +33,7 @@ export async function registered(req: Req, deps: Deps, done: Done, provider: str
 }
 
 export function notRegistered(deps: Deps, err: unknown): Res {
-  console.error('registration not saved:', err);
+  console.error(`registration not saved (${failure(err)})`);
   const message = `Registering didn't work just now. Try again in a minute; if it keeps failing, write to ${deps.config.support}.`;
   return noStore(homePage(deps, { kind: 'anonymous', message }, 503));
 }

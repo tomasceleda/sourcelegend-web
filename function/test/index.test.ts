@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { HttpRequest } from '@azure/functions';
-import { fakeDeps } from './fakes.ts';
+import { fakeDeps, memoryTable, serviceError } from './fakes.ts';
 
 // Outside Azure the package says, on import, that it can't register the functions; that is expected here.
 const warn = console.warn;
 console.warn = () => {};
-const { ROOT, answer, buildDeps } = await import('../src/index.ts');
+const { ROOT, answer, buildDeps, sweep } = await import('../src/index.ts');
 console.warn = warn;
 
 const ENV = {
@@ -57,6 +57,25 @@ test('an exception is logged and answered with a plain 500', async () => {
   }
   assert.match(String(logged[0]?.[1]), /storage down/);
   assert.match(String(logged[1]?.[1]), /SITE_BASE/);
+});
+
+test("an Azure service's error is logged as its status and code only, never the row it names", async () => {
+  const logged: unknown[][] = [];
+  const deps = fakeDeps({ pending: { ...memoryTable(), get: (key) => Promise.reject(serviceError(key)) } });
+  const res = await answer(request('GET', `https://site.test/api/confirm?t=${'0'.repeat(32)}`), () => deps, (...args) => logged.push(args));
+  assert.equal(res.status, 500);
+  assert.deepEqual(logged, [['route failed (status 500, code InternalError)']]);
+});
+
+test("the sweep's Azure error goes on as its status and code only; another error as it is", async () => {
+  const key = 'e:amFuQGV4YW1wbGUuY29t:-';
+  const table = memoryTable();
+  await table.commit([{ put: { key, token: 'x', created: '2026-01-01T00:00:00.000Z' } }]);
+  const now = () => new Date('2026-11-21T10:00:00Z');
+  const failing = (err: Error) => ({ pending: { ...table, commit: () => Promise.reject(err) }, now });
+  await assert.rejects(sweep(failing(serviceError(key))), (err: Error) => err.message === 'sweep failed (status 500, code InternalError)');
+  await assert.rejects(sweep(failing(new Error('boom'))), /boom/);
+  assert.equal(await sweep({ pending: table, now }), 1);
 });
 
 test('the dependencies are built from the settings, without calling Azure', () => {

@@ -157,6 +157,8 @@ test('merging: when the row with the email is older, it stays', async () => {
   assert.deepEqual(merged.reg.aliases, [a.reg.tag]);
   assert.equal(merged.reg.name, 'Jan');
   assert.equal((await table.get(`t:${a.reg.tag}`))?.aliasOf, b.reg.tag);
+  for (const row of [...(await table.list('e:')), ...(await table.list('i:'))]) assert.equal(row.tag, b.reg.tag);
+  assert.equal((await table.list('i:')).length, 2);
   assert.equal((await signIn(deps, github(), false)).reg.tag, b.reg.tag);
 });
 
@@ -174,6 +176,8 @@ test('merging a row that has aliases carries them over and points them at the su
   assert.equal(merged.reg.providers.length, 3);
   assert.equal((await table.get(`t:${a.reg.tag}`))?.aliasOf, x.reg.tag);
   assert.equal((await table.get(`t:${b.reg.tag}`))?.aliasOf, x.reg.tag);
+  for (const row of [...(await table.list('e:')), ...(await table.list('i:'))]) assert.equal(row.tag, x.reg.tag);
+  assert.equal((await table.list('i:')).length, 3);
   assert.equal((await signIn(deps, google(), false)).reg.tag, x.reg.tag);
   assert.equal((await signIn(deps, github(), false)).reg.tag, x.reg.tag);
 });
@@ -277,6 +281,45 @@ test('a registration changed after it was read is read again, so the other chang
   assert.equal(found.reg.providers.length, 2);
   assert.equal((await table.list('t:')).length, 1);
 });
+
+// A stored registration as the table hands it back, found through its email.
+async function stored(fields: Record<string, unknown>) {
+  const { deps, table } = people();
+  await table.commit([{ put: { key: 't:abcdef', ...fields } }, { put: { key: `e:${encodeKey('jan@example.com')}`, tag: 'abcdef' } }]);
+  return deps;
+}
+
+test('a stored registration with absent optional fields reads as null, empty lists and no news', async () => {
+  const deps = await stored({ email: 'jan@example.com', created: '2026-11-20T10:00:00.000Z' });
+  const { reg } = await signIn(deps, typed('jan@example.com'), false);
+  assert.deepEqual(reg, {
+    tag: 'abcdef',
+    email: 'jan@example.com',
+    name: null,
+    aliases: [],
+    providers: [{ provider: 'email', id: 'jan@example.com' }],
+    news: false,
+    newsAt: null,
+    created: '2026-11-20T10:00:00.000Z',
+  });
+});
+
+const created = '2026-11-20T10:00:00.000Z';
+for (const [what, fields] of [
+  ['providers that are not a list', { created, providers: 'google:g-77' }],
+  ['a provider without an id', { created, providers: [{ provider: 'google' }] }],
+  ['aliases that are not a list', { created, aliases: 'k7f3q2' }],
+  ['an alias that is not text', { created, aliases: [7] }],
+  ['no created', { email: 'jan@example.com' }],
+  ['an email that is not text', { created, email: 5 }],
+  ['news that is not true or false', { created, news: 'yes' }],
+] as const) {
+  test(`a stored registration with ${what} is refused, not read as empty`, async () => {
+    const deps = await stored(fields);
+    await assert.rejects(signIn(deps, typed('jan@example.com'), true), /malformed/);
+    assert.equal((await deps.people.get('t:abcdef'))?.news, (fields as Record<string, unknown>).news);
+  });
+}
 
 test('newTag: six characters of the alphabet, the same for the same hex', () => {
   const tag = newTag('ffffffffffffffffffffffffffffffff');

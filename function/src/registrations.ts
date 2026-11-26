@@ -170,16 +170,35 @@ async function find(people: Table, indexKey: string): Promise<Found | null> {
   return null;
 }
 
-// A stored row may lack a field the table dropped (a null, an empty list).
+// A stored row may lack a field the table dropped (a null, an empty list, a false); a field of the wrong shape
+// is refused, so that a later write can't store the loss.
 function toRegistration(tag: string, row: Row): Registration {
+  const malformed = (field: string): never => {
+    throw new Error(`people: the row ${row.key} is malformed (${field})`);
+  };
+  const absent = (value: unknown) => value === undefined || value === null;
+  const text = (field: string): string | null => {
+    const value = row[field];
+    if (absent(value)) return null;
+    return typeof value === 'string' ? value : malformed(field);
+  };
+  const list = <T>(field: string, valid: (item: unknown) => item is T): T[] => {
+    const value = row[field];
+    if (absent(value)) return [];
+    return Array.isArray(value) && value.every(valid) ? value : malformed(field);
+  };
+  const isText = (item: unknown): item is string => typeof item === 'string';
+  const isProvider = (item: unknown): item is Registration['providers'][number] =>
+    typeof item === 'object' && item !== null && isText((item as Row).provider) && isText((item as Row).id);
+  if (!absent(row.news) && typeof row.news !== 'boolean') malformed('news');
   return {
     tag,
-    email: typeof row.email === 'string' ? row.email : null,
-    name: typeof row.name === 'string' ? row.name : null,
-    aliases: Array.isArray(row.aliases) ? (row.aliases as string[]) : [],
-    providers: Array.isArray(row.providers) ? (row.providers as Registration['providers']) : [],
+    email: text('email'),
+    name: text('name'),
+    aliases: list('aliases', isText),
+    providers: list('providers', isProvider),
     news: row.news === true,
-    newsAt: typeof row.newsAt === 'string' ? row.newsAt : null,
-    created: String(row.created),
+    newsAt: text('newsAt'),
+    created: text('created') ?? malformed('created'),
   };
 }

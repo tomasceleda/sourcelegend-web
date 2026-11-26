@@ -258,8 +258,8 @@ test('a github person with no email adds one while signed in, and confirms signe
   const { deps } = clocked();
   const tag = tagOf(body(await route(get('/api/register', GITHUB), deps)));
   await ask(deps, 'jan@example.com', {}, GITHUB);
-  const pending = await deps.pending.get(`e:${encodeKey('jan@example.com')}`);
-  assert.equal(pending?.link, 'github:1234');
+  const { token } = linkIn(deps.sent[0]!);
+  assert.equal((await deps.pending.get(`t:${token}`))?.link, 'github:1234');
 
   const res = await route(get(linkIn(deps.sent[0]!).path), deps);
   assert.equal(res.status, 200);
@@ -294,6 +294,67 @@ test('a link whose identity row is gone falls back to registering the address', 
   assert.deepEqual(deps.recorded, [{ kind: 'registered', props: { ref: tag, provider: 'email' } }]);
 });
 
+const ATTACKER = signedIn('github', { [NAMEID]: '9999', name: 'Mallory' });
+
+test("a later signed-in request can't take over an earlier link: it gets its own token", async () => {
+  const { deps, at } = clocked();
+  const victim = tagOf(body(await route(get('/api/register', GITHUB), deps)));
+  const attacker = tagOf(body(await route(get('/api/register', ATTACKER), deps)));
+  await ask(deps, 'jan@example.com', {}, GITHUB);
+  const first = linkIn(deps.sent[0]!);
+  at(11 * MINUTE);
+  await ask(deps, 'jan@example.com', {}, ATTACKER);
+  assert.equal(deps.sent.length, 2);
+  const second = linkIn(deps.sent[1]!);
+  assert.notEqual(second.token, first.token);
+  assert.equal((await deps.pending.get(`t:${first.token}`))?.link, 'github:1234', 'the first link is unchanged');
+  assert.equal((await deps.pending.get(`t:${second.token}`))?.link, 'github:9999');
+
+  const res = await route(get(first.path), deps);
+  assert.equal(tagOf(body(res)), victim);
+  assert.equal((await deps.people.get(`t:${victim}`))?.email, 'jan@example.com');
+  const other = await deps.people.get(`t:${attacker}`);
+  assert.equal(other?.email ?? null, null);
+  assert.equal(other?.aliasOf, undefined, 'nothing merged');
+});
+
+test("an anonymous request after someone else's signed-in one gets a fresh token, with no link and no news", async () => {
+  const { deps, at } = clocked();
+  const attacker = tagOf(body(await route(get('/api/register', ATTACKER), deps)));
+  await ask(deps, 'jan@example.com', { news: '1' }, ATTACKER);
+  const first = linkIn(deps.sent[0]!);
+  at(11 * MINUTE);
+  await ask(deps);
+  assert.equal(deps.sent.length, 2);
+  const second = linkIn(deps.sent[1]!);
+  assert.notEqual(second.token, first.token);
+  const row = await deps.pending.get(`t:${second.token}`);
+  assert.equal(row?.link ?? null, null);
+  assert.equal(row?.news, false);
+
+  const tag = tagOf(body(await route(get(second.path), deps)));
+  assert.notEqual(tag, attacker);
+  const reg = await deps.people.get(`t:${tag}`);
+  assert.equal(reg?.email, 'jan@example.com');
+  assert.equal(reg?.news, false);
+  assert.equal((await deps.people.get(`t:${attacker}`))?.email ?? null, null);
+});
+
+test('the same request again resends its token; a different news answer gets a new one, and both links work', async () => {
+  const { deps, at } = clocked();
+  await ask(deps);
+  at(11 * MINUTE);
+  await ask(deps);
+  at(22 * MINUTE);
+  await ask(deps, 'jan@example.com', { news: '1' });
+  const [a, b, c] = deps.sent.map((m) => linkIn(m).token);
+  assert.equal(a, b);
+  assert.notEqual(c, a);
+  assert.equal((await route(get(`/api/confirm?t=${a}`), deps)).status, 200);
+  const tag = tagOf(body(await route(get(`/api/confirm?t=${c}`), deps)));
+  assert.equal((await deps.people.get(`t:${tag}`))?.news, true);
+});
+
 test('GET /api/register/email and POST /api/confirm are 405', async () => {
   const { deps } = clocked();
   const a = await route(get('/api/register/email'), deps);
@@ -319,7 +380,7 @@ test('sweepPending on day 31 removes the entry, its token and old counters, and 
   assert.equal((await route(get(`/api/confirm?t=${old}`), deps)).status, 404);
 });
 
-test('sweepPending keeps a counter younger than two days and removes the token of a replaced entry', async () => {
+test('sweepPending keeps a counter younger than two days and removes an expired token whose address has a newer one', async () => {
   const { deps, at } = clocked();
   await ask(deps);
   const first = linkIn(deps.sent[0]!).token;

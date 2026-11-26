@@ -9,8 +9,9 @@ import type { Done } from './registrations.ts';
 
 export const PENDING_DAYS = 30, RESEND_MINUTES = 10;
 
-// A pending entry, kept under e:<address>; t:<token> points back at the address.
-interface Entry { token: string; email: string; news: boolean; link: string | null; created: string; sentAt: string | null }
+// t:<token>: what the link does, fixed when it is made. e:<address>: the address's latest token and when it was mailed.
+interface Entry { email: string; news: boolean; link: string | null; created: string }
+interface Latest { token: string; created: string; sentAt: string | null }
 type Prepared = { kind: 'recent' } | { kind: 'capped' } | { kind: 'mail'; token: string };
 
 const MAX_BODY = 2048;
@@ -21,7 +22,7 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const COUNTER_DAYS = 2;
 const SUBJECT = 'Your Code Story install line';
 
-const entryKey = (email: string) => `e:${encodeKey(email)}`;
+const latestKey = (email: string) => `e:${encodeKey(email)}`;
 const tokenKey = (token: string) => `t:${token}`;
 const counterKey = (now: Date) => `c:${now.toISOString().slice(0, 13)}`;
 
@@ -69,14 +70,10 @@ export async function requestEmail(req: Req, deps: Deps): Promise<Res> {
 export async function confirm(req: Req, deps: Deps): Promise<Res> {
   const token = req.query.get('t') ?? '';
   if (!TOKEN.test(token)) return notFound();
-  const pointer = await deps.pending.get(tokenKey(token));
-  if (typeof pointer?.email !== 'string') return notFound();
-  const row = await deps.pending.get(entryKey(pointer.email));
+  const row = await deps.pending.get(tokenKey(token));
   const entry = row && toEntry(row);
-  // The entry is gone, expired, or replaced by a newer one after it expired.
-  if (!entry || entry.token !== token || expired(entry, deps.now())) {
-    return noStore(homePage(deps, { kind: 'expired' }, 410));
-  }
+  if (!entry) return notFound();
+  if (expired(entry.created, deps.now())) return noStore(homePage(deps, { kind: 'expired' }, 410));
 
   let done: Done;
   try {
@@ -92,20 +89,19 @@ export async function confirm(req: Req, deps: Deps): Promise<Res> {
   return registered(req, deps, done, 'email');
 }
 
-// Removes entries and their tokens past PENDING_DAYS, tokens of replaced entries, and counters older than two days.
+// Removes tokens and latest-token rows past PENDING_DAYS (or unreadable), and counters older than two days.
 export async function sweepPending(deps: Pick<Deps, 'pending' | 'now'>): Promise<number> {
   const { pending } = deps;
   const now = deps.now();
-  // Tokens first: a token written after this list can't be taken for one whose entry is missing.
-  const tokens = await pending.list('t:');
-  const live = new Set<string>();
   const gone: string[] = [];
-  for (const row of await pending.list('e:')) {
+  for (const row of await pending.list('t:')) {
     const entry = toEntry(row);
-    if (entry && !expired(entry, now)) live.add(entry.token);
-    else gone.push(row.key);
+    if (!entry || expired(entry.created, now)) gone.push(row.key);
   }
-  for (const row of tokens) if (!live.has(row.key.slice('t:'.length))) gone.push(row.key);
+  for (const row of await pending.list('e:')) {
+    const latest = toLatest(row);
+    if (!latest || expired(latest.created, now)) gone.push(row.key);
+  }
   for (const row of await pending.list('c:')) {
     const hour = Date.parse(`${row.key.slice('c:'.length)}:00:00Z`);
     if (!(now.getTime() - hour <= COUNTER_DAYS * DAY_MS)) gone.push(row.key);
@@ -115,29 +111,35 @@ export async function sweepPending(deps: Pick<Deps, 'pending' | 'now'>): Promise
   return removed;
 }
 
-// Reads the entry, takes a place under the hour's cap, then writes the entry; a conflict starts over, counted once.
+// The same token again when the request asks for exactly what the latest live one does; otherwise a new token.
+// One mail per address per RESEND_MINUTES either way, and a place under the hour's cap; a conflict starts over, counted once.
 async function prepare(deps: Deps, email: string, news: boolean, link: string | null): Promise<Prepared> {
   const { pending } = deps;
-  const key = entryKey(email);
+  const key = latestKey(email);
   let counted = false;
   for (let i = 0; i < TRIES; i++) {
     const now = deps.now();
     const row = await pending.get(key);
-    const found = row && toEntry(row);
-    const old = found && !expired(found, now) ? found : null;
-    if (old?.sentAt && now.getTime() - Date.parse(old.sentAt) < RESEND_MINUTES * MINUTE_MS) return { kind: 'recent' };
+    const latest = row && toLatest(row);
+    if (latest?.sentAt && now.getTime() - Date.parse(latest.sentAt) < RESEND_MINUTES * MINUTE_MS) return { kind: 'recent' };
+    const tokenRow = latest ? await pending.get(tokenKey(latest.token)) : null;
+    const entry = tokenRow && toEntry(tokenRow);
+    const same = latest && entry && !expired(entry.created, now) && entry.email === email && entry.news === news && entry.link === link;
     if (!counted) {
       if (!(await countMail(pending, now, deps.config.mailPerHour))) return { kind: 'capped' };
       counted = true;
     }
+    if (same) return { kind: 'mail', token: latest.token };
 
-    // A new answer to news only adds to it; a new signed-in request takes the link over.
-    const entry: Entry = old
-      ? { ...old, news: old.news || news, link: link ?? old.link }
-      : { token: deps.token(), email, news, link, created: now.toISOString(), sentAt: null };
-    const ops: Op[] = [row ? { set: { key, etag: row.etag, ...entry } } : { put: { key, ...entry } }];
-    if (!old) ops.push({ put: { key: tokenKey(entry.token), email } });
-    if (await pending.commit(ops)) return { kind: 'mail', token: entry.token };
+    const token = deps.token();
+    const created = now.toISOString();
+    const fresh: Latest = { token, created, sentAt: null };
+    const made: Entry = { email, news, link, created };
+    const ops: Op[] = [
+      row ? { set: { key, etag: row.etag, ...fresh } } : { put: { key, ...fresh } },
+      { put: { key: tokenKey(token), ...made } },
+    ];
+    if (await pending.commit(ops)) return { kind: 'mail', token };
   }
   throw new Error(`pending: ${TRIES} writes in a row met a conflict`);
 }
@@ -157,13 +159,13 @@ async function countMail(pending: Table, now: Date, cap: number): Promise<boolea
 
 // The mail went out; a failure here only lets the next request mail again sooner, so it is logged, not answered.
 async function markSent(deps: Deps, email: string, token: string): Promise<void> {
-  const key = entryKey(email);
+  const key = latestKey(email);
   try {
     for (let i = 0; i < TRIES; i++) {
       const row = await deps.pending.get(key);
-      const entry = row && toEntry(row);
-      if (!entry || entry.token !== token) return;
-      const op: Op = { set: { key, etag: row.etag, ...entry, sentAt: deps.now().toISOString() } };
+      const latest = row && toLatest(row);
+      if (!latest || latest.token !== token) return;
+      const op: Op = { set: { key, etag: row.etag, ...latest, sentAt: deps.now().toISOString() } };
       if (await deps.pending.commit([op])) return;
     }
     console.error(`pending: sentAt not saved, ${TRIES} writes in a row met a conflict`);
@@ -183,23 +185,22 @@ function mailBody(base: string, token: string): string {
   ].join('\n');
 }
 
-// A stored entry, or null when a field is missing or of the wrong shape (the table drops nulls, so those read as null).
+// Stored rows, or null when a field is missing or of the wrong shape (the table drops nulls, so those read as null).
 function toEntry(row: Row): Entry | null {
-  const { token, email, news, link, created, sentAt } = row;
-  if (typeof token !== 'string' || !TOKEN.test(token) || typeof email !== 'string' || typeof created !== 'string') return null;
-  return {
-    token,
-    email,
-    news: news === true,
-    link: typeof link === 'string' ? link : null,
-    created,
-    sentAt: typeof sentAt === 'string' ? sentAt : null,
-  };
+  const { email, news, link, created } = row;
+  if (typeof email !== 'string' || typeof created !== 'string') return null;
+  return { email, news: news === true, link: typeof link === 'string' ? link : null, created };
 }
 
-// Also true for a created time that can't be read, so such an entry is replaced rather than kept.
-function expired(entry: Entry, now: Date): boolean {
-  return !(now.getTime() - Date.parse(entry.created) <= PENDING_DAYS * DAY_MS);
+function toLatest(row: Row): Latest | null {
+  const { token, created, sentAt } = row;
+  if (typeof token !== 'string' || !TOKEN.test(token) || typeof created !== 'string') return null;
+  return { token, created, sentAt: typeof sentAt === 'string' ? sentAt : null };
+}
+
+// Also true for a created time that can't be read.
+function expired(created: string, now: Date): boolean {
+  return !(now.getTime() - Date.parse(created) <= PENDING_DAYS * DAY_MS);
 }
 
 function sent(deps: Deps, email: string): Res {

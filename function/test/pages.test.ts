@@ -283,3 +283,38 @@ for (const file of ['home.html', '_frame.html']) {
     assert.doesNotMatch(html, /\son[a-z]+=/, 'an inline event handler');
   });
 }
+
+test('GET /license is the license inside the frame, with the site address filled in', async () => {
+  const deps = fakeDeps();
+  const res = await route(get('/license'), deps);
+  assert.equal(res.status, 200);
+  const html = body(res);
+  assert.ok(html.includes('<title>License · Code Story</title>'));
+  for (const words of [
+    'Copyright (c) 2026 Tomáš Čeleda',
+    'free of charge, for any purpose',
+    'Aitee Creative s.r.o.',
+    'at least 30 days before',
+    'transfer the rights under this license to a successor',
+    'as far as the law allows',
+    'THIRD_PARTY_LICENSES',
+    'https://site.test',
+  ]) {
+    assert.ok(html.includes(words), words);
+  }
+  assert.ok(!html.includes('<site>') && !html.includes('&lt;site&gt;'));
+  assert.ok(!html.includes('<nav'), 'no navigation');
+  assert.deepEqual(deps.recorded, [{ kind: 'page', props: { page: 'license' } }]);
+});
+
+test('/license.html, /LICENSE and /license/ are not pages', async () => {
+  for (const path of ['/license.html', '/LICENSE', '/license/']) {
+    assert.equal((await route(get(path), fakeDeps())).status, 404, path);
+  }
+});
+
+test('every page\'s footer links the license', async () => {
+  for (const path of ['/', '/license']) {
+    assert.ok(body(await route(get(path), fakeDeps())).includes('<a href="/license">License</a>'), path);
+  }
+});

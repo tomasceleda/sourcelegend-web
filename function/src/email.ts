@@ -9,7 +9,8 @@ import type { Done } from './registrations.ts';
 
 export const PENDING_DAYS = 30, RESEND_MINUTES = 10;
 
-// t:<token>: what the link does, fixed when it is made. e:<address>: the address's latest token and when it was mailed.
+// t:<token>: what the link does, fixed when it is made. e:<address>:<link>: the latest token asked for that address by that
+// link (or by nobody signed in), and when it was mailed; one requester's asking never holds back another's.
 interface Entry { email: string; news: boolean; link: string | null; created: string }
 interface Latest { token: string; created: string; sentAt: string | null }
 type Prepared = { kind: 'recent' } | { kind: 'capped' } | { kind: 'mail'; token: string };
@@ -22,7 +23,7 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const COUNTER_DAYS = 2;
 const SUBJECT = 'Your Code Story install line';
 
-const latestKey = (email: string) => `e:${encodeKey(email)}`;
+const latestKey = (email: string, link: string | null) => `e:${encodeKey(email)}:${link === null ? '-' : encodeKey(link)}`;
 const tokenKey = (token: string) => `t:${token}`;
 const counterKey = (now: Date) => `c:${now.toISOString().slice(0, 13)}`;
 
@@ -61,7 +62,7 @@ export async function requestEmail(req: Req, deps: Deps): Promise<Res> {
       console.error('confirmation mail not sent:', err);
       return failed();
     }
-    await markSent(deps, email, prepared.token);
+    await markSent(deps, latestKey(email, link), prepared.token);
   }
   return sent(deps, email);
 }
@@ -111,11 +112,11 @@ export async function sweepPending(deps: Pick<Deps, 'pending' | 'now'>): Promise
   return removed;
 }
 
-// The same token again when the request asks for exactly what the latest live one does; otherwise a new token.
-// One mail per address per RESEND_MINUTES either way, and a place under the hour's cap; a conflict starts over, counted once.
+// For the same address and link: the same token again when news matches too, otherwise a new token; one mail per
+// RESEND_MINUTES either way. Every mail takes a place under the hour's cap; a conflict starts over, counted once.
 async function prepare(deps: Deps, email: string, news: boolean, link: string | null): Promise<Prepared> {
   const { pending } = deps;
-  const key = latestKey(email);
+  const key = latestKey(email, link);
   let counted = false;
   for (let i = 0; i < TRIES; i++) {
     const now = deps.now();
@@ -158,8 +159,7 @@ async function countMail(pending: Table, now: Date, cap: number): Promise<boolea
 }
 
 // The mail went out; a failure here only lets the next request mail again sooner, so it is logged, not answered.
-async function markSent(deps: Deps, email: string, token: string): Promise<void> {
-  const key = latestKey(email);
+async function markSent(deps: Deps, key: string, token: string): Promise<void> {
   try {
     for (let i = 0; i < TRIES; i++) {
       const row = await deps.pending.get(key);

@@ -11,6 +11,7 @@ const NAMEID = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidenti
 const START = new Date('2026-11-21T10:00:00Z').getTime();
 const MINUTE = 60_000;
 const DAY = 86_400_000;
+const LATEST_JAN = `e:${encodeKey('jan@example.com')}:-`;
 const SENT = 'We sent a link to jan@example.com. Open it to get your install line.';
 
 function body(res: Res): string {
@@ -69,7 +70,7 @@ test('a request mails the link once, answers with the sent page and registers no
   );
   assert.deepEqual(await deps.people.list(''), []);
   assert.deepEqual(deps.recorded, []);
-  const entry = await deps.pending.get(`e:${encodeKey('jan@example.com')}`);
+  const entry = await deps.pending.get(LATEST_JAN);
   assert.equal(entry?.token, token);
   assert.equal(entry?.sentAt, '2026-11-21T10:00:00.000Z');
   assert.equal((await deps.pending.get(`t:${token}`))?.email, 'jan@example.com');
@@ -93,7 +94,7 @@ test('opening the link registers; again gives the same tag; HEAD answers 200', a
   const head = await route({ ...get(path), method: 'HEAD' }, deps);
   assert.equal(head.status, 200);
   assert.equal(deps.recorded.length, 1, 'no second event');
-  assert.ok(await deps.pending.get(`e:${encodeKey('jan@example.com')}`), 'the entry stays');
+  assert.ok(await deps.pending.get(LATEST_JAN), 'the entry stays');
 });
 
 test('an address registered through google first: the link gives the same tag', async () => {
@@ -126,7 +127,7 @@ test('asking again after 5 minutes mails nothing; after 11 minutes the same link
   await ask(deps);
   assert.equal(deps.sent.length, 2);
   assert.equal(linkIn(deps.sent[1]!).token, linkIn(deps.sent[0]!).token);
-  assert.equal((await deps.pending.get(`e:${encodeKey('jan@example.com')}`))?.sentAt, '2026-11-21T10:11:00.000Z');
+  assert.equal((await deps.pending.get(LATEST_JAN))?.sentAt, '2026-11-21T10:11:00.000Z');
 });
 
 test('the answer for a registered and an unregistered address is byte-identical', async () => {
@@ -181,7 +182,7 @@ test('mailPerHour: 2 → the third address gets 429, no mail, no entry; an hour 
   );
   assert.ok(body(res).includes('action="/api/register/email"'));
   assert.equal(deps.sent.length, 2);
-  assert.equal(await deps.pending.get(`e:${encodeKey('c@example.com')}`), null);
+  assert.equal(await deps.pending.get(`e:${encodeKey('c@example.com')}:-`), null);
 
   at(60 * MINUTE);
   assert.equal((await ask(deps, 'c@example.com')).status, 200);
@@ -246,7 +247,7 @@ test('mail.send throwing: 503 with the message, sentAt unset; an immediate secon
       'We couldn&#39;t send the mail. Try again in a minute; if it keeps failing, write to support@example.com.',
     ),
   );
-  assert.equal((await deps.pending.get(`e:${encodeKey('jan@example.com')}`))?.sentAt, null);
+  assert.equal((await deps.pending.get(LATEST_JAN))?.sentAt, null);
   assert.equal(error.mock.callCount(), 1);
 
   failing = false;
@@ -340,6 +341,21 @@ test("an anonymous request after someone else's signed-in one gets a fresh token
   assert.equal((await deps.people.get(`t:${attacker}`))?.email ?? null, null);
 });
 
+test("someone else's request within 10 minutes doesn't hold back the address's own: it gets its own mail", async () => {
+  const { deps, at } = clocked();
+  await ask(deps, 'jan@example.com', {}, ATTACKER);
+  at(5 * MINUTE);
+  const res = await ask(deps);
+  assert.equal(res.status, 200);
+  assert.equal(deps.sent.length, 2);
+  const own = linkIn(deps.sent[1]!);
+  assert.notEqual(own.token, linkIn(deps.sent[0]!).token);
+  assert.equal((await deps.pending.get(`t:${own.token}`))?.link ?? null, null);
+  at(8 * MINUTE);
+  await ask(deps, 'jan@example.com', { news: '1' });
+  assert.equal(deps.sent.length, 2, 'the same link flipping news stays inside its 10 minutes');
+});
+
 test('the same request again resends its token; a different news answer gets a new one, and both links work', async () => {
   const { deps, at } = clocked();
   await ask(deps);
@@ -376,7 +392,7 @@ test('sweepPending on day 31 removes the entry, its token and old counters, and 
   const removed = await sweepPending(deps);
   assert.equal(removed, 4, 'the old entry, its token and two old counters');
   const keys = (await deps.pending.list('')).map((row) => row.key);
-  assert.deepEqual(keys.sort(), [`e:${encodeKey('new@example.com')}`, `t:${young}`].sort());
+  assert.deepEqual(keys.sort(), [`e:${encodeKey('new@example.com')}:-`, `t:${young}`].sort());
   assert.equal((await route(get(`/api/confirm?t=${old}`), deps)).status, 404);
 });
 
@@ -390,7 +406,7 @@ test('sweepPending keeps a counter younger than two days and removes an expired 
   at(32 * DAY);
   assert.equal(await sweepPending(deps), 2, 'the replaced token and the first counter');
   const keys = (await deps.pending.list('')).map((row) => row.key);
-  assert.deepEqual(keys.sort(), [`c:2026-12-22T10`, `e:${encodeKey('jan@example.com')}`, `t:${second}`].sort());
+  assert.deepEqual(keys.sort(), [`c:2026-12-22T10`, LATEST_JAN, `t:${second}`].sort());
   assert.ok(!keys.includes(`t:${first}`));
 });
 

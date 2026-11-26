@@ -344,3 +344,66 @@ test('attachEmail fills in the email of a known link, and answers null for an un
   assert.equal(await attachEmail(deps, 'github:2002', 'jan@example.com', false), null);
   assert.equal(await attachEmail(deps, 'nonsense', 'jan@example.com', false), null);
 });
+
+// The owner removed a person by hand and left one index row behind.
+async function leftBehind(keep: 'e' | 'i') {
+  const { deps, table } = people();
+  const first = await signIn(deps, google(), false);
+  const ops = [`t:${first.reg.tag}`, `e:${encodeKey('jan@example.com')}`, `i:${encodeKey('google:g-77')}`]
+    .filter((key) => !key.startsWith(`${keep}:`))
+    .map((key) => ({ del: key }));
+  assert.equal(await table.commit(ops), true);
+  return { deps, table, gone: first.reg.tag };
+}
+
+for (const keep of ['e', 'i'] as const) {
+  test(`an ${keep}: row whose registration is gone counts as absent and is replaced`, async () => {
+    const { deps, table, gone } = await leftBehind(keep);
+    const again = await signIn(deps, google(), false);
+    assert.equal(again.made, true);
+    assert.notEqual(again.reg.tag, gone);
+    assert.equal((await table.get(`e:${encodeKey('jan@example.com')}`))?.tag, again.reg.tag);
+    assert.equal((await table.get(`i:${encodeKey('google:g-77')}`))?.tag, again.reg.tag);
+    assert.equal((await signIn(deps, google(), false)).reg.tag, again.reg.tag);
+  });
+}
+
+test('a dangling e: row is replaced when a registration found by its identity takes that email', async () => {
+  const { deps, table } = people();
+  const mine = await signIn(deps, github(), false);
+  await table.commit([{ put: { key: `e:${encodeKey('jan@example.com')}`, tag: 'zzzzzz' } }]);
+  const later = await signIn(deps, github('jan@example.com'), false);
+  assert.equal(later.reg.tag, mine.reg.tag);
+  assert.equal(later.reg.email, 'jan@example.com');
+  assert.equal((await table.get(`e:${encodeKey('jan@example.com')}`))?.tag, mine.reg.tag);
+});
+
+test('a dangling i: row is replaced when a registration found by its email takes that identity', async () => {
+  const { deps, table } = people();
+  const mine = await signIn(deps, typed('jan@example.com'), false);
+  await table.commit([{ put: { key: `i:${encodeKey('google:g-77')}`, tag: 'zzzzzz' } }]);
+  const later = await signIn(deps, google(), false);
+  assert.equal(later.reg.tag, mine.reg.tag);
+  assert.equal(later.reg.providers.length, 2);
+  assert.equal((await table.get(`i:${encodeKey('google:g-77')}`))?.tag, mine.reg.tag);
+});
+
+test('a dangling index row another writer replaces after the read: the commit loses and starts over', async () => {
+  const { deps, table } = await leftBehind('e');
+  let raced = false;
+  let other = '';
+  deps.people = {
+    ...table,
+    async commit(ops) {
+      if (!raced) {
+        raced = true;
+        other = (await signIn({ ...deps, people: table }, typed('jan@example.com'), false)).reg.tag;
+      }
+      return table.commit(ops);
+    },
+  };
+  const found = await signIn(deps, google(), false);
+  assert.equal(found.made, false);
+  assert.equal(found.reg.tag, other);
+  assert.equal((await table.list('t:')).length, 1);
+});

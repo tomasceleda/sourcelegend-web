@@ -15,6 +15,8 @@ export interface Registration {
 
 type People = Pick<Deps, 'people' | 'now' | 'token'>;
 type Found = { reg: Registration; etag: string | undefined };
+// found: the registration an index row leads to; dangling: an index row that leads to none, which counts as absent
+type Lookup = { found: Found | null; dangling: Row | null };
 export type Done = { reg: Registration; made: boolean };
 
 const TRIES = 5;
@@ -74,8 +76,9 @@ async function attempt(deps: People, who: Identity, news: boolean): Promise<Done
   const email = who.email?.trim().toLowerCase() || null;
   const id = who.provider === 'email' ? (email ?? who.id) : who.id;
   const ownKey = who.provider === 'email' ? null : identityKey(who.provider, id);
-  const byEmail = email ? await find(people, emailKey(email)) : null;
-  const byIdentity = ownKey ? await find(people, ownKey) : null;
+  const emailLookup = email ? await find(people, emailKey(email)) : NOTHING;
+  const identityLookup = ownKey ? await find(people, ownKey) : NOTHING;
+  const byEmail = emailLookup.found, byIdentity = identityLookup.found;
 
   if (!byEmail && !byIdentity) {
     const reg: Registration = {
@@ -89,8 +92,8 @@ async function attempt(deps: People, who: Identity, news: boolean): Promise<Done
       created: now,
     };
     const ops: Op[] = [{ put: { key: tagKey(reg.tag), ...reg } }];
-    if (email) ops.push({ put: { key: emailKey(email), tag: reg.tag } });
-    if (ownKey) ops.push({ put: { key: ownKey, tag: reg.tag } });
+    if (email) ops.push(pointer(emailKey(email), reg.tag, emailLookup.dangling));
+    if (ownKey) ops.push(pointer(ownKey, reg.tag, identityLookup.dangling));
     return (await people.commit(ops)) ? { reg, made: true } : null;
   }
 
@@ -105,11 +108,11 @@ async function attempt(deps: People, who: Identity, news: boolean): Promise<Done
   const elsewhere = byIdentity !== null && byIdentity.reg.tag !== reg.tag;
   if (!elsewhere && !reg.providers.some((p) => p.provider === who.provider && p.id === id)) {
     reg.providers.push({ provider: who.provider, id });
-    if (ownKey && !byIdentity) ops.push({ put: { key: ownKey, tag: reg.tag } });
+    if (ownKey && !byIdentity) ops.push(pointer(ownKey, reg.tag, identityLookup.dangling));
   }
   if (!reg.email && email) {
     reg.email = email;
-    ops.push({ put: { key: emailKey(email), tag: reg.tag } });
+    ops.push(pointer(emailKey(email), reg.tag, emailLookup.dangling));
   }
   fill(reg, who.name, news, now);
   if (JSON.stringify(reg) === JSON.stringify(found.reg)) return { reg, made: false };
@@ -158,16 +161,26 @@ function fill(reg: Registration, name: string | null, news: boolean, now: string
   }
 }
 
-// An index row → its registration, through a tag merged away.
-async function find(people: Table, indexKey: string): Promise<Found | null> {
-  let tag = (await people.get(indexKey))?.tag;
+const NOTHING: Lookup = { found: null, dangling: null };
+
+// A new index row, or one replacing a dangling row under the etag read, so that a writer who changed it since wins.
+function pointer(key: string, tag: string, dangling: Row | null): Op {
+  return dangling ? { set: { key, etag: dangling.etag, tag } } : { put: { key, tag } };
+}
+
+// An index row → its registration, through a tag merged away. A row whose registration is gone (removed by hand)
+// leads nowhere: it comes back as dangling, to be replaced.
+async function find(people: Table, indexKey: string): Promise<Lookup> {
+  const index = await people.get(indexKey);
+  if (!index) return NOTHING;
+  let tag = index.tag;
   for (let hop = 0; hop < TRIES && typeof tag === 'string'; hop++) {
     const row = await people.get(tagKey(tag));
-    if (!row) return null;
-    if (typeof row.aliasOf !== 'string') return { reg: toRegistration(tag, row), etag: row.etag };
+    if (!row) break;
+    if (typeof row.aliasOf !== 'string') return { found: { reg: toRegistration(tag, row), etag: row.etag }, dangling: null };
     tag = row.aliasOf;
   }
-  return null;
+  return { found: null, dangling: index };
 }
 
 // A stored row may lack a field the table dropped (a null, an empty list, a false); a field of the wrong shape

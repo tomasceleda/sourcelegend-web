@@ -24,7 +24,8 @@ export function toReq(method: string, url: string, headers: Record<string, strin
 const SECURITY_HEADERS = {
   'content-security-policy': "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   'x-content-type-options': 'nosniff',
-  'referrer-policy': 'no-referrer',
+  // Not no-referrer: under it a browser posts the email form with `Origin: null`, which the form refuses.
+  'referrer-policy': 'same-origin',
 };
 
 export function text(status: number, body: string, type = 'text/plain; charset=utf-8'): Res {

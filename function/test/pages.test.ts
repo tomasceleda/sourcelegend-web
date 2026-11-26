@@ -57,7 +57,7 @@ test('GET / is the home page with the install line, the support address and the 
     "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   );
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
-  assert.equal(res.headers['referrer-policy'], 'no-referrer');
+  assert.equal(res.headers['referrer-policy'], 'same-origin');
   const html = body(res);
   assert.ok(html.includes('curl -fsSL https://site.test/install.sh | sh'));
   assert.ok(html.includes('Needs Linux, macOS or WSL, git and Claude Code.'));

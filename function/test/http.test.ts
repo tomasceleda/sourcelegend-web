@@ -18,7 +18,7 @@ test('html carries the security headers', () => {
     "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   );
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
-  assert.equal(res.headers['referrer-policy'], 'no-referrer');
+  assert.equal(res.headers['referrer-policy'], 'same-origin');
 });
 
 test('redirect is a 302 that is not cached', () => {

@@ -15,7 +15,10 @@ In one resource group, `<prefix>-site`:
   `<prefix>host` (the host's leases and the deployed package, nothing of the site's data), App Service Authentication with the
   providers you configured, and a system-assigned identity. That identity may: ask for the delegation key that signs download
   links (*Storage Blob Delegator* on the release account), read the container (*Storage Blob Data Reader*), read and write the
-  two tables (*Storage Table Data Contributor*) and send mail (the custom role `<prefix>-mail-sender`). Nothing else.
+  two tables (*Storage Table Data Contributor*) and send mail (the custom role `<prefix>-mail-sender`, on `<prefix>-mail`
+  only). Nothing else, with one caveat: the actions Microsoft lists for sending with an identity include
+  `Microsoft.Communication/CommunicationServices/Write`, a control-plane write, so the identity could also change the
+  `<prefix>-mail` resource's own settings (its linked domains, for one). It can't reach any other resource.
 - **Mail:** a Communication Services resource `<prefix>-mail`, its email service `<prefix>-email` and the Azure-managed sender
   domain (or `sender_domain`), linked to each other.
 - **Records:** a Log Analytics workspace `<prefix>-logs` keeping `retention_days` days, Application Insights `<prefix>-insights`
@@ -139,6 +142,17 @@ None of this can be tested without Azure. Each check says what to look at and wh
    started but a setting or a role is missing: the Function's log (Application Insights, *Failures* or `traces`) names it. A
    failure to sign the link names the delegation key: check *Storage Blob Delegator* on `<prefix>files` for the app's identity
    (role assignments can take a few minutes to arrive).
+
+   **No cookie before a sign-in.** The page promises that the only cookie is the sign-in's. `curl -sI <base>/` and
+   `curl -sI <base>/install.sh` must show no `set-cookie` line, in particular no `ARRAffinity` or `ARRAffinitySameSite`.
+   *Fallback:* if they set one, turn the instance affinity off and check again:
+
+   ```sh
+   az resource update --ids "$(az functionapp show -g <prefix>-site -n <prefix>-site --query id -o tsv)" --set properties.clientAffinityEnabled=false
+   ```
+
+   Terraform can't set it: azurerm 5.15.0's `azurerm_function_app_flex_consumption` has no `client_affinity_enabled`. A later
+   `apply` may set it back, so look at the headers again after each one.
 2. **The authentication settings.** In the portal, the app's *Authentication* page shows the providers you configured, *Allow
    unauthenticated access*, and the token store on. Each button on the page signs in and comes back to the page with the install
    line. *Fallback:* if the Flex Consumption plan refused the settings, the older consumption plan takes them: switch
@@ -169,9 +183,14 @@ None of this can be tested without Azure. Each check says what to look at and wh
 6. **The confirmation mail.** Type an address into the form: the mail arrives, look in the spam folder too, from
    `DoNotReply@…azurecomm.net`, sent by the app's identity with the custom role `<prefix>-mail-sender`. *Fallback:* if the send
    is refused for want of a permission, assign the narrowest built-in role that sends (*Communication and Email Service Owner*)
-   on `<prefix>-mail` in place of the custom one. The Azure-managed domain also limits the checks on a mail's status to 20 an
-   hour; if the log shows mails failing with status 429 while they still arrive, the Function's wait for the send's result
-   spends that limit, and the mail adapter should stop waiting once the service has accepted the mail.
+   on `<prefix>-mail` in place of the custom one. The Function takes a mail as sent once the service has accepted it (its
+   202), and waits for that 10 seconds at most; it never asks for a mail's status afterwards. So a 503 page ("We couldn't send
+   the mail") while the mail still arrives means the 10 seconds ran out before the 202 came: the log says "the send was not
+   accepted within 10000 ms". If that happens more than rarely, raise `WAIT_MS` in `function/src/azure/mail.ts`. A 429 in the
+   log ("status 429") is the Azure-managed domain's send limit: 5 mails a minute and 10 an hour for the whole subscription
+   (Microsoft's *Service limits for Azure Communication Services*, updated 2026-09-23), which no request can raise; only your
+   own domain can. The site's cap (`mail_per_hour`, 10) keeps to the hourly limit but not to the per-minute one, so a burst of
+   six mails in a minute meets it; anything else in the subscription that sends mail spends the same limits.
 7. **Where an event is placed.** Open `<base>/`, then in the Log Analytics workspace run
    `AppEvents | where Name == "page" | take 10`: the event is there under its name, with `page` in `Properties`. Look at
    `ClientCountryOrRegion`, `ClientStateOrProvince`, `ClientCity` and `ClientIP`. The Function sends its custom events with no
@@ -180,6 +199,21 @@ None of this can be tested without Azure. Each check says what to look at and wh
    address maps to, not the address", in `function/pages/home.html`): if the events hold the Function's region, the sentence
    must change, and it changes in the product's three other places too (the install script, the app's Settings and the
    license). That is the owner's change, made in all four at once.
+
+   Then do the same in `AppRequests`, where the Functions host records every request on its own:
+   `AppRequests | where TimeGenerated > ago(1h) | project TimeGenerated, Url, ClientCountryOrRegion, ClientStateOrProvince,
+   ClientCity, ClientIP | take 20`. Two things to look at:
+
+   - **The location columns.** The host sees the visitor's address, so these likely hold the visitor's own country and
+     city, even where `AppEvents` holds only the Function's region: weigh both tables before changing the sentence. If
+     `ClientIP` holds the address itself rather than `0.0.0.0`, the sentence is false, and it changes in all four places as
+     above.
+   - **The `Url` column** keeps each request's full address with its query for `retention_days` days: the contract's
+     `?v=&id=&ref=&src=&os=` on every install script, version file and download, and `/api/confirm?t=<token>`, the link
+     mailed to a person, which registers that address for whoever opens it until it expires (30 days). Whether to keep these
+     is your call. A lower `retention_days` shortens it for every record; an ingestion-time transformation on `AppRequests`
+     (Azure Monitor's workspace transformations; check that the table takes one) can strip the query from `Url` before it
+     is stored. Whatever you choose, the page and the product's three other places must say what is kept.
 8. **A cold start.** Leave the site alone until the app has scaled to zero (an idle hour is plenty; the app's
    *Metrics* show the instance count), then
    time `curl -fsSL -o /dev/null -w '%{time_total}\n' <base>/install.sh` and look for its `install` event in `AppEvents`. Loading
@@ -200,10 +234,12 @@ the pages and mails use that address: then set `base` in `main.tf` to the `base`
   *Installs and last seen per tag* (Log Analytics → *Logs* → *Queries* → *Code Story*) and find his tag in it, and his aliases'
   tags if the row lists any. A saved search without its own time filter takes the time range picked above the query, *Last 24
   hours* at first: widen it.
-- **Removing.** In the `people` table, delete every row that points to him: his `t:<tag>` row, a `t:` row whose `aliasOf` is his
-  tag, and the `e:` row (his email) and `i:` rows (one per provider sign-in) whose `tag` is his tag. The `e:` and `i:` keys are
-  encoded, so find those rows by their `tag` column. The `pending` table's rows for an address he typed go by themselves
-  within 30 days. His events stay, under a tag nobody owns any more.
+- **Removing.** In the `people` table, delete every row of his, all of them: his `t:<tag>` row; every `t:` row whose
+  `aliasOf` is his tag (a registration merged into his); every `e:` row and every `i:` row (one per email and per provider
+  sign-in) whose `tag` is his tag or one of those aliases' tags. The `e:` and `i:` keys are encoded, so find those rows by
+  their `tag` column. A row left behind does no harm: the Function treats an `e:` or `i:` row whose `t:` row is gone as absent
+  and replaces it at the next sign-in. The `pending` table's rows for an address he typed go by themselves within 30 days.
+  His events stay, under a tag nobody owns any more.
 
 ## 7. Removing it all
 
@@ -234,4 +270,4 @@ Where the provider's documentation (azurerm 5.15.0) differed from the plan, the 
   matches across `/`, so it would take the test build in `dist/draft/` too, and without `--overwrite` it stops at the earlier
   packages `dist/` keeps.
 - **The Azure-managed domain's limits** are 5 mails a minute and 10 an hour, as `mail_per_hour` assumed, and 20 status checks an
-  hour (check 6).
+  hour, which the mail adapter never spends: it stops at the service's 202 (check 6).

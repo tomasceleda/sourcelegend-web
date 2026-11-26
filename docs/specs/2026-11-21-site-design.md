@@ -175,15 +175,18 @@ What Code Story sends and stores · License · support@…
   page's name and the time only (a browser sends no query), and one more saved query gives views per page per day.
 - **IP addresses are left on Azure's defaults** (user decision, 2026-11-21): the Function adds no code or setting about them.
   Application Insights by default uses the address to fill in country, region and city and then stores it as `0.0.0.0`, so
-  events and request logs carry a rough location but no address. The texts about what is stored say "the country and city
-  your address maps to, not the address". The builder confirms the default on the real workspace (one event, looked at in
-  Log Analytics) and corrects the texts if it differs.
+  events and request logs carry a rough location but no address. The texts about what is stored say the site records each
+  install, download, update check and page view with "a rough location (country and city)", "keeps no IP address" and keeps
+  records "for a year" *(user decision, 2026-11-26: worded so it holds whether the location is the visitor's or the
+  Function's region)*. The owner confirms on the real workspace that the address is stored as `0.0.0.0`; if it isn't, the
+  settings change, not the text.
 - **Use.** Once a day an installed app fetches `<base>/latest.json?…` (`early.json` on the early channel), and `codestory update`
   does the same. That is the whole of what the app sends; the site must not ask it for more.
 - **Personal data.** The registrations hold a name, an email, each provider's user id and the news answer; the pending entries
   hold an unconfirmed address for up to 30 days. A tag ties a registration to its events. The page says what is stored, what it
   is used for (support, news about versions, matching installs to the person) and that a mail to the support address removes
-  it. The owner removes a row by hand in the portal; there is no admin page.
+  the registration, while the install records stay until they expire, under a tag no longer tied to the person *(user
+  decision, 2026-11-26)*. The owner removes a row by hand in the portal; there is no admin page.
 - The page's text about what is sent and stored is one of the four places the product promises it (the page, the install
   script, the app's Settings, the license); the four must say the same.
 

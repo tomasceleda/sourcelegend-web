@@ -71,7 +71,7 @@ The values to fill in:
 | `support_email` | the address the page names for support and for removing a registration |
 | `github_…`, `google_…`, `microsoft_…` | from the OAuth apps (section 3); a provider left empty has no button, and an id without its secret stops the `apply` |
 | `sender_domain` | empty: the Azure-managed domain, which needs no DNS (your own domain is deferred) |
-| `retention_days` | 30 to 730; 365 by default |
+| `retention_days` | 30 to 730; 365 by default, which the page promises as "kept for a year": another value changes that sentence in all four places |
 | `mail_per_hour` | the site's cap on confirmation mails per hour; 10, the Azure-managed domain's own limit |
 
 The first `apply` needs no OAuth app: leave the six provider values empty, apply, register the apps with the `base` output, then
@@ -195,25 +195,24 @@ None of this can be tested without Azure. Each check says what to look at and wh
    `AppEvents | where Name == "page" | take 10`: the event is there under its name, with `page` in `Properties`. Look at
    `ClientCountryOrRegion`, `ClientStateOrProvince`, `ClientCity` and `ClientIP`. The Function sends its custom events with no
    client address, so Application Insights will likely place them at the Function's own Azure region, not the visitor's country
-   and city. Whatever is found, make the page's sentence about location true ("This site stores the country and city your
-   address maps to, not the address", in `function/pages/home.html`): if the events hold the Function's region, the sentence
-   must change, and it changes in the product's three other places too (the install script, the app's Settings and the
-   license). That is the owner's change, made in all four at once.
+   and city. The page says "a rough location (country and city)" and "It keeps no IP address" (`function/pages/home.html`),
+   which holds either way. What must hold is `ClientIP`: `0.0.0.0` or empty. If it holds a real address, the page's promise is
+   false; fix the setting, not the text.
 
    Then do the same in `AppRequests`, where the Functions host records every request on its own:
    `AppRequests | where TimeGenerated > ago(1h) | project TimeGenerated, Url, ClientCountryOrRegion, ClientStateOrProvince,
    ClientCity, ClientIP | take 20`. Two things to look at:
 
    - **The location columns.** The host sees the visitor's address, so these likely hold the visitor's own country and
-     city, even where `AppEvents` holds only the Function's region: weigh both tables before changing the sentence. If
-     `ClientIP` holds the address itself rather than `0.0.0.0`, the sentence is false, and it changes in all four places as
-     above.
+     city, which the page's "rough location" covers. If `ClientIP` holds the address itself rather than `0.0.0.0`, "It keeps
+     no IP address" is false: fix the setting, not the text.
    - **The `Url` column** keeps each request's full address with its query for `retention_days` days: the contract's
      `?v=&id=&ref=&src=&os=` on every install script, version file and download, and `/api/confirm?t=<token>`, the link
      mailed to a person, which registers that address for whoever opens it until it expires (30 days). Whether to keep these
      is your call. A lower `retention_days` shortens it for every record; an ingestion-time transformation on `AppRequests`
      (Azure Monitor's workspace transformations; check that the table takes one) can strip the query from `Url` before it
-     is stored. Whatever you choose, the page and the product's three other places must say what is kept.
+     is stored. The page already says the records hold "the details above" (the query's values) for a year, so stripping
+     only keeps less than it promises; a lower `retention_days` changes "for a year" in all four places.
 8. **A cold start.** Leave the site alone until the app has scaled to zero (an idle hour is plenty; the app's
    *Metrics* show the instance count), then
    time `curl -fsSL -o /dev/null -w '%{time_total}\n' <base>/install.sh` and look for its `install` event in `AppEvents`. Loading

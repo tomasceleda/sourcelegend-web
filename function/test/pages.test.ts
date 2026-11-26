@@ -86,10 +86,15 @@ test('the home page says what is sent and stored', async () => {
   for (const words of [
     'random installation id',
     'Settings',
-    'country and city',
     '30 days',
+    'page view',
+    'rough location (country and city)',
+    'It keeps no IP address',
+    'kept for a year',
     'cookie',
     'mailto:support@example.com',
+    'removes your registration',
+    'under a tag no longer tied to you',
   ]) {
     assert.ok(html.includes(words), words);
   }

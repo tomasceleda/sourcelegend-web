@@ -51,7 +51,7 @@ address, `https://<name>.azurewebsites.net`, which is the `<base>` of this docum
 |---|---|
 | `GET /` | the home page |
 | `GET /<name>` | another page of the site (later: features, docs, videos); an unknown name answers 404 |
-| `GET /assets/<file>` | the pages' stylesheet and images, from the Function's own files |
+| `GET /assets/<file>` | the pages' stylesheet, script, images, clips (`gif`) and fonts (`woff2`), from the Function's own files *(changed by the presentation's design, 2026-11-27)* |
 | `GET /install.sh` | records an *install started* event, redirects to the file |
 | `GET /latest.json`, `GET /early.json` | records a *check* event, answers the JSON itself (no redirect) |
 | `GET /d/<file>` | records a *download* event, redirects to the package |
@@ -93,6 +93,9 @@ Register: support, and new versions first    (optional)
 What SourceLegend sends and stores · License · support@…
 ```
 
+- **Home opens with the presentation** *(changed by the presentation's design, 2026-11-27)*: its first screen, the argument,
+  what SourceLegend does and its uses, as [the presentation's design](2026-11-22-presentation-design.md) has them; the sketch
+  above is what follows, Install and Register as they were, then what SourceLegend sends and stores.
 - **The site will have more pages** (user decision, 2026-11-21): features, docs, videos and the like come later, and the
   first build makes room for them without writing them. So a page is two files' worth: one shared frame,
   `function/pages/_frame.html` (the head, the header with its navigation, the footer, both themes), and one body per page,
@@ -104,14 +107,16 @@ What SourceLegend sends and stores · License · support@…
 - A page's name is lowercase letters, digits and `-`. `install.sh`, `latest.json`, `early.json`, `d`, `api`, `assets` and
   Azure's own `.auth` are taken by the contract and can never be page names; the route for pages matches only a name with a
   body file.
-- The frame's navigation shows only pages that exist, so the first build shows none.
+- The frame's navigation is *Features*, *How it works* and *Install* (a jump to Home's install section), listed in the
+  frame; a body file no longer appears in it by itself *(changed by the presentation's design, 2026-11-27)*.
 - Pages are plain HTML, no framework, no analytics. The Function fills in the base address, the support address and, on the
   home page, the buttons of the providers that are configured. The registered state is rendered by
   the server too, so nothing about the person travels in the address. The only cookie is the sign-in's session cookie, set by
   Azure when someone signs in; the page says so.
 - Every page view is recorded as a *page* event with the page's name, like the other routes' events (no cookie).
-- Not decided, for when they are written: where videos are hosted (an embed from a video site brings that site's cookies,
-  which the "no analytics" promise would have to mention), and whether docs stay hand-written HTML or are made from Markdown.
+- Videos are GIFs hosted on the site, each with a still, served by the assets route, which also serves `gif` and `woff2`:
+  no video site's embed and none of its cookies *(changed by the presentation's design, 2026-11-27)*. Not decided, for when
+  they are written: whether docs stay hand-written HTML or are made from Markdown.
 - Its address is the Function app's own for now (user decision, 2026-11-21: no subdomain needed). The owner's domain is
   sourcelegend.ai (user decision, 2026-11-26), not wired yet; it is added to the Function app, and old install lines keep
   working because the Azure address stays.

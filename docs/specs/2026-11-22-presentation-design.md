@@ -423,8 +423,8 @@ recorded again from it with no Claude call: `clip-ask.gif` 0.25 MB, `clip-real-d
   more.
 - Code Story was its working name, and every occurrence of it is renamed, the text about what is sent and stored included
   *(user decision, 2026-11-26)*.
-- The name appears in the pages as one value the Function fills in, like the base address, so a later change is one edit
-  *(builder's call)*.
+- The pages write the name out, as the install pages do, since the rename of 2026-11-26 was one search *(builder's call,
+  replacing "one value the Function fills in")*.
 - **The product's own names follow later** *(user decision, 2026-11-26: the product has unmerged branches)*. Until the product
   is renamed, the site keeps its command (`codestory register`, `codestory update`), its settings (`CODESTORY_*`) and its file
   names (`codestory-<version>.tar.gz`, `codestory.db`) as they are, since an install line or the capture uses them as they
@@ -445,7 +445,10 @@ recorded again from it with no Claude call: `clip-ask.gif` 0.25 MB, `clip-real-d
 
 1. The install side is built first, by its own plan; the presentation needs its frame, its `/assets` route and its page route
    as real code, so the presentation's plan starts once that plan's Tasks 1 and 2 are done.
-2. The pages with their texts and with placeholders where clips go, and the assets route's video types and `Range`.
+2. The pages with their texts and with placeholders where clips go, and the assets route's `gif` and `woff2`. **Built**
+   (2026-11-27, on `build`). A page names its media by a marker, `<!-- clip: <name> | <alt> -->` or
+   `<!-- still: <name> | <alt> -->`; a marker shows its clip or still once the file exists in `function/assets/`, and a
+   "Clip to come" or "Image to come" box until then.
 3. `capture/`: the demo repository picked, `generate` run once, then the main clip, then the feature clips.
 
 Steps 2 and 3 do not depend on each other; the capture's trial can start before the install side exists.
@@ -459,8 +462,9 @@ Steps 2 and 3 do not depend on each other; the capture's trial can start before 
 - The exact wording of feature texts and of the longer argument, within what is written here.
 - Video formats and encoding settings, the window size, the pace, how posters are made.
 - The file names and the shape of a clip's story file.
-- Tests: what the page route already tests covers the new body; the capture scripts get a check that every clip named on a
-  page exists in `function/assets/` and is within its budget.
+- Tests: what the page route already tests covers the new body. The budget check lives in `function/test/pages.test.ts`:
+  every recorded clip is within its budget and has its still, and the *missing* test lists the media still to be recorded.
+  `npm --prefix capture run pages` checks the pages' layout in a real browser.
 
 ## Open, for the owner
 

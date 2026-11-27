@@ -10,7 +10,8 @@
     "generate": "node src/generate.ts",
     "record": "node src/record.ts",
     "view": "node src/view.ts",
-    "add": "node src/add.ts"
+    "add": "node src/add.ts",
+    "pages": "node src/pages.ts"
   },
   "devDependencies": {
     "gifenc": "1.0.3",

@@ -11,10 +11,11 @@ The site has two halves:
   [docs/plans/2026-11-21-site.md](docs/plans/2026-11-21-site.md). The product relies on *The site and its contract* in
   `/workspace/codestory/docs/superpowers/specs/2026-11-21-package-design.md`; where it and this repository's design differ, the
   **contract** wins.
-- **The presentation**: what SourceLegend is good for, feature highlights, videos and short animations. Its structure is open: it
-  gets brainstormed and prototyped, then designed in its own spec under `docs/specs/`, before any of it is built.
-
-State on 2026-11-22: no code and no commit yet.
+- **The presentation**: what SourceLegend is good for, feature highlights, videos and short animations. Its pages are built
+  (Home, `/features` and five articles, 2026-11-27): designed in
+  [docs/specs/2026-11-22-presentation-design.md](docs/specs/2026-11-22-presentation-design.md), planned in
+  [docs/plans/2026-11-27-presentation.md](docs/plans/2026-11-27-presentation.md) with their texts in
+  [docs/plans/2026-11-27-presentation-texts.md](docs/plans/2026-11-27-presentation-texts.md).
 
 ## The name
 
@@ -49,7 +50,7 @@ Read them in `/workspace/codestory`, which is read-only from here:
 - The product runs locally (its README, *Run*) at `127.0.0.1:4320`; port 4200 belongs to another app. A real session spends Claude
   time. The fake claude (`CODESTORY_CLAUDE_BIN=server/test/fake-claude.mjs`) spends none but answers only with the private fixtures.
 - Capture scripts and the media they make live in this repository.
-- Where videos are hosted is open (the design, *The page*): a video site's embed brings that site's cookies, which the
+- Videos are GIFs on the site itself, made by `capture/` (the site design, *The page*): no video site's embed, whose cookies the
   no-analytics promise would have to mention.
 
 ## Pages

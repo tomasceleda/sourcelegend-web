@@ -105,6 +105,15 @@ pre { overflow-x: auto; padding: 12px 16px; border: 1px solid var(--line); borde
   .site-nav .nav-install { padding: 4px 10px; }
 }
 
+/* A phone: the brand and the three links still fit one row of the band. */
+@media (max-width: 430px) {
+  .site-header { column-gap: 12px; }
+  .brand { gap: 6px; font-size: 1rem; }
+  .brand svg { width: 22px; height: 22px; }
+  .site-nav { gap: 8px; font-size: 0.85rem; }
+  .site-nav .nav-install { padding: 4px 8px; }
+}
+
 /* The page: main is as wide as the screen; each of its sections centres its content in the measure. */
 main > * {
   padding-inline: max(var(--gutter), (100% - var(--measure)) / 2);
@@ -166,6 +175,7 @@ main > .hero { padding-block: 40px; }
 .use > .clip, .use > .still, .teaser > .clip, .teaser > .still, .teaser > .picture-missing { flex: 999 1 520px; order: 2; }
 .row > .clip, .row > .still, .row > .picture-missing { flex: 999 1 440px; order: 2; }
 .use + .use, .teaser + .teaser { margin-top: 56px; }
+.use + p { margin-top: 40px; }
 .row + .row { margin-top: 32px; }
 .use ul, .teaser ul, .row ul { padding-left: 20px; }
 .use li, .teaser li, .row li { margin-bottom: 6px; }
@@ -207,6 +217,11 @@ main > .article { padding-block: 40px 56px; }
 .article-back:hover { color: var(--accent); }
 .lead { color: var(--ink-2); font-size: 1.2rem; }
 .section { margin-top: 48px; }
+/* Lists and clip rows in an article: one indent and one rhythm, whether a list sits in a row or follows it. */
+.article ul { margin: 0 0 16px; padding-left: 20px; }
+.article li { margin-bottom: 6px; }
+.article .row, .article > .picture-missing { margin-block: 32px; }
+.row > div > :last-child { margin-bottom: 0; }
 .article-nav {
   display: flex;
   flex-wrap: wrap;
@@ -216,6 +231,7 @@ main > .article { padding-block: 40px 56px; }
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
+.article-nav a[rel="next"] { margin-left: auto; text-align: right; }    /* Next stays on the right, also alone */
 
 .honest { margin-top: 40px; padding-left: 16px; border-left: 3px solid var(--accent); color: var(--ink-2); font-size: 1.1rem; }
 
@@ -242,6 +258,7 @@ main > .article { padding-block: 40px 56px; }
   cursor: default;
 }
 .picture-missing { aspect-ratio: 16 / 5; }
+.teaser > .picture-missing { aspect-ratio: 16 / 10; }     /* beside a teaser's text, the size of a clip */
 
 /* A clip at full size, opened by site.js. */
 dialog.clip-view {

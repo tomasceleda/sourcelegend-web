@@ -187,13 +187,13 @@ test('each article has its title, its sections in the owner\'s order, and its ne
     assert.ok(html.includes('<a class="article-back" href="/features">All features</a>'), name);
     const nav = /<nav class="article-nav" aria-label="Articles">([\s\S]*?)<\/nav>/.exec(html);
     assert.ok(nav, `${name}: the links to the neighbours`);
-    const link = /<a href="([^"]*)">([^<]*)<\/a>/g;
-    const links = [...nav[1]!.matchAll(link)].map((m) => [m[1], m[2]]);
+    const link = /<a rel="([^"]*)" href="([^"]*)">([^<]*)<\/a>/g;     // rel puts Next on the right, also alone
+    const links = [...nav[1]!.matchAll(link)].map((m) => [m[1], m[2], m[3]]);
     const previous = ARTICLES[i - 1];
     const next = ARTICLES[i + 1];
     assert.deepEqual(links, [
-      ...(previous ? [[`/${previous[0]}`, `Previous: ${previous[1]}`]] : []),
-      ...(next ? [[`/${next[0]}`, `Next: ${next[1]}`]] : []),
+      ...(previous ? [['prev', `/${previous[0]}`, `Previous: ${previous[1]}`]] : []),
+      ...(next ? [['next', `/${next[0]}`, `Next: ${next[1]}`]] : []),
     ], name);
     assert.equal(nav[1]!.replace(link, '').trim(), '', `${name}: nothing else in the links to the neighbours`);
   }

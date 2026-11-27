@@ -1,6 +1,6 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { route } from '../src/router.ts';
@@ -127,10 +127,86 @@ test('three providers show three buttons in the order GitHub, Google, Microsoft'
   assert.ok(html.includes('href="/.auth/login/aad?post_login_redirect_uri=%2Fapi%2Fregister"'));
 });
 
-test('the first build shows no navigation', async () => {
+// The navigation of a rendered page: the one <nav> element.
+function navOf(html: string): string {
+  assert.equal(count(html, '<nav'), 1, 'one navigation');
+  return /<nav\b[\s\S]*?<\/nav>/.exec(html)![0];
+}
+
+test('a site with only home shows the navigation with Install alone', async () => {
   const html = body(await route(get('/'), fakeDeps()));
-  assert.ok(!html.includes('<nav'));
-  assert.ok(!html.includes('data-page='));
+  const nav = navOf(html);
+  assert.ok(nav.includes('<a class="nav-install" href="/#install">Install</a>'));
+  assert.ok(!nav.includes('data-page='));
+  assert.equal(count(nav, '<a '), 1);
+});
+
+test('the navigation is Features, How it works and Install', async () => {
+  const deps = fakeDeps({ pages: tempSite({
+    'features.html': '<!-- title: F -->\n<p>f</p>\n',
+    'how-it-works.html': '<!-- title: H -->\n<p>h</p>\n',
+  }) });
+  const home = navOf(body(await route(get('/'), deps)));
+  const at = ['href="/features"', 'href="/how-it-works"', 'href="/#install"'].map((href) => home.indexOf(href));
+  assert.ok(at.every((i) => i >= 0), String(at));
+  assert.deepEqual([...at].sort((a, b) => a - b), at);
+  assert.equal(count(home, '<a '), 3);
+  for (const gone of ['/docs', '/videos']) assert.ok(!home.includes(gone), gone);
+  assert.ok(!home.includes('aria-current'));
+  const features = navOf(body(await route(get('/features'), deps)));
+  assert.match(features, /<a aria-current="page" href="\/features"/);
+  const install = /<a\b[^>]*href="\/#install"[^>]*>/.exec(features)![0];
+  assert.ok(!install.includes('aria-current'), install);
+});
+
+test('no page and no frame carries inline style or script', () => {
+  const pages = loadPages(PAGES, ASSETS);
+  const files: [string, string][] = [['_frame.html', pages.frame], ...[...pages.bodies].map(([name, page]): [string, string] => [name, page.html])];
+  assert.ok(files.length >= 3, 'the frame, home and the license at least');
+  for (const [name, html] of files) {
+    assert.doesNotMatch(html, / style=/i, `${name}: a style attribute`);
+    assert.doesNotMatch(html, /<style/i, `${name}: a style element`);
+    assert.doesNotMatch(html, / on[a-z]+=/i, `${name}: an inline event handler`);
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    assert.equal(scripts.length, count(html.toLowerCase(), '<script'), `${name}: every script is closed`);
+    for (const [, attributes, code] of scripts) {
+      assert.match(attributes!, /\ssrc="\/assets\/[^"]+"/, `${name}: a script without src`);
+      assert.equal(code, '', `${name}: a script with a body`);
+    }
+  }
+});
+
+const FONTS = ['plex-sans-400.woff2', 'plex-sans-500.woff2', 'plex-sans-600.woff2', 'plex-condensed-700.woff2', 'plex-mono-400.woff2'];
+
+test('the stylesheet asks for nothing outside /assets and every font it names is there', () => {
+  const css = readFileSync(join(ASSETS, 'site.css'), 'utf8');
+  assert.ok(!css.includes('@import'), '@import');
+  assert.ok(!css.includes('http'), 'http');
+  const urls = [...css.matchAll(/url\(\s*['"]?([^'")\s]*)/g)].map((m) => m[1]!);
+  for (const url of urls) {
+    assert.match(url, /^\/assets\/[a-z0-9][a-z0-9._-]*$/, url);
+    assert.ok(existsSync(join(ASSETS, url.slice('/assets/'.length))), `${url} is in function/assets`);
+  }
+  for (const font of FONTS) assert.ok(urls.includes(`/assets/${font}`), font);
+});
+
+test('the stylesheet has both themes', () => {
+  const css = readFileSync(join(ASSETS, 'site.css'), 'utf8');
+  assert.ok(css.includes('prefers-color-scheme: dark'));
+  const light = /(?:^|\n):root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const dark = /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+  for (const token of ['--bg', '--surface', '--lane', '--ink', '--ink-2', '--ink-3', '--line', '--accent', '--band']) {
+    const defined = new RegExp(`(^|[\\s;{])${token}\\s*:`);
+    assert.match(light, defined, `${token} in :root`);
+    assert.match(dark, defined, `${token} in the dark block`);
+  }
+});
+
+test('the fonts together stay under 400 kB', () => {
+  const fonts = readdirSync(ASSETS).filter((file) => file.endsWith('.woff2'));
+  assert.deepEqual(fonts.sort(), [...FONTS].sort());
+  const total = fonts.reduce((sum, file) => sum + statSync(join(ASSETS, file)).size, 0);
+  assert.ok(total < 400_000, `${total} bytes`);
 });
 
 test('a second page is served inside the frame with its title, and the navigation shows its one link', async () => {
@@ -403,7 +479,7 @@ test('GET /license is the license inside the frame, with the site address filled
     assert.ok(html.includes(words), words);
   }
   assert.ok(!html.includes('<site>') && !html.includes('&lt;site&gt;'));
-  assert.ok(!html.includes('<nav'), 'no navigation');
+  assert.ok(navOf(html).includes('href="/#install"'), 'the navigation, with Install');
   assert.deepEqual(deps.recorded, [{ kind: 'page', props: { page: 'license' } }]);
 });
 

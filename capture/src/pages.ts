@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { chromium } from 'playwright';
+import { chromium, type Browser } from 'playwright';
 import { captureDir, siteDir } from './config.ts';
 
 const PAGES = ['/', '/features', '/feature-sessions', '/feature-diffs', '/how-it-works', '/feature-issues', '/feature-mcp'];
@@ -35,10 +35,11 @@ async function startSite(): Promise<{ base: string; stop: () => void }> {
 async function main() {
   mkdirSync(out, { recursive: true });
   const site = await startSite();
-  const browser = await chromium.launch({ channel: 'chrome' });
+  let browser: Browser | undefined;
   const problems: string[] = [];
   let views = 0;
-  try {
+  try {                                                                     // the site stops also when Chrome fails to start
+    browser = await chromium.launch({ channel: 'chrome' });
     for (const path of PAGES) {
       for (const size of SIZES) {
         for (const scheme of SCHEMES) {
@@ -46,49 +47,54 @@ async function main() {
           const view = `${path} at ${size.width}×${size.height}, ${scheme}`;
           const problem = (what: string) => problems.push(`${view}: ${what}`);
           const ctx = await browser.newContext({ viewport: size, colorScheme: scheme });
-          await ctx.addInitScript(() => {
-            document.addEventListener('securitypolicyviolation', (e) => console.error(`policy violation: ${e.violatedDirective} ${e.blockedURI}`));
-          });
-          const page = await ctx.newPage();
-          page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}${m.location().url ? ` (${m.location().url})` : ''}`); });
-          page.on('pageerror', (err) => problem(`script error: ${err.message}`));
-          page.on('request', (r) => {
-            const url = new URL(r.url());
-            if (url.protocol !== 'data:' && url.origin !== site.base) problem(`a request leaves the site: ${r.url()}`);
-          });
-          page.on('response', (r) => {
-            const url = new URL(r.url());
-            if (url.pathname.startsWith('/assets/') && r.status() !== 200) problem(`${url.pathname} answered ${r.status()}`);
-          });
-          page.on('requestfailed', (r) => problem(`${r.url()} failed: ${r.failure()?.errorText}`));
+          try {
+            await ctx.addInitScript(() => {
+              document.addEventListener('securitypolicyviolation', (e) => console.error(`policy violation: ${e.violatedDirective} ${e.blockedURI}`));
+            });
+            const page = await ctx.newPage();
+            page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}${m.location().url ? ` (${m.location().url})` : ''}`); });
+            page.on('pageerror', (err) => problem(`script error: ${err.message}`));
+            page.on('request', (r) => {
+              const url = new URL(r.url());
+              if (url.protocol !== 'data:' && url.origin !== site.base) problem(`a request leaves the site: ${r.url()}`);
+            });
+            page.on('response', (r) => {
+              const url = new URL(r.url());
+              if (url.pathname.startsWith('/assets/') && r.status() !== 200) problem(`${url.pathname} answered ${r.status()}`);
+            });
+            page.on('requestfailed', (r) => problem(`${r.url()} failed: ${r.failure()?.errorText}`));
 
-          const res = await page.goto(site.base + path, { waitUntil: 'load' });
-          if (res?.status() !== 200) problem(`the page answered ${res?.status()}`);
-          await page.evaluate(() => document.fonts.ready);
-          const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-          if (wide > size.width) problem(`scrolls sideways: ${wide}px wide in a ${size.width}px window`);
-          if (path === '/' && size.width === 1366) {
-            const bottom = await page.evaluate(() => document.querySelector('.hero')?.getBoundingClientRect().bottom ?? null);
-            if (bottom === null) problem('no .hero');
-            else if (bottom > size.height) problem(`the first screen ends at ${Math.round(bottom)}px, below ${size.height}`);
-          }
-          // Scroll through once, so lazy images load (and their requests are checked) before the screenshot.
-          await page.evaluate(async () => {
-            for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
-              scrollTo(0, y);
-              await new Promise((r) => setTimeout(r, 50));
+            const res = await page.goto(site.base + path, { waitUntil: 'load' });
+            if (res?.status() !== 200) problem(`the page answered ${res?.status()}`);
+            await page.evaluate(() => document.fonts.ready);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            if (wide > size.width) problem(`scrolls sideways: ${wide}px wide in a ${size.width}px window`);
+            if (path === '/' && size.width === 1366) {
+              const bottom = await page.evaluate(() => document.querySelector('.hero')?.getBoundingClientRect().bottom ?? null);
+              if (bottom === null) problem('no .hero');
+              else if (bottom > size.height) problem(`the first screen ends at ${Math.round(bottom)}px, below ${size.height}`);
             }
-            scrollTo(0, 0);
-          });
-          await page.waitForFunction(() => [...document.images].every((i) => i.complete));
-          await page.screenshot({ path: join(out, `${name}-${size.width}x${size.height}-${scheme}.png`), fullPage: true });
-          await ctx.close();
-          views++;
+            // Scroll through once, so lazy images load (and their requests are checked) before the screenshot.
+            await page.evaluate(async () => {
+              for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
+                scrollTo(0, y);
+                await new Promise((r) => setTimeout(r, 50));
+              }
+              scrollTo(0, 0);
+            });
+            await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+            await page.screenshot({ path: join(out, `${name}-${size.width}x${size.height}-${scheme}.png`), fullPage: true });
+          } catch (err) {
+            problem(`the check stopped: ${(err as Error).message.split('\n')[0]}`);
+          } finally {
+            await ctx.close();
+            views++;
+          }
         }
       }
     }
   } finally {
-    await browser.close();
+    await browser?.close();
     site.stop();
   }
   for (const p of problems) console.log(p);

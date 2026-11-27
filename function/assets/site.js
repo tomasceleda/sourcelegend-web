@@ -28,29 +28,33 @@ if (news instanceof HTMLInputElement) {
   follow();
 }
 
-// A click on a clip shows the GIF at full size in one shared dialog; Escape or a click anywhere closes it.
-// Without the script, or with a modifier key held, the link opens the GIF itself.
+// A click on a clip shows it at full size in one shared dialog; Escape or a click anywhere closes it. Under reduced motion
+// the dialog shows the still the <picture> chose, not the GIF. Without the script, or with a modifier key held, the link
+// opens the GIF itself.
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let viewer;
 for (const link of document.querySelectorAll('a.clip')) {
   link.addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     viewer ??= clipView();
-    const alt = link.querySelector('img')?.getAttribute('alt') ?? '';
-    viewer.image.src = link.href;
-    viewer.image.alt = alt;
-    viewer.dialog.setAttribute('aria-label', alt);
-    viewer.dialog.showModal();
+    const shown = link.querySelector('img');
+    const still = reduced.matches ? shown?.currentSrc || link.querySelector('source')?.getAttribute('srcset') : null;
+    // A new image each time, so a clip never shows the one opened before while it loads.
+    const image = document.createElement('img');
+    image.src = still || link.href;
+    image.alt = shown?.getAttribute('alt') ?? '';
+    viewer.replaceChildren(image);
+    viewer.setAttribute('aria-label', image.alt);
+    viewer.showModal();
   });
 }
 
 function clipView() {
   const dialog = document.createElement('dialog');
   dialog.className = 'clip-view';
-  const image = document.createElement('img');
-  dialog.append(image);
   // A click on the backdrop is a click on the dialog too.
   dialog.addEventListener('click', () => dialog.close());
   document.body.append(dialog);
-  return { dialog, image };
+  return dialog;
 }

@@ -50,7 +50,7 @@ address, `https://<name>.azurewebsites.net`, which is the `<base>` of this docum
 | Route | Does |
 |---|---|
 | `GET /` | the home page |
-| `GET /<name>` | another page of the site (later: features, docs, videos); an unknown name answers 404 |
+| `GET /<name>` | another page of the site: `/features`, its five articles (`/feature-sessions`, `/feature-diffs`, `/how-it-works`, `/feature-issues`, `/feature-mcp`) and `/license`; an unknown name answers 404 *(changed by the presentation's design, 2026-11-27)* |
 | `GET /assets/<file>` | the pages' stylesheet, script, images, clips (`gif`) and fonts (`woff2`), from the Function's own files *(changed by the presentation's design, 2026-11-27)* |
 | `GET /install.sh` | records an *install started* event, redirects to the file |
 | `GET /latest.json`, `GET /early.json` | records a *check* event, answers the JSON itself (no redirect) |
@@ -99,8 +99,9 @@ What SourceLegend sends and stores · License · support@…
 - **The site will have more pages** (user decision, 2026-11-21): features, docs, videos and the like come later, and the
   first build makes room for them without writing them. So a page is two files' worth: one shared frame,
   `function/pages/_frame.html` (the head, the header with its navigation, the footer, both themes), and one body per page,
-  `function/pages/<name>.html`. The first build has one body, `home.html`, shown at `/`. Adding a page later is adding a
-  file and a navigation entry in the frame; no route or Terraform change.
+  `function/pages/<name>.html`. Home's body, `home.html`, is shown at `/` and the license's, `license.html`, at `/license`;
+  the presentation adds `features.html` and its five articles *(changed by the presentation's design, 2026-11-27)*. Adding a
+  page is adding a file and a navigation entry in the frame; no route or Terraform change.
 - **The license page** (2026-11-26): the footer's *License* is the page `/license` (`license.html`), the text of
   [the license design](2026-11-26-license-design.md) with the site's address filled in. It is reached from the footer only,
   not the navigation.

@@ -59,7 +59,8 @@ by hand (with `data-page="<name>"`, which marks the current page); a body file d
 
 Until its file exists a marker shows a "Clip to come" or "Image to come" box, and the *missing* test of
 `function/test/pages.test.ts` ("the media still to be recorded are exactly these") lists every file still to be recorded: a
-new clip or still is recorded with `capture/` ([capture/README.md](capture/README.md)) and then struck from that list.
+new clip is recorded with `capture/` ([capture/README.md](capture/README.md)) and then struck from that list. `capture/`
+cannot make a still (`still-<name>.png`) yet; that is still to be added to it.
 
 **The layout check** opens the seven pages in the installed Chrome at 1366×768 and 390×844, light and dark, and fails on a
 page that scrolls sideways, a first screen of Home that does not fit 1366×768, a console error or policy violation, a request

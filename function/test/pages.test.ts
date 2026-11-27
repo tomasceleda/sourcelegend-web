@@ -152,6 +152,19 @@ test('Home shows the recorded ask clip in its first use', async () => {
   assert.ok(firstUse.includes('<span class="tag">Most used</span>'), firstUse);
 });
 
+test('GET /features lists the five features in the owner\'s order, each linked to its article', async () => {
+  const res = await route(get('/features'), fakeDeps());
+  assert.equal(res.status, 200);
+  const html = body(res);
+  assert.match(html, /<title>Features · SourceLegend<\/title>/);
+  const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1]!.trim());
+  assert.deepEqual(headings, ['Sessions and the main chat', 'Pull requests and git diffs', 'How it works', 'Issues', 'MCP']);
+  const more = [...html.matchAll(/<a\b(?=[^>]*\bclass="more")[^>]*\bhref="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(more, ['/feature-sessions', '/feature-diffs', '/how-it-works', '/feature-issues', '/feature-mcp']);
+  assert.ok(html.includes('It reads C# and TypeScript.'));
+  assert.match(navOf(html), /<a aria-current="page" href="\/features"/);
+});
+
 // Install, the register block and what is sent and stored, as they were before Home's presentation, with the one line
 // that links the two names. What is sent and stored is promised in four places: it changes only when the owner says so.
 const INSTALL_TO_END = `<section class="install" id="install">
@@ -211,7 +224,7 @@ function navOf(html: string): string {
 }
 
 test('a site with only home shows the navigation with Install alone', async () => {
-  const html = body(await route(get('/'), fakeDeps()));
+  const html = body(await route(get('/'), fakeDeps({ pages: tempSite() })));
   const nav = navOf(html);
   assert.ok(nav.includes('<a class="nav-install" href="/#install">Install</a>'));
   assert.ok(!nav.includes('data-page='));

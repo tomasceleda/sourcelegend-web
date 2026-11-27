@@ -163,8 +163,8 @@ main > .hero { padding-block: 40px; }
 .use.flip, .teaser.flip, .row.flip { flex-direction: row; }
 .use > *, .teaser > * { flex: 1 1 340px; min-width: 0; order: 1; }
 .row > * { flex: 1 1 320px; min-width: 0; order: 1; }
-.use > .clip, .use > .still, .teaser > .clip, .teaser > .still { flex: 999 1 520px; order: 2; }
-.row > .clip, .row > .still { flex: 999 1 440px; order: 2; }
+.use > .clip, .use > .still, .teaser > .clip, .teaser > .still, .teaser > .picture-missing { flex: 999 1 520px; order: 2; }
+.row > .clip, .row > .still, .row > .picture-missing { flex: 999 1 440px; order: 2; }
 .use + .use, .teaser + .teaser { margin-top: 56px; }
 .row + .row { margin-top: 32px; }
 .use ul, .teaser ul, .row ul { padding-left: 20px; }

@@ -140,9 +140,31 @@ test('Home has its sections in order', async () => {
   ]);
 });
 
-test('Home never says the work is solved, and names no competitor', async () => {
+test('Home never says the work is solved', async () => {
   const html = body(await route(get('/'), fakeDeps()));
   assert.doesNotMatch(html, /solved/i);
+});
+
+// The products in the product's research notes (docs/research/2026-10-18-prior-art.md and 2026-10-22-market-and-name.md),
+// spelled as their makers do; the generic words among them (Factory, Driver) only with what makes them a name.
+const COMPETITORS = [
+  'Codemaps', 'Windsurf', 'Devin', 'Cognition', 'DeepWiki', 'Understand-Anything', 'Archify', 'PR Lens', 'archloom',
+  'Code Wiki', 'Cursor', 'Copilot', 'CodeRabbit', 'Greptile', 'CodeSee', 'Swimm', 'CodeTour', 'AppMap', 'Navie',
+  'Sourcetrail', 'NumbatUI', 'Query2Diagram', 'Factory AutoWiki', 'AutoWiki', 'Driver AI', 'Eraser', 'GitDiagram',
+  'CodeBoarding', 'Swark', 'Sourcegraph', 'Cody', 'Qodo', 'Unblocked', 'Kiro', 'Graphite', 'Augment', 'Tabnine', 'Junie',
+  'CodeCanvas', 'NDepend', 'Bloop', 'CodeScene', 'GitKraken', 'repowise', 'Mintlify', 'Amp', 'deepwiki-open',
+];
+
+test('no page names a competitor', async () => {
+  const deps = fakeDeps();
+  const names = [...loadPages(PAGES, ASSETS).bodies.keys()];
+  assert.ok(names.length >= 8, 'home, features, the five articles and the license');
+  for (const name of names) {
+    const html = body(await route(get(name === 'home' ? '/' : `/${name}`), deps));
+    for (const competitor of COMPETITORS) {
+      assert.ok(!new RegExp(`\\b${competitor}\\b`).test(html), `${name} names ${competitor}`);
+    }
+  }
 });
 
 test('Home shows the recorded ask clip in its first use', async () => {
@@ -245,7 +267,12 @@ test('every link on every page leads somewhere', async () => {
   for (const [from, html] of pages) {
     for (const [, attribute, url] of html.matchAll(/\s(href|src|srcset)="([^"]*)"/g)) {
       const where = `${from}: ${attribute}="${url}"`;
-      if (url!.startsWith('https://') || url!.startsWith('mailto:') || url!.startsWith('/.auth/')) continue;
+      // Nothing loads from outside the site: every src and srcset is an asset. A link may lead out, or to the sign-in.
+      if (attribute !== 'href') {
+        assert.ok(url!.startsWith('/assets/'), where);
+      } else if (url!.startsWith('https://') || url!.startsWith('mailto:') || url!.startsWith('/.auth/')) {
+        continue;
+      }
       assert.ok(url!.startsWith('/') || url!.startsWith('#'), where);
       const [path = '', id] = url!.split('#');
       let target = html;
@@ -366,9 +393,9 @@ test('no page and no frame carries inline style or script', () => {
   const files: [string, string][] = [['_frame.html', pages.frame], ...[...pages.bodies].map(([name, page]): [string, string] => [name, page.html])];
   assert.ok(files.length >= 3, 'the frame, home and the license at least');
   for (const [name, html] of files) {
-    assert.doesNotMatch(html, / style=/i, `${name}: a style attribute`);
+    assert.doesNotMatch(html, /\sstyle\s*=/i, `${name}: a style attribute`);
     assert.doesNotMatch(html, /<style/i, `${name}: a style element`);
-    assert.doesNotMatch(html, / on[a-z]+=/i, `${name}: an inline event handler`);
+    assert.doesNotMatch(html, /\son[a-z]+\s*=/i, `${name}: an inline event handler`);
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
     assert.equal(scripts.length, count(html.toLowerCase(), '<script'), `${name}: every script is closed`);
     for (const [, attributes, code] of scripts) {
@@ -543,6 +570,12 @@ test('a marker with no alt text stops the load', () => {
 
 test('a marker the loader cannot read stops the load instead of being served as a comment', () => {
   for (const marker of ['<!-- clip ask | x -->', '<!-- clip: ask | x | soon -->', '<!-- still: map | x | eager -->', '<!-- clip: ask | x']) {
+    assert.throws(() => tempSite({ 'a.html': `<!-- title: A -->\n${marker}\n` }, { 'clip-ask.gif': GIF }), /a\.html: bad (clip|still) marker/, marker);
+  }
+});
+
+test('a marker with a placeholder in it stops the load, so the page never fills it in', () => {
+  for (const marker of ['<!-- clip: ask | {{base}} -->', '<!-- still: map | The {{support}} map -->', '<!-- clip: ask | x {{ y -->']) {
     assert.throws(() => tempSite({ 'a.html': `<!-- title: A -->\n${marker}\n` }, { 'clip-ask.gif': GIF }), /a\.html: bad (clip|still) marker/, marker);
   }
 });

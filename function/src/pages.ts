@@ -56,12 +56,13 @@ export function loadPages(pagesDir: string, assetsDir: string): Pages {
 }
 
 // Replaces each clip and still marker with its picture, or with a placeholder (and a line in `missing`) when not recorded.
-// A marker that can't be read stops the load, so it is never served as a comment that hides a missing clip.
+// A marker that can't be read stops the load, so it is never served as a comment that hides a missing clip; so does a
+// marker with `{{` in it, which renderPage would later fill in as a placeholder.
 function media(file: string, html: string, assets: Assets, missing: Set<string>): string {
   const out = html.replace(MARKER, (marker, kind: 'clip' | 'still', inner: string) => {
     const [name = '', alt = '', option, ...rest] = inner.split('|').map((part) => part.trim());
     const eager = option === 'eager' && kind === 'clip';
-    if (!MEDIA_NAME.test(name) || !alt || (option !== undefined && !eager) || rest.length) {
+    if (!MEDIA_NAME.test(name) || !alt || (option !== undefined && !eager) || rest.length || inner.includes('{{')) {
       throw new Error(`${file}: bad ${kind} marker "${marker}"`);
     }
     const label = esc(alt);

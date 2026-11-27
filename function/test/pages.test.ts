@@ -204,6 +204,103 @@ test('a gif asset is served as image/gif', async () => {
   assert.deepEqual(new Uint8Array(res.body as Uint8Array), gif);
 });
 
+const GIF = new Uint8Array([71, 73, 70]);
+const PNG = new Uint8Array([137, 80, 78, 71]);
+
+test('a clip marker becomes the clip with its still for reduced motion', () => {
+  const pages = tempSite({ 'a.html': '<!-- title: A -->\n<!-- clip: ask | A question typed -->\n' }, { 'clip-ask.gif': GIF, 'clip-ask.png': PNG });
+  assert.equal(pages.bodies.get('a')!.html.trim(), '<a class="clip" href="/assets/clip-ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/clip-ask.png"><img src="/assets/clip-ask.gif" alt="A question typed" width="1280" height="800" loading="lazy"></picture></a>');
+  assert.deepEqual(pages.missing, []);
+});
+
+test('an eager clip has no loading attribute; a clip without its still has no source', () => {
+  const pages = tempSite({ 'a.html': '<!-- title: A -->\n<!-- clip: ask | x | eager -->\n' }, { 'clip-ask.gif': GIF });
+  assert.equal(pages.bodies.get('a')!.html.trim(), '<a class="clip" href="/assets/clip-ask.gif"><picture><img src="/assets/clip-ask.gif" alt="x" width="1280" height="800"></picture></a>');
+  assert.deepEqual(pages.missing, []);
+});
+
+test('a clip that is not recorded is a placeholder and is listed as missing', () => {
+  const pages = tempSite({ 'a.html': '<!-- title: A -->\n<!-- clip: main | x -->\n' });
+  const html = pages.bodies.get('a')!.html;
+  assert.equal(html.trim(), '<div class="clip clip-missing" role="img" aria-label="x">Clip to come</div>');
+  assert.deepEqual(pages.missing, ['clip-main.gif']);
+});
+
+test('a still marker becomes the image, or its placeholder', () => {
+  const pages = tempSite(
+    { 'a.html': '<!-- title: A -->\n<!-- still: story | A step -->\n<!-- still: map | The diagram -->\n' },
+    { 'still-story.png': PNG },
+  );
+  assert.equal(
+    pages.bodies.get('a')!.html,
+    '<img class="still" src="/assets/still-story.png" alt="A step" width="1280" height="800" loading="lazy">\n'
+      + '<div class="still still-missing" role="img" aria-label="The diagram">Image to come</div>\n',
+  );
+  assert.deepEqual(pages.missing, ['still-map.png']);
+});
+
+test('a marker\'s alt text comes out escaped', () => {
+  const alt = '"><img src=x> & co';
+  const pages = tempSite(
+    { 'a.html': `<!-- title: A -->\n<!-- clip: ask | ${alt} -->\n<!-- clip: main | ${alt} -->\n<!-- still: map | ${alt} -->\n` },
+    { 'clip-ask.gif': GIF },
+  );
+  const html = pages.bodies.get('a')!.html;
+  assert.equal(count(html, '&quot;&gt;&lt;img src=x&gt; &amp; co'), 3);
+  assert.ok(html.includes('alt="&quot;&gt;&lt;img src=x&gt; &amp; co"'));
+  assert.ok(html.includes('aria-label="&quot;&gt;&lt;img src=x&gt; &amp; co"'));
+  assert.ok(!html.includes('<img src=x>'));
+});
+
+test('a marker with a bad name stops the load', () => {
+  assert.throws(() => tempSite({ 'a.html': '<!-- title: A -->\n<!-- clip: Ask_1 | x -->\n' }), /a\.html.*clip/);
+  assert.throws(() => tempSite({ 'a.html': '<!-- title: A -->\n<!-- still: ../map | x -->\n' }), /a\.html.*still/);
+});
+
+test('a marker with no alt text stops the load', () => {
+  for (const marker of ['<!-- clip: ask -->', '<!-- clip: ask |  -->', '<!-- still: map | -->']) {
+    assert.throws(() => tempSite({ 'a.html': `<!-- title: A -->\n${marker}\n` }, { 'clip-ask.gif': GIF }), /a\.html: bad (clip|still) marker/, marker);
+  }
+});
+
+test('a marker the loader cannot read stops the load instead of being served as a comment', () => {
+  for (const marker of ['<!-- clip ask | x -->', '<!-- clip: ask | x | soon -->', '<!-- still: map | x | eager -->', '<!-- clip: ask | x']) {
+    assert.throws(() => tempSite({ 'a.html': `<!-- title: A -->\n${marker}\n` }, { 'clip-ask.gif': GIF }), /a\.html: bad (clip|still) marker/, marker);
+  }
+});
+
+test('missing lists each file once, sorted, across pages', () => {
+  const pages = tempSite({
+    'a.html': '<!-- title: A -->\n<!-- still: map | x -->\n<!-- clip: main | x -->\n',
+    'b.html': '<!-- title: B -->\n<!-- clip: main | x -->\n<!-- clip: follow-up | x -->\n<!-- clip: ask | x -->\n',
+  }, { 'clip-ask.gif': GIF });
+  assert.deepEqual(pages.missing, ['clip-follow-up.gif', 'clip-main.gif', 'still-map.png']);
+});
+
+test('a woff2 asset is served as font/woff2', async () => {
+  const font = new Uint8Array([0x77, 0x4f, 0x46, 0x32]);
+  const deps = fakeDeps({ pages: tempSite({}, { 'inter.woff2': font }) });
+  const res = await route(get('/assets/inter.woff2'), deps);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['content-type'], 'font/woff2');
+  assert.deepEqual(new Uint8Array(res.body as Uint8Array), font);
+});
+
+test('a navigation link without data-page is kept on every page', () => {
+  const frame = '<title>{{title}}</title>\n<!-- nav -->\n<nav>\n<a href="/a" data-page="a">A</a>\n<a href="/nosuch" data-page="nosuch">No such</a>\n<a href="/#install">Install</a>\n</nav>\n<!-- /nav -->\n<main>{{body}}</main>\n';
+  const deps = fakeDeps({ pages: tempSite({ '_frame.html': frame, 'a.html': '<!-- title: A -->\n<h1>A</h1>\n' }) });
+  const onA = renderPage(deps, 'a')!;
+  assert.ok(onA.includes('<a aria-current="page" href="/a" data-page="a">A</a>'));
+  assert.ok(onA.includes('<a href="/#install">Install</a>'));
+  assert.ok(!onA.includes('data-page="nosuch"'));
+  const onHome = renderPage(deps, 'home')!;
+  assert.ok(onHome.includes('<nav>'));
+  assert.ok(onHome.includes('<a href="/#install">Install</a>'));
+  assert.ok(!onHome.includes('aria-current'));
+  const noPageLeft = fakeDeps({ pages: tempSite({ '_frame.html': frame }) });
+  assert.ok(renderPage(noPageLeft, 'home')!.includes('<nav>\n<a href="/#install">Install</a>\n</nav>'), 'kept with no page link left');
+});
+
 for (const path of ['/assets/../pages/_frame.html', '/assets/..%2Fpages%2F_frame.html', '/assets/nosuch.css', '/assets/', '/assets/.hidden.css', '/assets/a/site.css']) {
   test(`${path} is 404`, async () => {
     const res = await route(get(path), fakeDeps());

@@ -1,0 +1,52 @@
+<!-- title: MCP · SourceLegend -->
+<article class="article">
+<a class="article-back" href="/features">All features</a>
+<h1>MCP</h1>
+<p class="lead">Use SourceLegend from the Claude Code session that works on your change.</p>
+
+<div class="row">
+<div>
+<p>The Claude Code session that works on your pull request knows things SourceLegend cannot fetch: the ticket, the pull request's description and its review threads. Over MCP it starts the SourceLegend session with that context, and later picks up what you decided there.</p>
+</div>
+<!-- clip: mcp | Claude Code starting a SourceLegend session, and later fixing the issues marked there -->
+</div>
+
+<section class="section">
+<h2>How to use it from Claude</h2>
+<p>SourceLegend comes with a plugin for Claude Code. It connects Claude Code to the SourceLegend server on your machine, and to nothing else, and adds two skills: start-session and work-issues.</p>
+<ul>
+<li>The installer asks whether to add the plugin. Later, <code>codestory plugin install</code> adds it and <code>codestory plugin remove</code> takes it out.</li>
+<li>The connection is local only and protected by a token that the server makes on its first start.</li>
+<li>Besides the skills, Claude Code gets SourceLegend's tools: start a session, ask a follow-up question, use Ask AI on an item, comment, raise an issue, change an issue's state, and read all of it.</li>
+<li>It cannot delete a session, roll back, edit the prompt or check out branches. Those stay yours.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Starting a session</h2>
+<p>Run start-session in Claude Code, on the branch you are working on. Claude gathers the context, starts the session and gives you the link.</p>
+<ul>
+<li>It gathers the pull request (description, threads, source and target branch) and the ticket the branch or the pull request names (description, acceptance criteria, comments), and trims them.</li>
+<li>The session reads your branch, diffed against the pull request's target. It can start with a code review too.</li>
+<li>The gathered texts are shown as chips under the session's prompt, and the session says "Started by Claude Code".</li>
+<li>Claude checks each change against the stated intent: where the code disagrees with the ticket, the story says so.</li>
+<li>What to gather is a small file you can edit, per project (<code>.claude/codestory-sources.md</code>) or for all your projects, where you name your own tools for the ticket system and the code host.</li>
+<li>More context can be added to a running session later; it is used from the next question on.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Fixing issues</h2>
+<p>Read the story in SourceLegend, decide on the issues and mark them Fix it. Then run work-issues in Claude Code.</p>
+<ul>
+<li>It waits until the session is ready and reads the fix list: the open issues and the threads you marked, each with its place in the code, the quoted lines and the discussion.</li>
+<li>It fixes them in your checkout, replies on each thread with what it did, and resolves it.</li>
+<li>Its replies are signed Claude Code, so you can tell them from your own comments and from SourceLegend's answers.</li>
+<li>Claude Code learns what you wrote when it asks; nothing is pushed to it.</li>
+</ul>
+</section>
+
+<nav class="article-nav" aria-label="Articles">
+<a href="/feature-issues">Previous: Issues</a>
+</nav>
+</article>

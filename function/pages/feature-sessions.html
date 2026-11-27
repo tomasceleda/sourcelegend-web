@@ -1,0 +1,124 @@
+<!-- title: Sessions and the main chat · SourceLegend -->
+<article class="article">
+<a class="article-back" href="/features">All features</a>
+<h1>Sessions and the main chat</h1>
+<p class="lead">Everything happens in a session: one question, its story in diagrams, and the chat about it.</p>
+
+<section class="section">
+<h2>Organised into sessions</h2>
+<p>Every question you start with becomes a session. The sidebar lists your sessions by day, each under a short name that SourceLegend takes from your prompt.</p>
+<p>A session keeps everything that belongs to its question: the prompt, the diagrams and their steps, the chat with every version of the story, the comments and issues, and which branch of each repository it reads. Come back a week later and it is as you left it.</p>
+<ul>
+<li>Rename a session with a right-click or F2. Delete asks first, and removes the session with all its data.</li>
+<li>A yellow dot on a session means Claude is working on it. You can leave it and read another one meanwhile.</li>
+<li>When you work in more than one project folder, each session shows which folder it belongs to. A session keeps its folder for life.</li>
+<li>What Claude learned about a class or a method is shared between sessions, so a second question about the same code starts faster.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>1. Start a session by asking a question</h2>
+<div class="row">
+<div>
+<p>Type what you want explained and press Start. Claude reads the code and answers with a diagram of the classes involved and a story that walks you through them.</p>
+</div>
+<!-- clip: ask | A question typed into SourceLegend, then the diagram of the change and its walk-through -->
+</div>
+<ul>
+<li>Ask about a change ("Explain the changes on this branch") or about code that is already there ("How does retry work?").</li>
+<li>Explain… helps you write the prompt: it asks what you want explained and what to focus on (data flow, error handling, your own words), and writes the prompt into the box.</li>
+<li>The diagram shows only the classes your question is about, not the whole codebase. All Classes is one tab away.</li>
+<li>If Claude cannot do what the prompt asks, no session is wasted: your next message simply is the first prompt again.</li>
+<li>To ask about a pull request or a branch, pick it first: <a href="/feature-diffs">Pull requests and git diffs</a>.</li>
+<li>You can add a code review to the session: <a href="/feature-issues">Issues</a>.</li>
+<li>Or start directly from Claude Code, which brings the ticket and the pull request's description along: <a href="/feature-mcp">installing MCP</a>.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>2. See the diagrams</h2>
+<p>The main story is organised into numbered steps. Each step has a short text and lights up the classes and connections it talks about; the arrow keys move from step to step. A step can have multiple diagrams:</p>
+<ul>
+<li><strong>Structure</strong>: the classes, their members and the typed connections between them.</li>
+<li><strong>Control flow</strong>: what a method does, block by block, with its callers above and its result below.</li>
+<li><strong>Data flow</strong>: where the data comes from and goes, as a graph, as pipeline stages or as the lineage of single fields.</li>
+<li><strong>Sequence</strong>: who calls whom, in order.</li>
+<li>And views Claude writes when a picture of another kind explains it better: a worked example, a state diagram, a timeline.</li>
+</ul>
+<p>Claude picks the diagram a step opens on. The others are greyed until you ask for them with Draw…. "Only this step" hides every class the step does not involve. From any step you can:</p>
+
+<div class="row flip">
+<div>
+<h3>Dig deeper</h3>
+<p>Any block of a flow opens into a sub-diagram of its own, and a call opens the flow of the method it calls. A breadcrumb with Back takes you out again.</p>
+</div>
+<!-- clip: walk-through | A walk-through stepped through, into a sequence diagram and on to the code of one call -->
+</div>
+<ul>
+<li>The important sub-diagrams are drawn with the story; the rest are drawn when you click.</li>
+<li>A connection between two classes shows where the call is (file and line), the signature of what is called, and one sentence on why it is there.</li>
+<li>Explain in depth on a connection tells you what the call does in its caller's context and what data goes in and out. The answer is kept, so the next look costs nothing.</li>
+<li>A class card opens to show every member, each with the calls it makes and the callers it has. That part comes from the code itself, without an AI run.</li>
+</ul>
+
+<div class="row">
+<div>
+<h3>Ask AI</h3>
+<p>Right-click a class, a method, a connection, a step or a few lines of code and choose Ask AI. Claude answers in a thread that stays on that item.</p>
+</div>
+<!-- clip: ask-ai | A question asked on a method of the diagram, and Claude's answer in a thread with a link into the code -->
+</div>
+<ul>
+<li>The answer links to the exact file and line it talks about, and back into the diagram.</li>
+<li>Claude answers only when you ask. While it reads the code, dots pulse on the item; a mark stays until you have opened the answer.</li>
+<li>What Claude wrote carries an AI badge and cannot be edited by people, so you always know whose words you read.</li>
+<li>You can also just write a comment for yourself, reply in a thread, and ask Claude to respond later, with the whole thread as its context.</li>
+</ul>
+
+<div class="row flip">
+<div>
+<h3>See the diffs in the diagrams</h3>
+<p>When the session is about a change, the diagrams mark what was added, removed and changed, and you can switch between before and after.</p>
+</div>
+<!-- clip: real-diff | A class diagram with added, removed and changed members marked, switched between Before, Changes and After -->
+</div>
+<ul>
+<li>More in <a href="/feature-diffs">Pull requests and git diffs</a>.</li>
+</ul>
+
+<div class="row">
+<div>
+<h3>Go to the code</h3>
+<p>Show code opens a read-only editor at whatever you select: the final code, an inline diff or a side-by-side diff.</p>
+</div>
+<!-- clip: code | A changed method opened from the diagram as an inline diff, a side-by-side diff and the final code -->
+</div>
+<ul>
+<li>While the editor is open, a click on any class, method, connection or link moves it there. Dock it left, right or at the bottom, or let it float.</li>
+<li>Move as in an IDE: hover for the signature and the documentation, F12 or Ctrl+click to go to the definition, Shift+F12 to find references, and Back.</li>
+<li>Where a method has no documentation, hovering shows Claude's summary of it, marked AI.</li>
+<li>Comments and issues are shown inline, above the lines they are about.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>3. Ask follow-up questions</h2>
+<div class="row flip">
+<div>
+<h3>The session is extended</h3>
+<p>Follow up opens the chat. Claude either just answers, or changes the story: it adds, rewrites, reorders or removes steps.</p>
+</div>
+<!-- clip: follow-up | A follow-up question in the chat, and new steps appearing in the walk-through -->
+</div>
+<ul>
+<li>There can be multiple walk-throughs: when your question is about something else in the same code, Claude starts a second one. The walk-throughs of a session are tabs above the diagram and share one map of classes.</li>
+<li>Every change is a version. Roll back to here returns to any earlier one and drops what came after.</li>
+<li>Edit a message to ask it again in other words. Edit prompt regenerates the whole map from a changed first question; your comments and issues survive.</li>
+<li>The chat is the only thing that changes the story, so the chat is also its history: you can always see which question led to which step.</li>
+</ul>
+</section>
+
+<nav class="article-nav" aria-label="Articles">
+<a href="/feature-diffs">Next: Pull requests and git diffs</a>
+</nav>
+</article>

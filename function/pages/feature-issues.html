@@ -1,0 +1,80 @@
+<!-- title: Issues · SourceLegend -->
+<article class="article">
+<a class="article-back" href="/features">All features</a>
+<h1>Issues</h1>
+<p class="lead">Review findings, shown where they are in the code, so you can decide how each gets fixed.</p>
+
+<section class="section">
+<h2>Start with a code review</h2>
+<div class="row">
+<div>
+<p>On the start-session page, PR… asks: should Claude review the code first? The review runs beside the session and never holds it up: you read the story while it works.</p>
+</div>
+<!-- clip: review | A session started with a code review, and its findings appearing as issues on the diagram -->
+</div>
+<ul>
+<li><strong>Built-in review</strong>: Claude Code's own code review of the branch.</li>
+<li><strong>Custom skill…</strong>: your own review command, the one your team already uses.</li>
+<li><strong>I have a report</strong>: paste it, upload it, or give the path of the file. This is how findings of other review tools get in.</li>
+<li>When the review finishes, each finding becomes an issue: with the review's severity, pinned at the place the finding names, its text word for word.</li>
+<li>A review can be stopped and tried again. Pasting an updated review into the chat updates the issues; it does not double them.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Issues are displayed</h2>
+<div class="row flip">
+<div>
+<p>An issue sits on what it is about: a class, a method, a connection, a step or a range of lines. So you see it on the map, in its context, and not as a line in a list.</p>
+</div>
+<!-- clip: issue | An issue shown on its method, in the code and on a sequence diagram of a race -->
+</div>
+<ul>
+<li>Three severities: high, medium, low. A diagram item carries a marker with its highest open severity.</li>
+<li>Each step of the story lists the issues on the things it shows. The top bar counts them, and a filter shows only the items with issues.</li>
+<li>In the code, an issue is shown inline above its lines.</li>
+<li>Flow and sequence diagrams mark the blocks whose code has an open issue. A finding like a race condition is easiest to understand there: the two paths run side by side, and the issue sits where they collide.</li>
+<li>Raise an issue yourself anywhere, with Raise issue, or turn a comment into one.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Ask AI follow-up questions</h2>
+<div class="row">
+<div>
+<p>A line of review text rarely tells you what the issue is really about, or how it should be fixed. Ask in the issue's thread.</p>
+</div>
+<!-- clip: decide | A thread on an issue: a question to Claude, its answer, the decision and the Fix it mark -->
+</div>
+<ul>
+<li>Is this real? What are the options? What would each one touch?</li>
+<li>Claude reads the code again, with the whole thread as context, and answers with links to the lines it means.</li>
+<li>In the main chat you can also ask across issues ("which of these are the same problem?"). Claude may change an issue's severity or state there, always with a reply that says why.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Answer them</h2>
+<p>Then decide, and write it down in the thread: which option, or why not.</p>
+<ul>
+<li>Set the issue's state: Active, Pending, Resolved, Won't fix or Closed.</li>
+<li>Change its severity if the review got it wrong.</li>
+<li>Your answer stays with the issue, so whoever fixes it, a person or an agent, sees the decision and not only the finding.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Mark them for Claude to fix</h2>
+<p>Mark an issue, or any thread, with Fix it. Only you set that mark, never Claude.</p>
+<ul>
+<li>Copy "fix it" gives the marked ones as one text, highest severity first: each with its place in the code, the quoted lines and the whole discussion. Paste it into your agent.</li>
+<li>Or let Claude Code fetch the list itself, fix, reply and resolve: <a href="/feature-mcp">MCP</a>.</li>
+<li>Closing an issue takes the mark off again.</li>
+</ul>
+</section>
+
+<nav class="article-nav" aria-label="Articles">
+<a href="/how-it-works">Previous: How it works</a>
+<a href="/feature-mcp">Next: MCP</a>
+</nav>
+</article>

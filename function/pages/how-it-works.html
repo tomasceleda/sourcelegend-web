@@ -1,0 +1,81 @@
+<!-- title: How it works · SourceLegend -->
+<article class="article">
+<a class="article-back" href="/features">All features</a>
+<h1>How it works</h1>
+<p class="lead">A small server on your machine that runs your own Claude Code inside your project.</p>
+<div class="picture-missing" role="img" aria-label="Your browser, the SourceLegend server, Claude Code and your repository, all on your machine">Picture to come</div>
+
+<section class="section">
+<h2>The server</h2>
+<p>SourceLegend is a small server that runs on your computer; you use it in your browser. There is no SourceLegend service in the cloud that your code passes through.</p>
+<ul>
+<li>It listens only on your own machine (127.0.0.1, port 4320) and answers nobody else on the network.</li>
+<li>It is started and stopped with the <code>codestory</code> command.</li>
+<li>Today it is for one person: there are no accounts and no shared sessions.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>How it uses your local Claude</h2>
+<p>SourceLegend does not have an AI of its own. It starts the Claude Code you already have installed and logged in, the same way you would in a terminal.</p>
+<ul>
+<li>It needs your Claude subscription, and no additional one.</li>
+<li>What it uses counts against your own plan. The app shows what each session used and where you stand in the plan's current window.</li>
+<li>Hovering, opening a class, navigating the code and switching Before and After spend nothing: only questions run Claude.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>It runs Claude in your project</h2>
+<p>Every question is a Claude Code run over your repositories, with a short list of what it may do.</p>
+<ul>
+<li>Allowed: read files, search them, and look at git history.</li>
+<li>Not allowed: edit or write files, fetch from the web, start other agents.</li>
+<li>The one exception is a code review you ask for. It runs with your own Claude setup, exactly as if you had typed it in that folder, so it can do whatever your setup lets it do.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>No extra setup</h2>
+<p>Because it is your Claude Code in your project, it sees what Claude always sees there: the project's CLAUDE.md, its rules and all its context details.</p>
+<ul>
+<li>Nothing to index up front and no connection to configure.</li>
+<li>No second description of your codebase to keep up to date: improve your CLAUDE.md and SourceLegend's answers improve with it.</li>
+<li>Add a project by picking its folder on the start page.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>A local database stores the sessions</h2>
+<p>Sessions, diagrams, chats, comments and issues are stored in one local database file in SourceLegend's folder in your home directory.</p>
+<ul>
+<li>Delete a session and its data is gone; remove the folder and everything is.</li>
+<li>The same folder holds the settings, the logs and any worktrees SourceLegend checked out for you.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Git diff highlights the changes</h2>
+<p>What changed is taken from git, not from the AI. SourceLegend compares the code where your branch left its base with the code in your folder, and marks added, removed and changed classes and methods from that.</p>
+<ul>
+<li>It only reads from git, and never fetches.</li>
+<li>The single thing it ever adds is a separate worktree for a branch that is checked out nowhere, and only after you agree.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>A language server is optional</h2>
+<p>It is not necessary. Without one, SourceLegend still finds classes, methods and calls from the code, and marks the answers it is not sure about as probable.</p>
+<ul>
+<li>If a language server is installed, it helps with "Go to definition" and "See all references", which then are exact, and with the lists of calls and callers.</li>
+<li>For C# that is the Roslyn language server, which needs the .NET SDK. Settings helps you install it.</li>
+<li>TypeScript has no language server yet; its navigation is always the probable kind.</li>
+<li>SourceLegend reads C# and TypeScript today.</li>
+</ul>
+</section>
+
+<nav class="article-nav" aria-label="Articles">
+<a href="/feature-diffs">Previous: Pull requests and git diffs</a>
+<a href="/feature-issues">Next: Issues</a>
+</nav>
+</article>

@@ -165,6 +165,118 @@ test('GET /features lists the five features in the owner\'s order, each linked t
   assert.match(navOf(html), /<a aria-current="page" href="\/features"/);
 });
 
+// The five articles in the owner's order: address, title and the sections (<h2>) of each.
+const ARTICLES = [
+  ['feature-sessions', 'Sessions and the main chat', ['Organised into sessions', '1. Start a session by asking a question', '2. See the diagrams', '3. Ask follow-up questions']],
+  ['feature-diffs', 'Pull requests and git diffs', ['Start a session: select a pull request, or prompt it', 'Git: select a branch or a pull request', 'Configure branches and diffs', 'Update on new changes']],
+  ['how-it-works', 'How it works', ['The server', 'How it uses your local Claude', 'It runs Claude in your project', 'No extra setup', 'A local database stores the sessions', 'Git diff highlights the changes', 'A language server is optional']],
+  ['feature-issues', 'Issues', ['Start with a code review', 'Issues are displayed', 'Ask AI follow-up questions', 'Answer them', 'Mark them for Claude to fix']],
+  ['feature-mcp', 'MCP', ['How to use it from Claude', 'Starting a session', 'Fixing issues']],
+] as const;
+
+test('each article has its title, its sections in the owner\'s order, and its neighbours', async () => {
+  for (const [i, [name, title, sections]] of ARTICLES.entries()) {
+    const res = await route(get(`/${name}`), fakeDeps());
+    assert.equal(res.status, 200, name);
+    const html = body(res);
+    assert.ok(html.includes(`<title>${title} · SourceLegend</title>`), name);
+    const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]!.trim());
+    assert.deepEqual(h1, [title], name);
+    const h2 = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1]!.trim());
+    assert.deepEqual(h2, sections, name);
+    assert.ok(html.includes('<a class="article-back" href="/features">All features</a>'), name);
+    const nav = /<nav class="article-nav" aria-label="Articles">([\s\S]*?)<\/nav>/.exec(html);
+    assert.ok(nav, `${name}: the links to the neighbours`);
+    const link = /<a href="([^"]*)">([^<]*)<\/a>/g;
+    const links = [...nav[1]!.matchAll(link)].map((m) => [m[1], m[2]]);
+    const previous = ARTICLES[i - 1];
+    const next = ARTICLES[i + 1];
+    assert.deepEqual(links, [
+      ...(previous ? [[`/${previous[0]}`, `Previous: ${previous[1]}`]] : []),
+      ...(next ? [[`/${next[0]}`, `Next: ${next[1]}`]] : []),
+    ], name);
+    assert.equal(nav[1]!.replace(link, '').trim(), '', `${name}: nothing else in the links to the neighbours`);
+  }
+});
+
+test('each article shows its clips in order', () => {
+  const clips: Record<string, string[]> = {
+    'feature-sessions': ['ask', 'walk-through', 'ask-ai', 'real-diff', 'code', 'follow-up'],
+    'feature-diffs': ['real-diff'],
+    'how-it-works': [],
+    'feature-issues': ['review', 'issue', 'decide'],
+    'feature-mcp': ['mcp'],
+  };
+  for (const [name, wanted] of Object.entries(clips)) {
+    const source = readFileSync(join(PAGES, `${name}.html`), 'utf8');
+    assert.deepEqual([...source.matchAll(/<!-- clip: ([a-z0-9-]+) \|/g)].map((m) => m[1]), wanted, name);
+  }
+});
+
+test('the articles carry nothing of the mockup\'s scaffolding', async () => {
+  for (const [name] of ARTICLES) {
+    const html = body(await route(get(`/${name}`), fakeDeps()));
+    for (const scaffolding of ['screenplay', 'Draft text', 'To write', '.dc.html', 'Image:', 'Clip:', 'Picture:', 'Main clip']) {
+      assert.ok(!html.includes(scaffolding), `${name}: ${scaffolding}`);
+    }
+  }
+});
+
+test('the articles keep the product\'s own names', async () => {
+  const mcp = body(await route(get('/feature-mcp'), fakeDeps()));
+  assert.ok(mcp.includes('<code>codestory plugin install</code>'));
+  assert.ok(mcp.includes('<code>.claude/codestory-sources.md</code>'));
+  const how = body(await route(get('/how-it-works'), fakeDeps()));
+  assert.ok(how.includes('127.0.0.1, port 4320'));
+  assert.ok(how.includes('<code>codestory</code> command'));
+});
+
+// The register block's sign-in links (/.auth/…) are answered by the Azure host's sign-in, not by route().
+test('every link on every page leads somewhere', async () => {
+  const deps = fakeDeps();
+  const pathOf = (name: string) => (name === 'home' ? '/' : `/${name}`);
+  const pages = new Map<string, string>();
+  for (const name of loadPages(PAGES, ASSETS).bodies.keys()) {
+    const res = await route(get(pathOf(name)), deps);
+    assert.equal(res.status, 200, name);
+    pages.set(pathOf(name), body(res));
+  }
+  assert.ok(pages.size >= 8, 'home, features, the five articles and the license');
+  for (const [from, html] of pages) {
+    for (const [, attribute, url] of html.matchAll(/\s(href|src|srcset)="([^"]*)"/g)) {
+      const where = `${from}: ${attribute}="${url}"`;
+      if (url!.startsWith('https://') || url!.startsWith('mailto:') || url!.startsWith('/.auth/')) continue;
+      assert.ok(url!.startsWith('/') || url!.startsWith('#'), where);
+      const [path = '', id] = url!.split('#');
+      let target = html;
+      if (path) {
+        const res = await route(get(path), deps);
+        assert.equal(res.status, 200, where);
+        target = body(res);
+      }
+      if (id !== undefined) assert.ok(target.includes(` id="${id}"`), `${where}: no id="${id}"`);
+    }
+  }
+});
+
+test('the media still to be recorded are exactly these', () => {
+  assert.deepEqual(loadPages(PAGES, ASSETS).missing, ['clip-ask-ai.gif', 'clip-code.gif', 'clip-concept.gif', 'clip-decide.gif', 'clip-follow-up.gif', 'clip-issue.gif', 'clip-main.gif', 'clip-mcp.gif', 'clip-refactoring.gif', 'clip-review.gif', 'still-decision.png', 'still-map.png', 'still-story.png']);
+});
+
+test('every clip is within its budget and has its still', () => {
+  const MB = 1024 * 1024;
+  const clips = readdirSync(ASSETS).filter((file) => /^clip-.+\.gif$/.test(file));
+  assert.ok(clips.length > 0, 'at least one clip is recorded');
+  let total = 0;
+  for (const clip of clips) {
+    const size = statSync(join(ASSETS, clip)).size;
+    assert.ok(size <= (clip === 'clip-main.gif' ? 4 : 2) * MB, `${clip}: ${size} bytes`);
+    assert.ok(existsSync(join(ASSETS, clip.replace(/\.gif$/, '.png'))), `${clip} has its still`);
+    total += size;
+  }
+  assert.ok(total < 30 * MB, `all clips: ${total} bytes`);
+});
+
 // Install, the register block and what is sent and stored, as they were before Home's presentation, with the one line
 // that links the two names. What is sent and stored is promised in four places: it changes only when the owner says so.
 const INSTALL_TO_END = `<section class="install" id="install">

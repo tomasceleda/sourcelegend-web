@@ -1,0 +1,72 @@
+<!-- title: Pull requests and git diffs · SourceLegend -->
+<article class="article">
+<a class="article-back" href="/features">All features</a>
+<h1>Pull requests and git diffs</h1>
+<p class="lead">Start a session on a pull request or a branch, and the diagrams show what changed.</p>
+
+<div class="row">
+<div>
+<p>Changes are marked by comparing the code, not guessed by Claude. A switch shows the structure Before, the Changes, and After.</p>
+</div>
+<!-- clip: real-diff | A class diagram with added, removed and changed members marked, switched between Before, Changes and After -->
+</div>
+<ul>
+<li>Added classes and methods are green, removed ones red and struck through, methods with a changed body carry a "~". A class card sums it up: "+2 −1 ~3".</li>
+<li>Removed items stay visible as ghosts in the Changes view, so you see what the change took away. You can switch that off.</li>
+<li>Resting the pointer on a changed method shows its old code above its new code, straight from git.</li>
+<li>Connections can be added or removed too. Claude proposes them, and only those the diff confirms are shown.</li>
+<li>Changed files in a language SourceLegend does not read are not ignored silently: a note says how many were not compared.</li>
+</ul>
+
+<section class="section">
+<h2>Start a session: select a pull request, or prompt it</h2>
+<p>On the start page, PR… asks three short questions and then writes the prompt for you:</p>
+<ul>
+<li>Which branch is the pull request, and what is it merged into?</li>
+<li>Should Claude review the code first? (<a href="/feature-issues">Issues</a>)</li>
+<li>What should the explanation focus on? Tick the usual ones or write your own, as long as you like.</li>
+</ul>
+<p>You can also just describe it. Find takes a rough description ("the retry fix from last week") and Claude looks for the matching branch among the ones your repository has. If nothing matches, the closest names are offered.</p>
+<p>SourceLegend reads the pull request from git on your machine: a pull request is its branch and the branch it merges into. It does not talk to GitHub or Azure DevOps. The pull request's description and its ticket come along when you start from Claude Code: <a href="/feature-mcp">MCP</a>.</p>
+</section>
+
+<section class="section">
+<h2>Git: select a branch or a pull request</h2>
+<p>Select branch and diff lists, per repository, the local branches and the remote ones you already fetched; SourceLegend never fetches by itself. For each repository you pick the branch the session reads and what it is diffed against.</p>
+<ul>
+<li>Each branch says where it is: checked out, in a worktree, or in no folder.</li>
+<li>A branch in no folder can be checked out into a separate worktree for you, after you agree. Your own checkout is left alone. Or check it out yourself and press Recheck.</li>
+<li>Picking a branch fills in its usual base (the repository's default branch), which you can change. A branch is never diffed against itself.</li>
+<li>The diff is the one a pull request shows: from the point where the branch left its base to your working folder. Uncommitted edits and new files are included.</li>
+<li>A change that spans several repositories is one session: each repository has its own branch and base.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Configure branches and diffs</h2>
+<p>The repositories button of a session opens one dialog with every repository the session touches: the folder and branch it reads, its status, and its diff base.</p>
+<ul>
+<li>Click the base to change it, or remove it to see the code with no diff. Each change is saved at once.</li>
+<li>With no base chosen, SourceLegend proposes one when the session starts. A base you set is never replaced.</li>
+<li>Only the repositories the story involves are shown; the rest are folded away.</li>
+<li>If a folder is gone or was switched to another branch, the dialog says so and offers Check out again….</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Update on new changes</h2>
+<p>A session is pinned to the commits it was made from. When the branch moves on, by new commits or a rebase, the session shows a warning line with Update the map….</p>
+<ul>
+<li>Update the map… puts a ready question into the chat, which you can edit: analyse the changes from the old commit to the new one and update the session.</li>
+<li>Claude gets that diff, revises the story, and the session moves to the new commits.</li>
+<li>Like every chat turn, the update is a version and can be rolled back; the session then reads the old commits again.</li>
+<li>Until you update, the code view shows the current files and keeps the warning.</li>
+<li>One limit today: a worktree that SourceLegend checked out for you does not notice new commits.</li>
+</ul>
+</section>
+
+<nav class="article-nav" aria-label="Articles">
+<a href="/feature-sessions">Previous: Sessions and the main chat</a>
+<a href="/how-it-works">Next: How it works</a>
+</nav>
+</article>

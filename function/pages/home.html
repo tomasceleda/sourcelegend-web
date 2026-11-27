@@ -1,17 +1,125 @@
 <!-- title: SourceLegend -->
-<section class="intro">
-<div class="intro-text">
-<h1>SourceLegend</h1>
-<p>SourceLegend explains a part of your codebase as an interactive diagram. Ask a question in plain words, such as “How does an order get paid?” or “What does this branch change?”, and your own Claude Code reads the code, read-only, and draws the classes that matter, the typed relations between them and a numbered walk-through that tells the story in order.</p>
-<p>Click a class, a method or a relation to see what it does and why. Ask a follow-up, and Claude answers citing the file and line, or adds steps to the walk-through. On a branch, every added, removed and changed class and method is marked from the real diff, and comments and issues stay pinned to the code they are about.</p>
+<section class="hero">
+<div class="hero-text">
+<h1 class="motto">Agents write the code.<br>You read the legend.</h1>
+<p class="argument">Agents write, test and review code fast.</p>
+<p class="argument">People are there to make the decisions.</p>
+<p class="argument">To decide, you need to understand.</p>
+<p class="argument argument-last">Understanding is now the bottleneck.</p>
 </div>
-<div class="shot-placeholder" role="img" aria-label="A screenshot of SourceLegend will be here">Screenshot</div>
+<div class="hero-clip">
+<!-- clip: main | SourceLegend explaining a pull request: the prompt, the diagram with its changes marked, the walk-through, the code and an issue | eager -->
+<p class="clip-note">Shortened. Recorded on <a href="https://github.com/App-vNext/Polly/pull/1579">a pull request of Polly</a>, an open-source library. <a class="more" href="/features">See all features</a></p>
+</div>
+</section>
+
+<section>
+<div class="prose">
+<h2>The slow part</h2>
+<p>Agents changed how software gets made. Most of what used to be slow is now fast:</p>
+<ul>
+<li><strong>Writing code.</strong> An agent implements in minutes what took days.</li>
+<li><strong>Testing.</strong> An agent writes the tests first and keeps them passing.</li>
+<li><strong>Reviewing.</strong> An agent reads every line and lists what it finds.</li>
+</ul>
+<p>One thing did not get faster: <strong>understanding.</strong></p>
+<p>Someone still decides what gets merged, which finding matters and what to build next. That is you, and deciding is quick once you understand the code. When you wrote the code yourself, understanding came with the work. Now that an agent writes it, understanding is the slowest step left, and you can't delegate it.</p>
+<p>You can accept that and read everything. You can give up and merge code you don't understand. Or understanding has to get faster.</p>
+</div>
+</section>
+
+<section>
+<h2>A legend explains the map</h2>
+<p>SourceLegend draws the code as a map and gives you the legend to read it. Ask about a pull request or about any part of a codebase.</p>
+<div class="cards">
+<div class="card">
+<!-- still: map | The diagram of a change -->
+<h3>The map</h3>
+<p>A diagram of the classes involved and how they relate. In a pull request, what was added, removed and changed is marked from the real diff.</p>
+</div>
+<div class="card">
+<!-- still: story | A step of a walk-through -->
+<h3>The story</h3>
+<p>A walk-through explains what happens, step by step, and the map follows. Ask a follow-up and the story grows.</p>
+</div>
+<div class="card">
+<!-- still: decision | An issue thread on a method -->
+<h3>The decision</h3>
+<p>Every item leads to its code. Comments and issues stay pinned to it, so what you decide is written where it applies.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>From one pull request to the whole architecture</h2>
+<div class="use">
+<div>
+<span class="tag">Most used</span>
+<h3>Every change has a legend.</h3>
+<p>See a pull request in the context of the code that was already there, whether an agent or a colleague wrote it.</p>
+<ul>
+<li>The change drawn inside the existing code: the classes it touches and the ones it depends on</li>
+<li>Added, removed and changed code marked from the real diff</li>
+<li>Before, Changes and After views of the same diagram</li>
+<li>Paste a review and its findings become issues pinned to the code</li>
+<li>Copy a "fix it" list and hand it back to your agent</li>
+</ul>
+</div>
+<!-- clip: ask | A question typed into SourceLegend, then the diagram of the change and its walk-through -->
+</div>
+<div class="use flip">
+<div>
+<h3>See the architecture, not only the files.</h3>
+<p>Ask how a part of an existing codebase is built: which classes do the work, how they are connected and when each one runs.</p>
+<ul>
+<li>Classes and their typed relations, arranged by when the code runs</li>
+<li>Structure, control flow, data flow and sequence views of a step</li>
+<li>One part at a time, in the detail your question asks for</li>
+<li>Go to definition and find references, as in an IDE</li>
+<li>Claude reads the folder and never changes it</li>
+</ul>
+</div>
+<!-- clip: concept | A question about a part of an existing codebase, answered as a diagram and a walk-through -->
+</div>
+<div class="use">
+<div>
+<h3>Keep the architecture from rotting.</h3>
+<p>Agents add code faster than anyone can watch the structure. Review and discuss the architecture of a change, not only its lines.</p>
+<ul>
+<li>New classes and new connections stand out on the diagram</li>
+<li>Discuss the design in a thread on the exact class or connection, with Claude in it</li>
+<li>See and understand refactoring options quickly</li>
+<li>Turn what you decide into a "fix it" list or a follow-up ticket</li>
+</ul>
+</div>
+<!-- clip: refactoring | A refactoring discussed in a thread on the diagram of a change -->
+</div>
+<p><a class="more" href="/features">See all features</a></p>
+</section>
+
+<section class="band">
+<h2>Free, on your machine, with your own Claude</h2>
+<p>No new subscription. SourceLegend works with the Claude Code you already have.</p>
+<div class="band-item">
+<h3>It is free</h3>
+<p>SourceLegend costs nothing to install and nothing to use.</p>
+</div>
+<div class="band-item">
+<h3>It runs locally</h3>
+<p>It runs on your machine, next to your repository. There is no SourceLegend server that reads your code.</p>
+</div>
+<div class="band-item">
+<h3>It uses your Claude Code</h3>
+<p>The answers come from the Claude Code installed on your machine, with the subscription you already pay for. Nothing extra is needed.</p>
+</div>
+<p><a class="more" href="/how-it-works">How it works</a></p>
 </section>
 
 <section class="install" id="install">
 <h2>Install</h2>
 <div class="command"><code>curl -fsSL {{base}}/install.sh | sh</code><button type="button" class="copy" hidden>Copy</button></div>
 <p class="note">Needs Linux, macOS or WSL, git and Claude Code.</p>
+<p class="note">SourceLegend installs as the <code>codestory</code> command.</p>
 </section>
 
 {{register}}

@@ -31,7 +31,8 @@ after(() => {
   for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
 });
 
-// The real frame and home, plus whatever the test adds.
+// The real frame, a home that names no clip or still (so `missing` lists only what the test adds), plus whatever the
+// test adds.
 function tempSite(pages: Record<string, string> = {}, assets: Record<string, Uint8Array> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'site-pages-'));
   tempDirs.push(dir);
@@ -40,7 +41,7 @@ function tempSite(pages: Record<string, string> = {}, assets: Record<string, Uin
   mkdirSync(pagesDir);
   mkdirSync(assetsDir);
   copyFileSync(join(PAGES, '_frame.html'), join(pagesDir, '_frame.html'));
-  copyFileSync(join(PAGES, 'home.html'), join(pagesDir, 'home.html'));
+  writeFileSync(join(pagesDir, 'home.html'), '<!-- title: SourceLegend -->\n<h1>SourceLegend</h1>\n');
   copyFileSync(join(ASSETS, 'site.css'), join(assetsDir, 'site.css'));
   for (const [name, html] of Object.entries(pages)) writeFileSync(join(pagesDir, name), html);
   for (const [name, data] of Object.entries(assets)) writeFileSync(join(assetsDir, name), data);
@@ -101,6 +102,82 @@ test('the home page says what is sent and stored', async () => {
   ]) {
     assert.ok(html.includes(words), words);
   }
+});
+
+test('Home opens with the motto, the four lines and the main clip', async () => {
+  const html = body(await route(get('/'), fakeDeps()));
+  assert.equal(count(html, '<h1'), 1, 'one <h1>');
+  const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1]!;
+  assert.ok(h1.includes('Agents write the code.'), h1);
+  assert.ok(h1.includes('You read the legend.'), h1);
+  const lines = [
+    'Agents write, test and review code fast.',
+    'People are there to make the decisions.',
+    'To decide, you need to understand.',
+    'Understanding is now the bottleneck.',
+  ];
+  const at = lines.map((line) => html.indexOf(line));
+  assert.ok(at.every((i) => i >= 0), String(at));
+  assert.deepEqual([...at].sort((a, b) => a - b), at);
+  assert.match(html, /<p class="[^"]*\bargument-last\b[^"]*">Understanding is now the bottleneck\.<\/p>/);
+  const clip = html.search(/clip-main\.gif|aria-label="SourceLegend explaining a pull request/);
+  assert.ok(clip > at[3]!, 'the main clip, after the four lines');
+  assert.ok(clip < html.indexOf('The slow part'), 'the main clip, before The slow part');
+  assert.ok(html.includes('<a href="https://github.com/App-vNext/Polly/pull/1579">a pull request of Polly</a>'));
+});
+
+test('Home has its sections in order', async () => {
+  const html = body(await route(get('/'), fakeDeps()));
+  const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1]!.replace(/<[^>]*>/g, '').trim());
+  assert.deepEqual(headings, [
+    'The slow part',
+    'A legend explains the map',
+    'From one pull request to the whole architecture',
+    'Free, on your machine, with your own Claude',
+    'Install',
+    'Register support, and new versions first (optional)',
+    'What SourceLegend sends and stores',
+  ]);
+});
+
+test('Home never says the work is solved, and names no competitor', async () => {
+  const html = body(await route(get('/'), fakeDeps()));
+  assert.doesNotMatch(html, /solved/i);
+});
+
+test('Home shows the recorded ask clip in its first use', async () => {
+  const html = body(await route(get('/'), fakeDeps()));
+  const firstUse = html.split('<div class="use')[1] ?? '';
+  assert.ok(firstUse.includes('/assets/clip-ask.gif'), firstUse);
+  assert.ok(firstUse.includes('<span class="tag">Most used</span>'), firstUse);
+});
+
+// Install, the register block and what is sent and stored, as they were before Home's presentation, with the one line
+// that links the two names. What is sent and stored is promised in four places: it changes only when the owner says so.
+const INSTALL_TO_END = `<section class="install" id="install">
+<h2>Install</h2>
+<div class="command"><code>curl -fsSL {{base}}/install.sh | sh</code><button type="button" class="copy" hidden>Copy</button></div>
+<p class="note">Needs Linux, macOS or WSL, git and Claude Code.</p>
+<p class="note">SourceLegend installs as the <code>codestory</code> command.</p>
+</section>
+
+{{register}}
+
+<section class="sent-and-stored" id="sent-and-stored">
+<h2>What SourceLegend sends and stores</h2>
+<p>An installed SourceLegend looks for updates once a day, and when it is installed or updated. It sends Aitee Creative s.r.o., which runs this site, its version, a random installation id, your system's type, the store it was installed from and, if you registered, your registration's tag, which is tied to the name and email you registered with. You can turn the daily check off in Settings.</p>
+<p>Registering stores your name, your email, the user id of the provider you signed in with and your answer about news. An address typed into the form and not yet confirmed is kept for up to 30 days. They are used for support, for news about new versions if you asked for it, and to match installs to the person who registered.</p>
+<p>This site records each install, download, update check and page view: what was asked for, when, the details above, and a rough location (country and city). It keeps no IP address. Records are kept for a year. The only cookie is the sign-in's, set when you sign in.</p>
+<p>A mail to <a href="mailto:{{support}}">{{support}}</a> removes your registration. The install records stay until they expire, under a tag no longer tied to you.</p>
+<p>This site is run by Aitee Creative s.r.o., IČO 28872738, Voskovcova 1075/51, 152 00 Praha 5, which keeps the data above. SourceLegend's use is governed by its <a href="/license">license</a>.</p>
+</section>
+`;
+
+test('the install line and the text on what is sent are as before', () => {
+  const home = readFileSync(join(PAGES, 'home.html'), 'utf8');
+  const at = home.indexOf('<section class="install" id="install">');
+  assert.ok(at > 0, 'Install comes after the presentation');
+  assert.equal(home.slice(at), INSTALL_TO_END);
 });
 
 test('one configured provider shows one sign-in button', async () => {

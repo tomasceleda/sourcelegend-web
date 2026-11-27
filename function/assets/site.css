@@ -118,7 +118,7 @@ main > section + section { border-top: 1px solid var(--line); }
 main > .band, main > .band + section { border-top: 0; }
 
 /* Home's first screen: text about a third, clip about two thirds. */
-.hero, .intro {
+.hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 40px;
@@ -131,7 +131,7 @@ main > .hero { padding-block: 40px; }
 .clip-note { margin: 10px 0 0; color: var(--ink-3); font-size: 0.875rem; }
 
 @media (max-width: 900px) {
-  .hero, .intro { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Three cards side by side, each with its still on top. */
@@ -229,7 +229,7 @@ main > .article { padding-block: 40px 56px; }
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.clip-missing, .still-missing, .picture-missing, .shot-placeholder {
+.clip-missing, .still-missing, .picture-missing {
   display: grid;
   place-items: center;
   width: 100%;

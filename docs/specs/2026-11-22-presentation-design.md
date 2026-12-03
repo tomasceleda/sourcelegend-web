@@ -138,7 +138,8 @@ SourceLegend                                               Features · Install
      changed is marked from the real diff. Image: the diagram of a change.
    - **The story.** A walk-through explains what happens, step by step, and the map follows; a follow-up makes the story
      grow. Image: a step of the walk-through.
-   - **The decision.** Every item leads to its code; comments and issues stay pinned to it. Image: an issue thread on a
+   - **The decision.** Click any item to land on its code; comments and issues pin to that exact spot, so whoever reads the
+     code next also sees what was decided about it *(user decision, 2026-12-03)*. Image: an issue thread on a
      method.
 3. **The uses** *(user decision: "we dropped the idea that it is useful for PRs or general code understanding. We can put more
    there")*. Three uses, stacked, each with a wide clip, a heading, one sentence and four or five short points. The section's

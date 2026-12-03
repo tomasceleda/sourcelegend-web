@@ -220,7 +220,7 @@ const ARTICLES = [
   ['feature-sessions', 'Sessions and the main chat', ['Organised into sessions', '1. Start a session by asking a question', '2. See the diagrams', '3. Ask follow-up questions']],
   ['feature-diffs', 'Pull requests and git diffs', ['Start a session: select a pull request, or prompt it', 'Git: select a branch or a pull request', 'Configure branches and diffs', 'Update on new changes']],
   ['how-it-works', 'How it works', ['The server', 'How it uses your local Claude', 'It runs Claude in your project', 'No extra setup', 'A local database stores the sessions', 'Git diff highlights the changes', 'A language server is optional']],
-  ['feature-issues', 'Issues', ['Start with a code review', 'Issues are displayed', 'Ask AI follow-up questions', 'Answer them', 'Mark them for Claude to fix']],
+  ['feature-issues', 'Issues', ['Start with a code review', 'Issues are displayed', 'Ask AI follow-up questions', 'Answer them', 'Decide the fix, let Claude make it']],
   ['feature-mcp', 'MCP', ['How to use it from Claude', 'Starting a session', 'Fixing issues']],
 ] as const;
 

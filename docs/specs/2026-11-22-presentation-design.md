@@ -259,7 +259,8 @@ the builder's placing.
    clip 8); *Issues are displayed* (clip 9); *Ask AI follow-up questions* (clip 10); *Answer them*; *Mark them for Claude to
    fix* (link to MCP).
    On the teaser on Features, the last point reads *Answer an issue, decide how to fix it and mark it to fix. Claude then
-   fixes it for you.* *(user decision, 2026-12-03)*; the article's section keeps its title.
+   fixes it for you.*, and the article's section is titled *Decide the fix, let Claude make it* (`#decide-the-fix`) *(user
+   decision, 2026-12-03)*.
 5. **MCP.** *How to use it from Claude*; *Starting a session*; *Fixing issues*. Written from the product's design
    (`docs/superpowers/specs/2026-11-21-mcp-sessions-design.md`, D50): the plugin with its skills `start-session` and
    `work-issues`, installed by the installer's question or `sourcelegend plugin install`. *(User decision, 2026-11-26: "the MCP

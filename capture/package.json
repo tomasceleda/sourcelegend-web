@@ -11,6 +11,7 @@
     "record": "node src/record.ts",
     "view": "node src/view.ts",
     "add": "node src/add.ts",
+    "extra": "node src/extra.ts",
     "pages": "node src/pages.ts"
   },
   "devDependencies": {

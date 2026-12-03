@@ -11,9 +11,14 @@ npm run generate                 # SPENDS CLAUDE TIME: the owner's word first. O
 node src/generate.ts --dry       # the same clicks with a claude that fails: spends nothing
 npm run record                   # free, any number of times: function/assets/clip-*.gif and clip-*.png
 node src/record.ts ask           # one clip; CAPTURE_FRAMES=<dir> also writes each frame as a PNG
+node src/record.ts map story decision   # Home's three still images, function/assets/still-*.png
+node src/picture.ts how-it-works       # free, no product: a drawn picture, src/pictures/<name>.html → function/assets/still-<name>.png
+CAPTURE_HOME=<copy>/home CAPTURE_PORT=<port> node src/record.ts code   # from a copy of the home: several recordings at once
 npm run view                     # the stored session in the app, no Claude: http://127.0.0.1:4381 (CAPTURE_PORT=<port> for another)
 npm run add -- "<question>"      # SPENDS CLAUDE TIME: a follow-up in the stored session, kept in src/follow-ups.json
 npm run view -- --claude         # SPENDS CLAUDE TIME when asked: the app with real Claude; changes stay in the working home
+npm run extra                    # SPENDS CLAUDE TIME: the data of the clips concept and code-review (below), then data/home.tar.gz
+node src/extra.ts --dry          # the same clicks with a claude that fails: spends nothing
 npm run pages                    # free: the layout check of the site's pages, screenshots in out/pages/ (gitignored)
 ```
 
@@ -24,9 +29,21 @@ npm run pages                    # free: the layout check of the site's pages, s
 - The product runs from `/workspace/codestory` on port 4381, unchanged; its data goes to the working folder, which lies outside
   any git repository (the product refuses one inside).
 - `record` runs the product with `src/no-claude.sh` as `claude`: a call is logged and fails, and the recording then fails.
+- A person's comments show the name `You` (`userName` in `src/config.ts`), never the owner's: the kept data's comments carry it, and the
+  product (which names new comments with `git config --get user.name`) runs with `src/git-name/git` first on its PATH, answering that one question.
 - `data/sessions.json` names the stored session and the product commit it was made with. If a later product cannot open
   the stored data, `generate` has to run again, on the owner's word.
-- A clip's story is in `src/clips/index.ts`: steps, each an action and how long its frame is held.
+- `extra` (owner's word, 2026-12-02) starts from the kept data and adds, through the product's UI: a session with no branch picked
+  (no diff) that asks *How does the circuit breaker decide to open?*, every step and view of it visited, in its step on opening
+  the circuit one block's subdiagram drawn, the step's data flow drawn if it has none, and Ask AI on a box of that flow: *Why
+  does the circuit open here and not in the strategy?*; and in the kept session (`change`), issue R1's thread asks Claude
+  *Can the count ever go negative?* (the clip posts the reply and marks Fix it itself). It names the new session `concept` in
+  `data/sessions.json`. `--until visit` stops after the visit; `--resume <id>` goes on in the working home without asking twice;
+  `--step`, `--block`, `--box` name the picks.
+- A clip's story is one file in `src/clips/` (`src/clips/index.ts` lists them): steps, each an action, how long its frame is
+  held, and what it zooms on (`src/zoom.ts`, at most 2×).
+- `mcp` (owner's word, 2026-12-03) mixes drawn Claude Code frames (`src/pictures/mcp-terminal.html?at=<n>`) with the product's, and
+  replies and resolves through the product's `/mcp` as the plugin does: record it from a fresh copy of the kept home (`CAPTURE_HOME`).
 
 ## Which media a page shows, and which are still to record
 

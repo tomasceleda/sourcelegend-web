@@ -1,7 +1,7 @@
 // Where the capture works and what it shows. The working folder lies outside any git repository: the product refuses a
-// CODESTORY_HOME inside a work tree or below a CLAUDE.md, and the stored sessions hold its absolute paths, so it is fixed.
+// SOURCELEGEND_HOME inside a work tree or below a CLAUDE.md, and the stored sessions hold its absolute paths, so it is fixed.
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const captureDir = fileURLToPath(new URL('..', import.meta.url));
@@ -36,7 +36,10 @@ if (!d) throw new Error(`CAPTURE_DEMO=${demoName}: not one of ${Object.keys(demo
 export const demo = { url: d.url, pr: d.pr, base: d.base, head: d.head, branch: d.branch };
 
 export const work = join(homedir(), '.cache', 'sourcelegend-capture', d.data);
-export const home = join(work, 'home');
+/** The product's home. `CAPTURE_HOME=<dir>/home` records from a copy of it, so several recordings can run at once (each with its
+ *  own `CAPTURE_PORT`); the logs then go beside that copy. */
+export const home = process.env.CAPTURE_HOME ?? join(work, 'home');
+export const logDir = process.env.CAPTURE_HOME ? dirname(home) : work;
 export const repo = join(work, d.dir);
 export const port = Number(process.env.CAPTURE_PORT ?? 4381);   // never 4320 (the product) or 4200 (another app)
 export const baseUrl = `http://127.0.0.1:${port}`;
@@ -52,3 +55,7 @@ export const sessionsFile = join(captureDir, 'data', d.data, 'sessions.json');
 
 export const assets = join(siteDir, 'function', 'assets');
 export const viewport = { width: 1280, height: 800 };
+
+/** The name on a person's comments in the clips (owner's request, 2026-12-03: "anonymize my name from the recorded clips"). The kept
+ *  data's comments carry it too, and the product is given it for new ones (src/git-name/git). */
+export const userName = 'You';

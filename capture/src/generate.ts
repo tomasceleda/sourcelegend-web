@@ -70,8 +70,8 @@ export function pack() {
 /** Every step, every view of it, every sequence message: what the product draws or fills on request is made now. */
 export async function visitAll(page: Page, id: string) {
   await page.goto(`${baseUrl}/s/${id}`);
-  await page.locator('cs-class-card').first().waitFor({ timeout: 60_000 });
   const panel = page.locator('#panel');
+  await panel.locator('.ch-head[data-ref^="step:"]').first().waitFor({ timeout: 60_000 });   // a session that opens on a flow hides the map
   const steps = await panel.locator('.ch-head[data-ref^="step:"]').evaluateAll(els => els.map(e => e.getAttribute('data-ref')!));
   log('steps', steps.join(' '));
   for (const ref of steps) {

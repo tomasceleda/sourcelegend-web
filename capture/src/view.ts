@@ -10,7 +10,7 @@ import { startProduct } from './product.ts';
 import { checkWorkOutsideGit, setup } from './setup.ts';
 
 checkWorkOutsideGit(); setup();
-if (!existsSync(join(home, 'codestory.db'))) { mkdirSync(work, { recursive: true }); execFileSync('tar', ['-xzf', archive, '-C', work]); }
+if (!existsSync(join(home, 'sourcelegend.db'))) { mkdirSync(work, { recursive: true }); execFileSync('tar', ['-xzf', archive, '-C', work]); }
 const { change } = JSON.parse(readFileSync(sessionsFile, 'utf8')) as { change: string };
 const real = process.argv.includes('--claude');
 const app = await startProduct(real ? 'real' : 'none');

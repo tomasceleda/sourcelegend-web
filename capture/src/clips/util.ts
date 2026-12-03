@@ -57,3 +57,13 @@ export async function collapseSidebar(page: Page) {
   const b = page.locator('button.side-collapse[aria-expanded="true"]:visible');
   if (await b.count()) await b.click();
 }
+
+/** The walk-through panel, a step's head in it (UI step numbers differ from the ids: see the main clip), and the diagram. */
+export const panel = (p: Page) => p.locator('#panel');
+export const step = (p: Page, n: number) => panel(p).locator(`.ch-head[data-ref="step:s${n}"]`);
+/** A class view's Before / Changes / After switch. */
+export const view = (p: Page, v: string) => p.locator(`cs-diff-legend .dm-views button[data-view="${v}"]`);
+/** The messages of the sequence on screen. */
+export const seq = (p: Page) => p.locator('#flowstage .fmsg');
+/** A step's diagram: its title and description, and every block or message on screen (a zoom target). */
+export const flowView = (p: Page) => [p.locator('#flowstage .flow-head').first(), p.locator('#flowstage .seq-heads, #flowstage .fmsg, #flowstage .fbox')];

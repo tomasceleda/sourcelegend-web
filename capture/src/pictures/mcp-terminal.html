@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- The Claude Code frames of the MCP clip (capture/src/clips/mcp.ts): the terminal of mcp-start.html, drawn alike, at the frame
+     the address names (mcp-terminal.html?at=<n>: every block of data-at up to n, the earlier ones scrolled off the top as in a
+     terminal; the input line of data-input n). In ~/src/Polly on the branch delay-pipeline-disposal, you ask Claude Code to open
+     PR 1579 in SourceLegend: the start-session skill gathers the pull request, its review threads and issue #1578 and starts the
+     session; later the work-issues skill reads the fix list, makes R2's counter a long, checks the build, replies on R2's thread
+     and resolves it. The tools, their arguments and their answers' shapes are the product's (server/src/mcp/tools.ts, the
+     plugin's skills); the gh outputs are the public pull request's and issue's; the build is a real `dotnet build` of Polly.Core
+     at a0e7735 with the edit. Drawn, not captured: no Claude time was spent on it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 500; src: url(../../../function/assets/plex-sans-500.woff2); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url(../../../function/assets/plex-mono-400.woff2); }
+:root {
+  --bg: #0F141B; --term: #12171E; --bar: #1B222C; --line: #2C3746;
+  --ink: #E6EBF2; --ink-2: #A9B4C4; --ink-3: #758195;
+  --claude: #D97757; --ok: #3FB950; --link: #82A5FF; --you: #1C2430;
+  --code: #B4BEFE; --del: #4A2228; --add: #1F3D2A; --del-ink: #FF9EA6; --add-ink: #8FE3A2;
+  --f-mono: 'IBM Plex Mono', monospace; --f-body: 'IBM Plex Sans', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; background: var(--bg); overflow: hidden; }
+.window { position: absolute; left: 32px; top: 28px; width: 1216px; height: 744px; background: var(--term);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.bar { height: 42px; background: var(--bar); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 16px; gap: 8px; }
+.bar i { width: 13px; height: 13px; border-radius: 50%; background: #3A4555; display: inline-block; }
+.bar span { flex: 1; text-align: center; margin-right: 60px; font: 500 15px var(--f-body); color: var(--ink-3); }
+/* the terminal's lines, bottom-aligned above the input: what no longer fits has scrolled off the top */
+.screen { position: absolute; left: 0; right: 0; top: 42px; bottom: 104px; padding: 18px 26px 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; font: 19px/1.47 var(--f-mono); color: var(--ink); }
+.screen.top { justify-content: flex-start; }
+.screen > div { white-space: pre; flex: none; }
+.welcome { width: fit-content; border: 1.5px solid var(--claude); border-radius: 8px; padding: 6px 22px 6px 14px; margin-bottom: 14px; }
+.welcome b { color: var(--claude); font-weight: 400; }
+.dim { color: var(--ink-3); }
+.elbow { display: inline-block; width: .55em; height: .62em; margin: 0 .55em 0 .2em; border-left: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); vertical-align: .25em; }
+.mid { color: var(--ink-2); }
+.you { background: var(--you); border-left: 3px solid var(--ink-3); margin: 0 -26px 14px; padding: 6px 23px; color: var(--ink); }
+.you .dim { margin-right: 4px; }
+.say { margin-bottom: 16px; }
+.ok { color: var(--ok); }
+.tool { font-weight: 400; color: var(--ink); }
+.link { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.c { color: var(--code); }
+.diff { display: block; margin-left: 2.2em; }
+.diff span { display: block; color: var(--ink-2); }
+.diff .del { background: var(--del); color: var(--del-ink); }
+.diff .add { background: var(--add); color: var(--add-ink); }
+.input { position: absolute; left: 26px; right: 26px; bottom: 50px; border: 1.5px solid #4A5566; border-radius: 8px; padding: 6px 14px;
+  font: 19px/1.47 var(--f-mono); color: var(--ink); white-space: pre; }
+.input .typed { display: none; }
+.cursor { display: inline-block; width: .6em; height: 1.15em; background: var(--ink-2); vertical-align: -.2em; }
+.hint { position: absolute; left: 40px; bottom: 16px; font: 16px var(--f-mono); color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="bar"><i></i><i></i><i></i><span>~/src/Polly — claude</span></div>
+<div class="screen"><div class="welcome" data-at="1"><b>✻</b> Welcome to Claude Code!
+<span class="dim">  cwd: /home/you/src/Polly</span></div>
+<div class="you" data-at="2"><span class="dim">&gt;</span> Open PR 1579 in SourceLegend and explain the changes on this branch</div>
+<div class="say" data-at="2"><span class="ok">●</span> <span class="tool">Skill</span>(sourcelegend-client:start-session)
+<span class="dim">  <span class="elbow"></span>Successfully loaded skill</span></div>
+<div class="say" data-at="2"><span class="ok">●</span> <span class="tool">sourcelegend - list_repos</span> <span class="dim">(MCP)</span>(folder: "/home/you/src/Polly")
+<span class="dim">  <span class="elbow"></span>{"folder":{"id":"f_acb7a3bb4a3d","name":"Polly","path":"/home/you/src/Polly"},"note":null,…}</span></div>
+<div class="say" data-at="2"><span class="ok">●</span> <span class="tool">Read</span>(~/.sourcelegend/app/current/client-plugin/skills/start-session/sources.md)
+<span class="dim">  <span class="elbow"></span>Read 39 lines</span></div>
+<div class="say" data-at="2">● I use the plugin's default sources file; copy it to <span class="c">.claude/sourcelegend-sources.md</span> to name
+  your own tools. Now the pull request, its review threads and the issue it closes.</div>
+<div class="say" data-at="3"><span class="ok">●</span> <span class="tool">Bash</span>(gh pr view 1579 --json title,body,baseRefName,headRefName)
+<span class="dim">  <span class="elbow"></span>{
+       "baseRefName": "main",
+       "body": "### Details on the issue fix or feature implementation\r\n\r\nWhen pipeline is…
+     … +3 lines (ctrl+o to expand)</span></div>
+<div class="say" data-at="3"><span class="ok">●</span> <span class="tool">Bash</span>(gh api repos/App-vNext/Polly/pulls/1579/comments --jq '.[] | .user.login + ": " + .body')
+<span class="dim">  <span class="elbow"></span>martincostello: Worth changing to `&gt; 0` rather than `!= 0` just in case somehow it ended…
+     martincostello: Worth making a `long`?
+     martincostello: Could we add a test that uses the strategy in a loop for a few seconds…
+     … +3 lines (ctrl+o to expand)</span></div>
+<div class="say" data-at="3"><span class="ok">●</span> <span class="tool">Bash</span>(gh issue view 1578 --json title,body,comments
+      --jq '.title, .body, (.comments[] | .author.login + ": " + .body)')
+<span class="dim">  <span class="elbow"></span>ObjectDisposedException thrown if a request is inflight when configuration is reloaded
+     Testing out Polly `8.0.0-beta.1` in an internal production application, we have observed…
+
+     … +32 lines (ctrl+o to expand)</span></div>
+<div class="say" data-at="4"><span class="ok">●</span> <span class="tool">sourcelegend - create_session</span> <span class="dim">(MCP)</span>(folder: "/home/you/src/Polly",
+    prompt: "Explain the changes on this branch", bases: {".":"main"},
+    context: [{"label":"PR 1579 description","text":"Delay pipeline disposal when still in use…"},
+    {"label":"PR 1579 review threads","text":"martincostello on ExecutionTrackingComponent.cs…"},
+    {"label":"Ticket #1578","text":"ObjectDisposedException thrown if a request is inflight…"}])
+<span class="dim">  <span class="elbow"></span>{"id":"s_3028cdc3501a","url":"http://localhost:4320/s/s_3028cdc3501a","folder":{…},"note":null}</span></div>
+<div class="say" data-at="4">● The SourceLegend session is started on delay-pipeline-disposal, diffed against main, with
+  the pull request, its review threads and issue #1578 as its context. Open it here:
+  <span class="link">http://localhost:4320/s/s_3028cdc3501a</span>
+  When you have marked what to fix, <span class="c">/sourcelegend-client:work-issues</span> works through it.</div>
+<div class="you" data-at="6"><span class="dim">&gt;</span> Fix R2 from the SourceLegend session</div>
+<div class="say" data-at="6"><span class="ok">●</span> <span class="tool">Skill</span>(sourcelegend-client:work-issues)
+<span class="dim">  <span class="elbow"></span>Successfully loaded skill</span></div>
+<div class="say" data-at="6"><span class="ok">●</span> <span class="tool">sourcelegend - wait</span> <span class="dim">(MCP)</span>(session: "s_3028cdc3501a", seconds: 50)
+<span class="dim">  <span class="elbow"></span>{"state":"done","session":{"id":"s_3028cdc3501a",…,"status":"ready",…}}</span></div>
+<div class="say" data-at="6"><span class="ok">●</span> <span class="tool">sourcelegend - fix_list</span> <span class="dim">(MCP)</span>(session: "s_3028cdc3501a")
+<span class="dim">  <span class="elbow"></span>{"threads":[{"id":"th_4e923bea30fc",…,"severity":"high",…},{"id":"th_23f37165504b",…},
+     {"id":"th_ff22cf4ca776","label":"lines 10-10 of src/Polly.Core/Utils/Pipeline/Execution…",
+     "severity":"low","status":"active","fix":true,…}]}</span></div>
+<div class="say" data-at="6">● Three open threads. You asked for R2, which you marked Fix it: make the counter on line 10
+  a <span class="c">long</span> anyway, since overflow is the only way it could go negative.</div>
+<div class="say" data-at="6"><span class="ok">●</span> <span class="tool">Read</span>(src/Polly.Core/Utils/Pipeline/ExecutionTrackingComponent.cs)
+<span class="dim">  <span class="elbow"></span>Read 59 lines</span></div>
+<div class="say" data-at="7"><span class="ok">●</span> <span class="tool">Update</span>(src/Polly.Core/Utils/Pipeline/ExecutionTrackingComponent.cs)
+<span class="dim">  <span class="elbow"></span>Updated src/Polly.Core/Utils/Pipeline/ExecutionTrackingComponent.cs with 1 addition and 1 removal</span>
+<span class="diff"><span>  7      public static readonly TimeSpan SleepDelay = TimeSpan.FromSeconds(1);</span><span>  8  </span><span>  9      private readonly TimeProvider _timeProvider;</span><span class="del"> 10 -    private int _pendingExecutions;</span><span class="add"> 10 +    private long _pendingExecutions;</span><span> 11  </span><span> 12      public ExecutionTrackingComponent(PipelineComponent component, TimeProvider timeProvider)</span><span> 13      {</span></span></div>
+<div class="say" data-at="7">● <span class="c">Interlocked.Increment</span>, <span class="c">Decrement</span> and <span class="c">CompareExchange</span> take a <span class="c">long</span> too, so no other line
+  changes. Now the build.</div>
+<div class="say" data-at="7"><span class="ok">●</span> <span class="tool">Bash</span>(dotnet build src/Polly.Core 2>&amp;1 | tail -3)
+<span class="dim">  <span class="elbow"></span>    0 Error(s)
+
+     Time Elapsed 00:00:08.17</span></div>
+<div class="say" data-at="8"><span class="ok">●</span> <span class="tool">sourcelegend - update_thread</span> <span class="dim">(MCP)</span>(thread: "th_ff22cf4ca776", status: "resolved",
+    body: "Made `_pendingExecutions` a `long` (line 10). `Interlocked.Increment`, `Decrement`…")
+<span class="dim">  <span class="elbow"></span>{"id":"th_ff22cf4ca776",…,"severity":"low","status":"resolved","fix":false,…}</span></div>
+<div class="say" data-at="8">● R2 is fixed: <span class="c">_pendingExecutions</span> is now a <span class="c">long</span>, and Polly.Core builds with 0 errors.
+  I replied on its thread and resolved it. R1 and R3 stay open; nothing is committed.</div></div>
+  <div class="input"><span class="dim">&gt;</span> <span class="typed" data-input="1">Open PR 1579 in SourceLegend and explain the changes on this branch</span><span class="typed" data-input="5">Fix R2 from the SourceLegend session</span><span class="cursor"></span></div>
+  <div class="hint">? for shortcuts</div>
+</div>
+<script>
+// ?at=<n>: the blocks up to n, and the input typed at n. The fonts first, so the frame is shot as it is drawn.
+const n = Number(new URLSearchParams(location.search).get('at')) || 1;
+for (const el of document.querySelectorAll('[data-at]')) el.style.display = Number(el.dataset.at) <= n ? '' : 'none';
+for (const el of document.querySelectorAll('[data-input]')) el.style.display = Number(el.dataset.input) === n ? 'inline' : 'none';
+document.fonts.ready.then(() => {
+  const s = document.querySelector('.screen');
+  s.classList.add('top');                                        // from the top while it fits, else its end at the bottom
+  if (s.scrollHeight > s.clientHeight) s.classList.remove('top');
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

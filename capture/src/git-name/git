@@ -1,0 +1,9 @@
+#!/bin/sh
+# Put first on the recorded product's PATH: the product names a person's comments with `git config --get user.name` (its
+# server/src/comments/user.ts), so the public clips show CAPTURE_USER_NAME, never the owner's name. Everything else goes to the
+# real git, CAPTURE_GIT.
+if [ "$1" = config ] && [ "$2" = --get ] && [ "$3" = user.name ]; then
+  echo "${CAPTURE_USER_NAME:?}"
+  exit 0
+fi
+exec "${CAPTURE_GIT:?}" "$@"

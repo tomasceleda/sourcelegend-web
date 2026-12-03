@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- The picture of How it works, drawn like the product's class diagram in the dark theme: lanes, class cards, typed
+     arrows. `node src/picture.ts how-it-works` renders it as function/assets/still-how-it-works.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; src: url(../../../function/assets/plex-sans-400.woff2); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 500; src: url(../../../function/assets/plex-sans-500.woff2); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; src: url(../../../function/assets/plex-sans-600.woff2); }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 700; src: url(../../../function/assets/plex-condensed-700.woff2); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url(../../../function/assets/plex-mono-400.woff2); }
+:root {
+  --bg: #0F141B; --surface: #171E28; --surface-2: #1F2834; --lane: #131922;
+  --ink: #E6EBF2; --ink-2: #A9B4C4; --ink-3: #758195; --line: #2C3746;
+  --accent: #82A5FF; --k-call: #82A5FF; --k-reads: #5D78B6; --k-data: #F0904A; --k-config: #B58CF0; --k-ext: #5A6678;
+  --d-add: #3FB950;
+  --f-body: 'IBM Plex Sans', system-ui, sans-serif; --f-display: 'IBM Plex Sans Condensed', sans-serif; --f-mono: 'IBM Plex Mono', monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; background: var(--bg); color: var(--ink); font: 14px/1.4 var(--f-body); overflow: hidden; }
+.frame { position: absolute; border: 1px solid var(--line); border-radius: 12px; }
+.frame-label { position: absolute; top: 12px; left: 18px; font: 600 13px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.lane { position: absolute; top: 52px; bottom: 64px; background: var(--lane); border-radius: 8px; }
+.lane-head { position: absolute; top: 12px; left: 16px; right: 12px; }
+.lane-head b { display: block; font: 600 13px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.lane-head span { font-size: 12.5px; color: var(--ink-3); }
+.card { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.card.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.card.focus .top { background: #1E2A4A; }
+.card.ext { background: transparent; border: 1.5px dashed var(--k-ext); }
+.top { padding: 10px 12px 9px; }
+.eyebrow { font: 500 11px var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
+.pill { font: 500 10.5px var(--f-mono); letter-spacing: .02em; text-transform: none; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 5px; }
+.name { margin-top: 3px; font: 600 16px var(--f-mono); color: var(--ink); }
+.desc { margin-top: 3px; font-size: 13px; color: var(--ink-2); }
+.members { border-top: 1px solid var(--line); padding: 6px 0; }
+.m { display: flex; align-items: center; gap: 9px; padding: 3px 12px; font: 12.5px var(--f-mono); color: var(--ink); }
+.m i { flex: none; width: 10px; height: 10px; display: inline-block; }
+.i-prop { background: #7FA0F0; transform: rotate(45deg) scale(.8); }
+.i-meth { background: #B58CF0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+.i-field { background: #6F86B8; border-radius: 2px; height: 7px !important; }
+.i-no { background: none; border: 1.6px solid #F85149; border-radius: 50%; position: relative; }
+.i-no::after { content: ''; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1.6px; background: #F85149; transform: translateX(-50%) rotate(45deg); }
+.foot { border-top: 1px solid var(--line); padding: 6px 12px 8px; font: 12px var(--f-mono); color: var(--ink-3); }
+svg { position: absolute; inset: 0; width: 1280px; height: 800px; pointer-events: none; overflow: visible; }
+.tag { position: absolute; transform: translate(-50%, -100%); padding: 2px 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line);
+  font: 12px var(--f-mono); color: var(--ink-2); white-space: nowrap; }
+.legend { position: absolute; left: 48px; bottom: 44px; display: flex; gap: 22px; font: 12px var(--f-mono); color: var(--ink-3); }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.legend s { display: inline-block; width: 26px; height: 0; border-top: 2px solid; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="frame" style="left: 24px; top: 24px; width: 1004px; height: 752px">
+  <div class="frame-label">Your machine · nothing of your code leaves it for SourceLegend</div>
+  <div class="lane" style="left: 16px; width: 246px"><div class="lane-head"><b>You</b><span>in your browser</span></div></div>
+  <div class="lane" style="left: 366px; width: 260px"><div class="lane-head"><b>SourceLegend</b><span>a small local server</span></div></div>
+  <div class="lane" style="left: 746px; width: 242px"><div class="lane-head"><b>Your project</b><span>what you already have</span></div></div>
+</div>
+
+<div class="frame" style="left: 1048px; top: 24px; width: 208px; height: 752px; border-style: dashed">
+  <div class="frame-label">Outside</div>
+</div>
+
+<div class="card" id="browser" style="left: 52px; top: 160px; width: 210px">
+  <div class="top"><div class="eyebrow">Browser tab</div><div class="name">Your browser</div><div class="desc">You read the map and decide</div></div>
+  <div class="members">
+    <div class="m"><i class="i-prop"></i>Diagrams</div>
+    <div class="m"><i class="i-prop"></i>Walk-through</div>
+    <div class="m"><i class="i-meth"></i>Code and diffs</div>
+    <div class="m"><i class="i-meth"></i>Threads, issues</div>
+  </div>
+</div>
+
+<div class="card focus" id="server" style="left: 402px; top: 160px; width: 236px">
+  <div class="top"><div class="eyebrow">Local server <span class="pill">127.0.0.1:4320</span></div><div class="name">SourceLegend</div><div class="desc">Answers your machine only</div></div>
+  <div class="members">
+    <div class="m"><i class="i-meth"></i>Sessions()</div>
+    <div class="m"><i class="i-meth"></i>GitDiff()</div>
+    <div class="m"><i class="i-meth"></i>AskClaude()</div>
+  </div>
+  <div class="foot">$ sourcelegend</div>
+</div>
+
+<div class="card" id="db" style="left: 402px; top: 500px; width: 236px">
+  <div class="top"><div class="eyebrow">Local file</div><div class="name">sourcelegend.db</div><div class="desc">In ~/.sourcelegend, in your home</div></div>
+  <div class="members">
+    <div class="m"><i class="i-field"></i>sessions, diagrams</div>
+    <div class="m"><i class="i-field"></i>chats, comments, issues</div>
+  </div>
+</div>
+
+<div class="card" id="claude" style="left: 782px; top: 160px; width: 218px">
+  <div class="top"><div class="eyebrow">Your CLI</div><div class="name">Claude Code</div><div class="desc">Installed and logged in by you</div></div>
+  <div class="members">
+    <div class="m"><i class="i-field"></i>CLAUDE.md, rules</div>
+    <div class="m"><i class="i-meth"></i>Read(), Grep()</div>
+    <div class="m"><i class="i-meth"></i>GitLog()</div>
+    <div class="m"><i class="i-no"></i>no edits, no web</div>
+  </div>
+</div>
+
+<div class="card" id="repo" style="left: 782px; top: 500px; width: 218px">
+  <div class="top"><div class="eyebrow">Folder</div><div class="name">Your repository</div><div class="desc">Read, never changed</div></div>
+  <div class="members">
+    <div class="m"><i class="i-field"></i>source files</div>
+    <div class="m"><i class="i-field"></i>git history</div>
+  </div>
+</div>
+
+<div class="card ext" id="model" style="left: 1066px; top: 160px; width: 172px">
+  <div class="top"><div class="eyebrow">Anthropic</div><div class="name">Claude</div><div class="desc">The model, on your own plan</div></div>
+</div>
+
+<div class="legend">
+  <span><s style="border-color: var(--k-call)"></s>calls</span>
+  <span><s style="border-color: var(--k-reads); border-top-style: dashed"></s>reads</span>
+  <span><s style="border-color: var(--k-data)"></s>stores</span>
+  <span><s style="border-color: var(--k-ext); border-top-style: dotted"></s>your subscription</span>
+</div>
+
+<svg id="edges"></svg>
+
+<script>
+// Arrows between the cards' edges, curved like the product's, each with its label in a pill.
+const box = id => document.getElementById(id).getBoundingClientRect();
+const at = (id, side, f = 0.5) => {
+  const b = box(id);
+  return side === 'r' ? [b.right, b.top + b.height * f] : side === 'l' ? [b.left, b.top + b.height * f]
+    : side === 'b' ? [b.left + b.width * f, b.bottom] : [b.left + b.width * f, b.top];
+};
+const svg = document.getElementById('edges');
+const ns = 'http://www.w3.org/2000/svg';
+svg.innerHTML = '<defs>' + ['call', 'reads', 'data', 'ext'].map(k =>
+  `<marker id="h-${k}" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+     <path d="M0 0 L12 6 L0 12 z" fill="var(--k-${k})"/></marker>`).join('') + '</defs>';
+function edge(from, to, kind, label, dash = '') {
+  const [x1, y1] = from, [x2, y2] = to;
+  const horiz = Math.abs(x2 - x1) > Math.abs(y2 - y1);
+  const d = horiz ? `M${x1} ${y1} C${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`
+                  : `M${x1} ${y1} C${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`;
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', `var(--k-${kind})`); p.setAttribute('stroke-width', '2.2');
+  if (dash) p.setAttribute('stroke-dasharray', dash);
+  p.setAttribute('marker-end', `url(#h-${kind})`);
+  svg.appendChild(p);
+  const mid = p.getPointAtLength(p.getTotalLength() / 2);
+  const t = document.createElement('div'); t.className = 'tag'; t.textContent = label;
+  if (horiz) { t.style.left = `${mid.x}px`; t.style.top = `${mid.y - 4}px`; }
+  else { t.style.left = `${mid.x + 10}px`; t.style.top = `${mid.y}px`; t.style.transform = 'translate(0, -50%)'; }
+  document.body.appendChild(t);
+}
+document.fonts.ready.then(() => {
+  edge(at('browser', 'r', 0.3), at('server', 'l', 0.3), 'call', 'http, local');
+  edge(at('server', 'l', 0.62), at('browser', 'r', 0.62), 'data', 'map, story, code');
+  edge(at('server', 'b'), at('db', 't'), 'data', 'stores');
+  edge(at('server', 'r', 0.3), at('claude', 'l', 0.3), 'call', 'runs a question');
+  edge(at('server', 'r', 0.8), at('repo', 'l', 0.35), 'reads', 'git diff', '7 5');
+  edge(at('claude', 'b'), at('repo', 't'), 'reads', 'reads, searches', '7 5');
+  { const [x, y] = at('claude', 'r', 0.3); edge([x, y], [box('model').left, y], 'ext', 'prompt', '3 4'); }
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

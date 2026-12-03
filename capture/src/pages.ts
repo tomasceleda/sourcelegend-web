@@ -11,7 +11,7 @@ import { createInterface } from 'node:readline';
 import { chromium, type Browser } from 'playwright';
 import { captureDir, siteDir } from './config.ts';
 
-const PAGES = ['/', '/features', '/feature-sessions', '/feature-diffs', '/how-it-works', '/feature-issues', '/feature-mcp'];
+const PAGES = ['/', '/features', '/feature-sessions', '/feature-diffs', '/how-it-works', '/feature-issues', '/feature-mcp', '/privacy'];
 const SIZES = [{ width: 1366, height: 768 }, { width: 390, height: 844 }];
 const SCHEMES = ['light', 'dark'] as const;
 const out = join(captureDir, 'out', 'pages');

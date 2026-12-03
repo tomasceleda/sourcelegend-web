@@ -389,6 +389,20 @@ test('the privacy policy says Google Analytics runs only with consent, and how t
   }
 });
 
+// The legal basis, who else handles the data and the visitor's rights (user decision, 2026-12-03).
+test('the privacy policy gives the legal basis, who else handles the data and your rights', () => {
+  const privacy = readFileSync(join(PAGES, 'privacy.html'), 'utf8');
+  const sections: Record<string, string[]> = {
+    'legal-basis': ['<h2>Why we may keep it</h2>', 'legitimate interest', 'because you asked for it', 'only with your consent'],
+    processors: ['<h2>Who else handles it</h2>', 'Microsoft Azure', 'GitHub', 'standard contractual clauses'],
+    rights: ['<h2>Your rights</h2>', 'object', 'withdraw a consent', 'Úřad pro ochranu osobních údajů', 'mailto:{{support}}'],
+  };
+  for (const [id, words] of Object.entries(sections)) {
+    const section = new RegExp(`<section class="prose" id="${id}">([\\s\\S]*?)</section>`).exec(privacy)?.[1] ?? '';
+    for (const w of words) assert.ok(section.includes(w), `${id}: ${w}`);
+  }
+});
+
 test('every page has the cookie bar, hidden until the script shows it, and a hidden Cookie settings button', async () => {
   const deps = fakeDeps();
   for (const name of loadPages(PAGES, ASSETS).bodies.keys()) {
@@ -798,6 +812,9 @@ test('GET /license is the license inside the frame, with the site address filled
     'as far as the law allows',
     'THIRD_PARTY_LICENSES',
     'https://site.test',
+    'IBM Plex',
+    'SIL OPEN FONT LICENSE Version 1.1',
+    'Copyright © 2017 IBM Corp.',
   ]) {
     assert.ok(html.includes(words), words);
   }

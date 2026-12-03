@@ -110,8 +110,9 @@ Privacy policy · License · support@…
   privacy policy, `privacy.html`, is shown at `/privacy` (2026-11-27). Adding a page is adding a file and a navigation entry
   in the frame; no route or Terraform change.
 - **The license page** (2026-11-26): the footer's *License* is the page `/license` (`license.html`), the text of
-  [the license design](2026-11-26-license-design.md) with the site's address filled in. It is reached from the footer only,
-  not the navigation.
+  [the license design](2026-11-26-license-design.md) with the site's address filled in. After it, the section *This site's
+  typeface* (`#fonts`) carries IBM Plex's notice and the SIL Open Font License the fonts require *(user decision,
+  2026-12-03)*. It is reached from the footer only, not the navigation.
 - A page's name is lowercase letters, digits and `-`. `install.sh`, `latest.json`, `early.json`, `d`, `api`, `assets` and
   Azure's own `.auth` are taken by the contract and can never be page names; the route for pages matches only a name with a
   body file.
@@ -236,6 +237,13 @@ Privacy policy · License · support@…
 - **Who keeps it.** Aitee Creative s.r.o. runs the site and keeps the data above *(user decision, 2026-11-26; the license
   design)*. The page names it with its IČO and address, and its sentence on what is sent says the app sends to it; the
   product's three other texts (install script, Settings, license) change with it, which is the owner's step there.
+- **Legal basis, processors and rights** *(user decision, 2026-12-03: "add 1 / add 2 / 3")*: after *What SourceLegend sends
+  and stores*, the privacy policy's sections *Why we may keep it* (`#legal-basis`: legitimate interest for the update check
+  and the records, the person's request for the registration, consent for news), *Who else handles it* (`#processors`:
+  Microsoft Azure, the sign-in providers, transfers outside the EU under the GDPR's safeguards) and, after *Google
+  Analytics*, *Your rights* (`#rights`: access, correction, deletion, restriction, portability, objection, withdrawing
+  consent, the complaint to ÚOOÚ). They are the site's own, not among the four places; the section on what is sent is
+  unchanged.
 - The page's text about what is sent and stored is one of the four places the product promises it (the page, the install
   script, the app's Settings, the license); the four must say the same.
 

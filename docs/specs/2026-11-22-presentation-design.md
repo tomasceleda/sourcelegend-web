@@ -146,7 +146,7 @@ SourceLegend                                               Features · Install
    title is the mockup's "Explain a change, understand the code, review it", and the three uses' texts are the mockup's
    *(user decision, 2026-12-03: the mockup's Home, carried to the page; it replaced the builder's "From one pull request to
    the whole architecture" and the texts below)*.
-   - **Every change has a legend.** No longer marked as the most used *(user decision, 2026-12-03)*. Now *(2026-12-03)*: "Ask about a branch or a pull request in
+   - **See what changed, and why.** Formerly "Every change has a legend." *(heading changed: user decision, 2026-12-03)*. No longer marked as the most used *(user decision, 2026-12-03)*. Now *(2026-12-03)*: "Ask about a branch or a pull request in
      plain words. You get a diagram of the change and a story that walks you through it.", with points that follow the `ask`
      clip. Before, the point was context *(user decision: "it explains the change in
      wider context of existing code")*: "See a pull request in the context of the code that was already there, whether an
@@ -287,7 +287,7 @@ the owner's notes have no line for them; they stay in the list as candidates.
 | 11. Ask Claude about an item, in a thread | Sessions | D23 |
 | 12. Start a session from Claude Code and let it fix the issues | MCP | D50 |
 
-1. You type "Explain the changes on this branch" and press Enter → The session shows what is compared: the branch and its base → The wait is cut. The diagram appears: only the classes the change touches, in lanes → The story opens, step by step
+1. You type "Explain the changes on this branch" and press Enter → The session shows what is compared: the branch and its base → The wait is cut. The diagram appears: the changed classes and the related classes they work with, in lanes *(user decision, 2026-12-03: the diagram shows the classes around a change too, not only those it touches)* → The story opens, step by step
 2. The Changes view: added items green, removed ones struck through, changed methods marked "~". A class card shows "+2 −1 ~3" → The pointer rests on a changed method: its diff pops up → Switch to Before: the old structure → Switch to After: the new structure
 3. A step is open: a short text, and the diagram shows the classes it talks about → Next step: the diagram follows → A later step opens a sequence diagram of the same call → You click into the sub-diagram and pick one of its calls → The editor opens at that call in the code *(user decision, 2026-11-22)*
 4. You type "What happens if this fails?" in the chat → Claude answers, and two new steps appear in the story → You open a new step: the diagram shows the failure path → You roll back to the version before the question

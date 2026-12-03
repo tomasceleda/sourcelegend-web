@@ -256,11 +256,10 @@ the builder's placing.
    - "Getting good answers" and "What it can't do yet" of the earlier proposal are dropped; how to use the product is the
      Sessions article.
 4. **Issues.** *Start with a code review* (on the start-session page: built-in, a custom skill or a report, D48 items 13–24;
-   clip 8); *Issues are displayed* (clip 9); *Ask AI follow-up questions* (clip 10); *Answer them*; *Mark them for Claude to
-   fix* (link to MCP).
+   clip 8); *Issues are displayed* (clip 9); *Ask AI follow-up questions* (clip 10); *Answer them*; *Decide the fix, let
+   Claude make it* (`#decide-the-fix`, link to MCP; titled *Mark them for Claude to fix* until 2026-12-03).
    On the teaser on Features, the last point reads *Answer an issue, decide how to fix it and mark it to fix. Claude then
-   fixes it for you.*, and the article's section is titled *Decide the fix, let Claude make it* (`#decide-the-fix`) *(user
-   decision, 2026-12-03)*.
+   fixes it for you.* *(user decision, 2026-12-03, for both)*.
 5. **MCP.** *How to use it from Claude*; *Starting a session*; *Fixing issues*. Written from the product's design
    (`docs/superpowers/specs/2026-11-21-mcp-sessions-design.md`, D50): the plugin with its skills `start-session` and
    `work-issues`, installed by the installer's question or `sourcelegend plugin install`. *(User decision, 2026-11-26: "the MCP

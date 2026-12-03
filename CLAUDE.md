@@ -22,13 +22,14 @@ The site has two halves:
 The product is **SourceLegend**, at the domain **sourcelegend.ai** (owner's decision, 2026-11-26). *Code Story* and `codestory`
 were its working name: rename every occurrence you meet to SourceLegend (`sourcelegend` in lowercase). Leave only what still has to match something real:
 
-- **The product's own names**, until the owner renames the product (it has unmerged branches): its folder `/workspace/codestory`,
-  its command (`codestory register`, `codestory update`), its settings (`CODESTORY_*`) and its file names
-  (`codestory-<version>.tar.gz`, `codestory.db`). The product's texts (install script, Settings, license) also still say Code
-  Story; what is sent and stored is promised in four places, so the owner renames them there.
-- **This repository's folder**, `/workspace/codestory-site`.
+- **The folders**: the product's `/workspace/codestory` and this repository's `/workspace/codestory-site`, the owner's to move.
+- **Dated plans and research**, which are records (here `docs/plans/`; in the product, as its D56 says).
 
-The domain is not wired yet: the site still answers at `https://<prefix>-site.azurewebsites.net`.
+The product itself is renamed too (its D56, 2026-11-27): the `sourcelegend` command, `SOURCELEGEND_*` settings, the package
+`sourcelegend-<version>.tar.gz`, `~/.sourcelegend` and `sourcelegend.db`; its texts on what is sent and stored say SourceLegend.
+
+The domain goes on through Terraform's `domain` variable (`terraform/README.md`, section 2a); until the owner applies it, the
+site answers at `https://<prefix>-site.azurewebsites.net` alone.
 
 ## Product sources for the presentation
 
@@ -48,16 +49,17 @@ Read them in `/workspace/codestory`, which is read-only from here:
 - **Public media show public code.** `/workspace/fs`, and every fixture in the product (`shared/fixtures/`, the e2e specs, `poc0/`,
   `.scratch/img/`), show Roivenue's private code. Capture the product on an open-source repository instead.
 - The product runs locally (its README, *Run*) at `127.0.0.1:4320`; port 4200 belongs to another app. A real session spends Claude
-  time. The fake claude (`CODESTORY_CLAUDE_BIN=server/test/fake-claude.mjs`) spends none but answers only with the private fixtures.
+  time. The fake claude (`SOURCELEGEND_CLAUDE_BIN=server/test/fake-claude.mjs`) spends none but answers only with the private fixtures.
 - Capture scripts and the media they make live in this repository.
-- Videos are GIFs on the site itself, made by `capture/` (the site design, *The page*): no video site's embed, whose cookies the
-  no-analytics promise would have to mention.
+- Videos are GIFs on the site itself, made by `capture/` (the site design, *The page*): no video site's embed, whose cookies
+  the privacy policy would have to mention.
 
 ## Pages
 
-The design's *The page* binds every page, the presentation's included: plain HTML and CSS, no framework, no analytics, light and
-dark themes, one shared frame (`function/pages/_frame.html`) around one body per page (`function/pages/<name>.html`), and the
-reserved names that can never be a page. A presentation idea that needs more (a framework, an animation library, a third-party
+The design's *The page* binds every page, the presentation's included: plain HTML and CSS, no framework, no analytics but Google
+Analytics behind the cookie bar's consent (owner's decision, 2026-12-02), light and dark themes, one shared frame
+(`function/pages/_frame.html`) around one body per page (`function/pages/<name>.html`), and the reserved names that can never
+be a page. A presentation idea that needs more (a framework, an animation library, a third-party
 embed) is the owner's decision, recorded in the design with its date.
 
 ## Rules

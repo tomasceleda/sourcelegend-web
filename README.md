@@ -38,7 +38,15 @@ node function/scripts/local.ts --dir <folder> [--port <n>] [--as <provider>:<id>
 ```
 
 It prints its address, then one JSON line per event and mail. `--as` signs in as that person when a sign-in button is used.
-Pointing the product's install script at it (`CODESTORY_RELEASE_URL=<the runner's address>`) runs an install end to end.
+Pointing the product's install script at it (`SOURCELEGEND_RELEASE_URL=<the runner's address>`) runs an install end to end.
+
+Like the Function on Azure, it reads the pages and assets once, at start. To see edits without restarting it by hand, let Node
+restart it when a file changes:
+
+```sh
+node --watch-path=function/pages --watch-path=function/assets --watch-path=function/src --watch-path=function/scripts \
+  function/scripts/local.ts --dir <folder> --port 4300
+```
 
 ## Pages
 

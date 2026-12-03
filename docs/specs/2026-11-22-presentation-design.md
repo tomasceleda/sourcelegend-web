@@ -35,7 +35,8 @@ unresolved problem")*.
   - A clip that shows private code, or a drawing of the product instead of the product.
   - A feature presented that `specs/decisions.md` in the product does not record as built.
   - Anything that breaks the page rules of the install design (plain HTML and CSS, no framework, no analytics, both themes) or
-    adds a cookie.
+    adds a cookie. *(Google Analytics behind a cookie bar was added since, by the owner's decision of 2026-12-02: the install
+    design, The page.)*
   - A diagram of the argument. Four versions were tried and rejected; the argument is told in words *(user decision: "I don't
     like the diagrams. Let's try to explain it with words")*.
 
@@ -48,7 +49,7 @@ unresolved problem")*.
 - A real session spends the owner's Claude time; recording must not.
 - What the page promises about data sent and stored is one of four places that say the same. This design does not change that
   text.
-- The contract's addresses, query and the `codestory` command stay as they are, whatever the public name is.
+- The contract's addresses, query and version files stay as they are, whatever the public name is.
 
 ## Approaches
 
@@ -138,18 +139,26 @@ SourceLegend                                               Features · Install
      method.
 3. **The uses** *(user decision: "we dropped the idea that it is useful for PRs or general code understanding. We can put more
    there")*. Three uses, stacked, each with a wide clip, a heading, one sentence and four or five short points. The section's
-   title is open: the owner was not happy with his own "Explain PRs, discuss issues or go into concepts"; the builder's
-   proposal is "From one pull request to the whole architecture".
-   - **Every change has a legend.** Marked as the most used. The point is context *(user decision: "it explains the change in
+   title is the mockup's "Explain a change, understand the code, review it", and the three uses' texts are the mockup's
+   *(user decision, 2026-12-03: the mockup's Home, carried to the page; it replaced the builder's "From one pull request to
+   the whole architecture" and the texts below)*.
+   - **Every change has a legend.** Marked as the most used. Now *(2026-12-03)*: "Ask about a branch or a pull request in
+     plain words. You get a diagram of the change and a story that walks you through it.", with points that follow the `ask`
+     clip. Before, the point was context *(user decision: "it explains the change in
      wider context of existing code")*: "See a pull request in the context of the code that was already there, whether an
      agent or a colleague wrote it." Points: the change drawn inside the existing code (the classes it touches and the ones it
      depends on); marks from the real diff; Before, Changes and After; a pasted review becomes pinned issues; the "fix it"
      list for the agent.
-   - **See the architecture, not only the files.** The emphasis is architecture *(user decision)*: "Ask how a part of an
+   - **Understand the code, down to the detail.** *(user decision, 2026-12-03)*: from the high level concepts, into a
+     method's flow, down to the lines of code; the points follow the `concept` clip's screenplay. It replaced
+     **See the architecture, not only the files.**, whose emphasis was architecture *(user decision)*: "Ask how a part of an
      existing codebase is built: which classes do the work, how they are connected and when each one runs." Points: classes
      and typed relations by when the code runs; Structure, Control flow, Data flow and Sequence views of a step; one part at a
      time; go to definition and find references; Claude never changes the folder.
-   - **Keep the architecture from rotting.** *(user decision: "one idea we missed here is architectural rot because of agentic
+   - **A central place for code review.** *(user decision, 2026-12-03: "Integrate your code review (attach a report, use
+     your CR skill...) Show the issues directly in the diagram with context")*: bring in the review you have; each finding
+     an issue pinned to its code and marked on the diagram; ask Claude in its thread; mark it "Fix it" for the agent. Its
+     clip is the code-review screenplay (Polly #1579). It replaced **Keep the architecture from rotting.** *(user decision: "one idea we missed here is architectural rot because of agentic
      approach. Here you can review and discuss architecture")*: "Agents add code faster than anyone can watch the structure.
      Review and discuss the architecture of a change, not only its lines." Points: new classes and new connections stand out;
      the design is discussed in a thread on the exact class or connection, with Claude in it; "See and understand
@@ -162,8 +171,10 @@ SourceLegend                                               Features · Install
    machine, with no SourceLegend server reading their code; it uses the Claude Code they already have, so no additional
    subscription is needed. A link to *How it works* closes it. "Free" has to agree with the license, and "runs locally" with
    the promise text about what is sent; both are the owner's texts.
-5. **Install and Register**, exactly as the install design's sketch has them.
-6. The footer line of the install design.
+5. **Install and Register**, exactly as the install design's sketch has them. *What SourceLegend sends and stores* no longer
+   follows them: it is the page `/privacy` *(user decision, 2026-11-27: "add a new section Privacy policy and move there
+   paragraph"; the install design, *The privacy policy*)*.
+6. The footer line of the install design, whose first link is now *Privacy policy*.
 
 Home therefore has four clips (the main one and one per use) and three still images. The first two use clips may be the same
 recordings as clips 1 and 5; the third is a recording of its own, of a refactoring on the demo repository. Home has no
@@ -181,7 +192,11 @@ description", after a first version that reordered and renamed it. It replaces t
 eleven feature pages of 2026-11-22.)*
 
 Features has two levels: a **summary** page with one teaser per feature, and one **article** per feature. There are five
-features, in the owner's order and under the owner's titles:
+features, in the owner's order and under the owner's titles. The summary page has the articles' left panel: Features marked as the
+open page, then the five titles, each linking its teaser's section (`#sessions`, `#diffs`, `#how-it-works`, `#issues`,
+`#mcp`) and marked while it is read *(user decision, 2026-12-02: "Features should have some minicontents at the beginning";
+2026-12-03: the numbered row under the intro was the old navigation, so the panel took its place; the form is the builder's
+call)*:
 
 | # | Article | Page | Teaser |
 |---|---|---|---|
@@ -189,7 +204,7 @@ features, in the owner's order and under the owner's titles:
 | 2 | Pull requests and git diffs | `feature-diffs` | clip 2 |
 | 3 | How it works | `how-it-works` | the article's picture, no clip |
 | 4 | Issues | `feature-issues` | clip 9 |
-| 5 | MCP | `feature-mcp` | clip 12, once it can be recorded |
+| 5 | MCP | `feature-mcp` | clip 12 |
 
 - **The summary** (`features.html`): the teasers stacked, each a wide clip with its text beside it, alternating sides, never
   side by side *(user decision, 2026-11-22: "these are diagrams, they take space")*. A teaser is the article's title, one or
@@ -200,6 +215,11 @@ features, in the owner's order and under the owner's titles:
   next article. A section holds its text and, where there is one, a clip with a caption beside it. In the mockup the articles
   are placeholders: the sections are set, the text is to be written from `docs/features_summary.md` and `specs/decisions.md`
   and read by the owner.
+- **Each article has a left panel** *(user decision, 2026-12-02: "all the subpages should have some contents outline - maybe
+  do it like a left panel")*: the five features in order, the open one marked, with its own sections under it as links. The
+  panel stays in view while the article scrolls and marks the section being read; it takes the place of the link back to the
+  summary, which stays in the page for readers without the style sheet. On a narrow screen it is a row of the five features
+  above the article, without the sections *(builder's call: the form and the narrow-screen layout)*.
 
 The sections of each article are the owner's notes, one section per line of the notes and nothing added; the clip in each is
 the builder's placing.
@@ -230,7 +250,7 @@ the builder's placing.
    fix* (link to MCP).
 5. **MCP.** *How to use it from Claude*; *Starting a session*; *Fixing issues*. Written from the product's design
    (`docs/superpowers/specs/2026-11-21-mcp-sessions-design.md`, D50): the plugin with its skills `start-session` and
-   `work-issues`, installed by the installer's question or `codestory plugin install`. *(User decision, 2026-11-26: "the MCP
+   `work-issues`, installed by the installer's question or `sourcelegend plugin install`. *(User decision, 2026-11-26: "the MCP
    is implemented already and will be merged. use the specs": the article and its teaser are public like the others.)*
 
 **The articles' texts** are drafted in the mockup *(user decision, 2026-11-26: "Fill in the 'to write text'")*, from
@@ -302,6 +322,67 @@ About 30 seconds, five beats of about six seconds *(builder's proposal; the owne
 
 The wait for Claude is cut. The page says under the clip that it is shortened and which repository it shows.
 
+**As recorded** *(user decision, 2026-11-27, the owner's script and two follow-ups)*: the prompt typed, then the cut; step 1,
+the bug on main as a sequence; step 2; step 6, the fix, first as its classes, then as its sequence (the "after" of step 1's,
+what the branch adds marked); the right-click menu of the added `ExecuteCore (count +1)`, *Open code*, its code as the
+Inline diff; a hover on another message with the code beside it, which follows; review comment R1 from the issues list, with
+Claude's answer. Each frame zooms on what matters in it ("each time zoom in a way that the most important things are
+visible"): the recorder shoots at twice the size and cuts out the area a step names (`capture/src/zoom.ts`, at most 2×).
+12 frames, about 28 seconds, 0.7 MB (`capture/src/clips/main.ts`).
+
+### The feature clips, as recorded, 2026-11-27
+
+*(User decision, 2026-11-27: "generate the other videos according to the scenario steps described in the artifact", the
+mockup's screenplays.)* Recorded from the stored Polly session in the dark theme, zoomed like the main clip, with no Claude
+call; one file a clip in `capture/src/clips/`. Where a clip departs from its screenplay, the stored data decided *(builder's
+call)*:
+
+- **1, ask** (9 frames, 0.53 MB): as written. What is compared shows twice: the branch chip before the cut, the session's
+  chip and "Diffing … merge-base" line after it.
+- **2, real-diff** (6, 0.50 MB): no card shows "+2 −1 ~3"; the real ResiliencePipelineExtensions "−1 ~3" does. An extra last
+  beat unticks *Keep removed as ghosts*, so After shows the new structure alone.
+- **3, walk-through** (6, 0.46 MB): steps 3, 4 and 5 (the main clip has 1, 2 and 6). The session has no drawn sub-diagram
+  (drawing one spends Claude time), so the click picks a call in step 5's sequence and *Open code* opens the editor there.
+- **4, follow-up** (8, 0.62 MB): the question is the one really asked (the "before" step of issue #1578), not "What happens
+  if this fails?"; its answer added one step, not two. Rollback calls no Claude; the clip shows it.
+- **6, code** (6, 0.54 MB): GetStrategyInstance, whose diff has red and green lines, opened by the right-click *Show code* (a
+  plain click only selects, unless the editor is open); inline, side by side, final; a last beat where the open editor
+  follows another method clicked on the diagram.
+- **8, review** (9, 0.54 MB): the start page's PR wizard with *I have a report* and the pull request's real review pasted,
+  then the cut, then the issues with their severities, R3 and R2 opened at their lines. *I have a report*, not *Built-in
+  review*: people wrote these findings. The stored session got the review in its chat instead; the result is the same three
+  issues. Skipped: "the review runs beside the map", which only a review Claude runs can show.
+- **9, issue** (7, 0.42 MB): R1, not R3. R3 lies in a test file that no diagram item touches, so the product shows it on no
+  diagram; R1 sits on the disposal wait loop, where the running call and disposal meet. The class card carries no marker (the
+  stored issues have no symbol key); the method's control flow and the sequence message "wait 1 s, check again" do.
+
+Recorded 2026-12-03 after `npm run extra` spent the Claude time (the owner's word): 5 concept (a new session), 10 code-review
+(named decide until 2026-12-03, owner's request; also Home's third use, in place of the refactoring clip that was never recorded)
+and 11 ask-ai (a question to Claude in a thread).
+
+Clip 12 (MCP) happens in Claude Code's terminal, which the capture does not record: its Claude Code frames are drawn, a mocked-up
+terminal like the article's still *mcp-start*, and its SourceLegend frames are recorded *(user decision, 2026-12-03: "can you
+record it? it is claude code, but you can use a mocked up terminal right?")*. **12, mcp** (16 frames, about 45 s, 1.0 MB;
+`capture/src/clips/mcp.ts`, the terminal in `capture/src/pictures/mcp-terminal.html`): you ask Claude Code to open PR 1579 in
+SourceLegend; start-session gathers the pull request, its review threads and issue #1578 and calls create_session; the cut; the
+stored session, where you reply on R2 ("Make it a long anyway") and mark it Fix it; work-issues reads the fix list, makes
+`_pendingExecutions` a `long`, builds, replies on R2 and resolves it; SourceLegend shows R2 resolved with Claude Code's reply.
+R2, not R1 *(builder's call)*: R1's `!= 0` is already `> 0` at the branch's head, so its fix has no edit
+to show; R2's one-line change is exact at a0e7735 and builds (a real `dotnet build` of Polly.Core), though the pull request's
+author had answered that no strategy has that many pending executions. What Claude Code does in SourceLegend goes through the
+product's MCP endpoint for real (wait, fix_list, update_thread), on a copy of the home; create_session is drawn only, as the
+stored session was started from the page.
+
+Home's three still images *(user decision, 2026-12-02: "generate images for the three A legend explains the map boxes")*, one
+frame each by `record` (`capture/src/clips/stills.ts`, `node src/record.ts map story decision`), as
+`function/assets/still-<name>.png`:
+
+- **map**: the Changes view, closer on what the branch touches: the new ExecutionTrackingComponent, the factory's added
+  method, ResiliencePipelineExtensions' "−1 ~3" with ShouldSkip struck through.
+- **story**: walk-through step 4, *Disposal waits for running executions*, open under steps 1–3 with its text, and beside it
+  the part of the control flow it opens.
+- **decision**: review issue R1 in the code of DisposeAsync: its severity, state and *Fix it*, the comment and Claude's answer.
+
 ### How a clip is shown
 
 - A clip is an animated GIF of about ten screenshots, not a video *(user decision, 2026-11-22: "you don't need to record
@@ -312,12 +393,19 @@ The wait for Claude is cut. The page says under the clip that it is shortened an
   in plain HTML *(builder's call)*.
 - A feature clip loads when it comes near the screen (`loading="lazy"`), so a page does not fetch all its clips at once
   *(builder's call)*.
+- Only one clip moves at a time *(user decision, 2026-12-02: "the whole page is now overflashing … only one animating thing
+  should be on the screen at the same time")*: of the clips at least half in view, `site.js` plays the one nearest the middle
+  of the window and shows the still of every other. The rows of Home and of the features summary stand 112 px apart, so two
+  clips seldom share the window. Without the script every clip plays.
+- Under each of Home's clips, a link to its feature's article *(user decision, 2026-12-02: "add links to individual features
+  at the bottom of each clip")*: the change → *Pull requests and git diffs*, the architecture → *Sessions and the main chat*,
+  the third → *Issues* *(builder's call, the pairing)*.
 - A click on a clip opens it at full size in the same page *(builder's call; the owner was told so with layout B)*.
 - Files are served by `GET /assets/<file>` from `function/assets/`, with flat names that start with `clip-`
   (`clip-main.gif`, `clip-main.png`, `clip-diff-marks.gif`), because the route's names have no folders. Budget: the main clip
   at most 4 MB, a feature clip at most 2 MB, all clips together under 30 MB, inside the Function's package *(builder's call:
   the storage account is locked and private by design, so clips do not go there)*.
-- One set of clips, in one theme of the product, inside a thin border so it sits well on the light and the dark page
+- One set of clips, in the product's dark theme *(user decision, 2026-11-27: "For all videos. Use the SW in dark mode.")*, inside a thin border so it sits well on the light and the dark page
   *(builder's call: two sets double the files and the recording, and a `<video>` cannot follow the page's theme without
   script)*. The frame follows the system's theme only and has no switch.
 
@@ -331,7 +419,7 @@ The wait for Claude is cut. The page says under the clip that it is shortened an
     on the owner's word, and it is the owner who runs it or says to.
   - `record` starts the product on the kept data with no working Claude, drives a browser through each clip's story, takes a
     screenshot at each step and writes each clip's GIF and still into `function/assets/`. It can run any number of times.
-- **The kept data** is the product's own data folder for the demo (`CODESTORY_HOME`). The product refuses a home inside a git
+- **The kept data** is the product's own data folder for the demo (`SOURCELEGEND_HOME`). The product refuses a home inside a git
   work tree or below a `CLAUDE.md`, so it cannot live in this repository while in use. The working folder is one fixed path
   outside any repository (for example `~/.cache/sourcelegend-capture/`, holding `home/` and the demo clone `repo/`); it is
   fixed because the stored sessions hold absolute paths. `generate` packs `home/` into one archive in `capture/`, and
@@ -341,7 +429,7 @@ The wait for Claude is cut. The page says under the clip that it is shortened an
   cannot open it, `generate` has to run again, on the owner's word. So "one command re-makes every clip" holds while the
   product's stored format holds; a change of look alone does not break it.
 - **The product is used, never changed.** It runs from `/workspace/codestory` on a port of its own (not 4320, not 4200), with
-  `CODESTORY_HOME`, `CODESTORY_PORT` and `CODESTORY_CODE_ROOT` pointing at the capture's folders. Nothing is written in
+  `SOURCELEGEND_HOME`, `SOURCELEGEND_PORT` and `SOURCELEGEND_CODE_ROOT` pointing at the capture's folders. Nothing is written in
   `/workspace/codestory`. A story that cannot be recorded without a change to the product is reported, not worked around.
 - **A clip's story is one file**: the steps (go here, click this, wait, type that) with a pause after each, so pace is set in
   one place. All clips share one window size and one zoom.
@@ -411,7 +499,7 @@ recorded again from it with no Claude call: `clip-ask.gif` 0.25 MB, `clip-real-d
   calls racing with disposal stay untested). R3 is the issue for clip 9.
 - The product's C# outliner launcher (`tools/outline-cs/bin/Release/net10.0/outline-cs`) was missing after a rebuild of
   `/workspace/codestory` that morning, and without it no C# file is compared: no change marks. The capture runs the outliner's
-  `.dll` instead (`CODESTORY_CS_OUTLINE_BIN`), which the product supports.
+  `.dll` instead (`SOURCELEGEND_CS_OUTLINE_BIN`), which the product supports.
 - No data flow is drawn yet: a step's other views are drawn on request (*Draw*), which spends Claude time. A clip that shows
   one needs it drawn in `generate` first.
 
@@ -425,11 +513,10 @@ recorded again from it with no Claude call: `clip-ask.gif` 0.25 MB, `clip-real-d
   *(user decision, 2026-11-26)*.
 - The pages write the name out, as the install pages do, since the rename of 2026-11-26 was one search *(builder's call,
   replacing "one value the Function fills in")*.
-- **The product's own names follow later** *(user decision, 2026-11-26: the product has unmerged branches)*. Until the product
-  is renamed, the site keeps its command (`codestory register`, `codestory update`), its settings (`CODESTORY_*`) and its file
-  names (`codestory-<version>.tar.gz`, `codestory.db`) as they are, since an install line or the capture uses them as they
-  are. The page carries one sentence that links the two names (for example "SourceLegend installs as `codestory`") while they
-  differ; its wording is the owner's.
+- **The product's own names followed later** *(user decision, 2026-11-26: the product had unmerged branches)*. Until then the
+  site kept the `codestory` command, `CODESTORY_*` settings and `codestory-<version>.tar.gz`, and Home carried the sentence
+  "SourceLegend installs as the `codestory` command". The product was renamed on 2026-11-27 (its D56); the site now says
+  `sourcelegend` everywhere and the sentence is gone *(user decision, 2026-12-02)*.
 - **The domain is not wired yet.** The site's address is still the Function app's own, `https://<prefix>-site.azurewebsites.net`
   (the install design, *The page*). Pointing sourcelegend.ai at it, and the support and sender addresses on it, are open below.
 
@@ -458,7 +545,6 @@ Steps 2 and 3 do not depend on each other; the capture's trial can start before 
 - The look of the pages within the page rules and the mockup: spacing, the dark theme (the mockup shows the light one; the
   product's own dark colours are the source), how the last of the four lines stands out. The fonts are served from the site's
   own assets, not from a font service, which would be a third-party request.
-- The three still images: taken by `record` from the same stored sessions as the clips.
 - The exact wording of feature texts and of the longer argument, within what is written here.
 - Video formats and encoding settings, the window size, the pace, how posters are made.
 - The file names and the shape of a clip's story file.

@@ -30,6 +30,16 @@ variable "prefix" {
   }
 }
 
+variable "domain" {
+  description = "The owner's domain for the site, for example sourcelegend.ai; empty keeps https://<prefix>-site.azurewebsites.net alone."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.domain == "" || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$", var.domain))
+    error_message = "The domain must be a lowercase host name such as sourcelegend.ai, with no https:// and no slash, or empty."
+  }
+}
+
 variable "support_email" {
   description = "The address the page names for support and for removing a registration."
   type        = string
@@ -73,6 +83,23 @@ variable "microsoft_client_id" {
 
 variable "microsoft_client_secret" {
   description = "The Microsoft Entra app registration's client secret."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "ga_measurement_id" {
+  description = "The GA4 web stream's measurement id that installs, updates and update checks are reported to."
+  type        = string
+  default     = "G-QBX396QR4R"
+  validation {
+    condition     = can(regex("^G-[A-Z0-9]+$", var.ga_measurement_id))
+    error_message = "ga_measurement_id is a GA4 measurement id such as G-ABC123."
+  }
+}
+
+variable "ga_api_secret" {
+  description = "A Measurement Protocol API secret of that stream; empty sends nothing to Google Analytics from the Function."
   type        = string
   default     = ""
   sensitive   = true

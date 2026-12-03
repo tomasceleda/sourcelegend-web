@@ -33,6 +33,10 @@ google_client_secret    = ""
 microsoft_client_id     = ""
 microsoft_client_secret = ""
 
+# Google Analytics' Measurement Protocol API secret (README, section 3a): with it, installs, updates and update checks
+# go to GA as anonymous counts, without the installation id or the tag. Empty sends nothing.
+ga_api_secret = ""
+
 # Empty: the Azure-managed sender domain, which needs no DNS.
 sender_domain = ""
 

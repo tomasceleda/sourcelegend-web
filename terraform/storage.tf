@@ -52,7 +52,7 @@ resource "azurerm_role_assignment" "app_releases" {
 # ...and reads and writes the two tables.
 resource "azurerm_role_assignment" "app_tables" {
   for_each                         = { people = azurerm_storage_table.people, pending = azurerm_storage_table.pending }
-  scope                            = each.value.resource_manager_id
+  scope                            = each.value.id
   role_definition_name             = "Storage Table Data Contributor"
   principal_id                     = local.app_identity
   principal_type                   = "ServicePrincipal"

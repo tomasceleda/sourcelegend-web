@@ -19,6 +19,7 @@ In one resource group, `<prefix>-site`:
   only). Nothing else, with one caveat: the actions Microsoft lists for sending with an identity include
   `Microsoft.Communication/CommunicationServices/Write`, a control-plane write, so the identity could also change the
   `<prefix>-mail` resource's own settings (its linked domains, for one). It can't reach any other resource.
+- **With `domain` set:** the domain bound to the Function app, with an App Service managed certificate (free, renewed by Azure).
 - **Mail:** a Communication Services resource `<prefix>-mail`, its email service `<prefix>-email` and the Azure-managed sender
   domain (or `sender_domain`), linked to each other.
 - **Records:** a Log Analytics workspace `<prefix>-logs` keeping `retention_days` days, Application Insights `<prefix>-insights`
@@ -41,6 +42,7 @@ From this folder, `terraform/`:
 
 ```sh
 az login
+az provider register -n Microsoft.Insights --wait   # once per subscription (Notes from the build)
 cp terraform.tfvars.example terraform.tfvars   # then fill it in; it is gitignored, never commit it
 terraform init
 terraform apply
@@ -68,14 +70,47 @@ The values to fill in:
 | `location` | an Azure region that offers the Flex Consumption plan, for example `westeurope` |
 | `data_location` | where Communication Services keeps its data at rest: `Europe` by default |
 | `prefix` | 3 to 12 lowercase letters and digits; the site is `https://<prefix>-site.azurewebsites.net`, so `<prefix>-site` must be free as an azurewebsites.net host name, and the storage account names `<prefix>files` and `<prefix>host` must be free in all of Azure |
+| `domain` | empty at first; the owner's domain, for example `sourcelegend.ai`, once its DNS records are made (section 2a) |
 | `support_email` | the address the page names for support and for removing a registration |
 | `github_…`, `google_…`, `microsoft_…` | from the OAuth apps (section 3); a provider left empty has no button, and an id without its secret stops the `apply` |
 | `sender_domain` | empty: the Azure-managed domain, which needs no DNS (your own domain is deferred) |
 | `retention_days` | 30 to 730; 365 by default, which the page promises as "kept for a year": another value changes that sentence in all four places |
 | `mail_per_hour` | the site's cap on confirmation mails per hour; 10, the Azure-managed domain's own limit |
 
-The first `apply` needs no OAuth app: leave the six provider values empty, apply, register the apps with the `base` output, then
-fill them in and apply again.
+The first `apply` needs at least one OAuth app: Azure's sign-in module, which stays on to strip a forged identity
+header, takes no configuration without a provider. `<base>` is known before the `apply`, `https://<prefix>-site.azurewebsites.net`,
+so register one app with it first (GitHub is the quickest), fill in its two values, apply, then add the others and apply again.
+Or put any placeholder in one provider's id and secret: the apply goes through, and that provider's button fails until the real
+values replace them. With a domain coming (section 2a), placeholders save registering the apps twice.
+
+## 2a. Your domain
+
+The site can answer at the owner's domain (`domain`, for example `sourcelegend.ai`). The domain then becomes `<base>`: the
+pages, the mails, the sign-in callbacks and the install line use it, and so must new releases (`SOURCELEGEND_RELEASE_URL`). The
+Azure address keeps answering, so install lines and releases made before still work. Azure gives the domain a free certificate
+and renews it.
+
+The bare domain needs a DNS provider that takes a CNAME on it (Cloudflare does, by flattening): the app's IP isn't fixed, so an
+A record would break when it changes.
+
+1. With `domain` still empty, `apply`, then `terraform output -raw dns`. It prints two records: a CNAME from the domain to
+   `<prefix>-site.azurewebsites.net` and a TXT `asuid.<domain>` holding Azure's verification id.
+2. Make both at the DNS provider. In Cloudflare: *DNS → Records*, the CNAME with name `@`, the TXT with name `asuid`, and the
+   CNAME's proxy status **DNS only** (grey cloud). Proxied, Cloudflare would stand between visitors and the site: every request
+   would come from a Cloudflare address, so the rough location the page promises would be Cloudflare's, and Azure's check for
+   the certificate could fail.
+3. When `dig +short TXT asuid.<domain>` shows the id, set `domain` in `terraform.tfvars` and `apply`. The certificate takes a
+   few minutes.
+4. Point each OAuth app's callback at the new `<base>` (section 3): sign-in comes back to the address it started on, and an app
+   knows only one. Then `curl -sS -o /dev/null -w '%{http_code}\n' <base>/` prints 200 over https.
+5. Build the product's next release with `SOURCELEGEND_RELEASE_URL=<base>`.
+
+On the Azure address, after this, the email form answers that it works only on `<base>`, and the sign-in buttons fail at the
+provider; the contract's addresses (`/install.sh`, `/latest.json`, `/early.json`, `/d/<file>`) work on both.
+
+`www.<domain>` isn't bound to the app. To have it, add a Cloudflare redirect rule from `www.<domain>` to `https://<domain>`
+(its record proxied, which a redirect needs). If Azure won't issue the certificate for the bare domain, the fallback is a
+subdomain such as `www.<domain>` as `domain`, with its CNAME and `asuid.www` TXT, and the redirect the other way.
 
 ## 3. Registering each OAuth app
 
@@ -108,13 +143,26 @@ fill them in and apply again.
 - The Application (client) ID goes into `microsoft_client_id`, the secret's Value into `microsoft_client_secret`. Terraform signs
   in through `https://login.microsoftonline.com/common/v2.0`, so any organisation's and personal accounts are taken.
 
+## 3a. Google Analytics for installs and updates
+
+The Function reports each install, update and update check to Google Analytics through the Measurement Protocol, as
+`sourcelegend_install`, `sourcelegend_update` (with `from_version`) and `sourcelegend_check`, with the version, the system, the
+store and the channel. Never the installation id or the tag, and each event has a client id of its own, so GA counts events,
+not installations; those stay in Application Insights (section 5).
+
+- In Google Analytics: *Admin → Data streams →* the web stream (`G-QBX396QR4R`) *→ Measurement Protocol API secrets → Create*.
+- The secret's value goes into `ga_api_secret` in `terraform.tfvars`; `terraform apply`. Another stream's id goes into
+  `ga_measurement_id`. An empty secret turns the reports off.
+- To see the parameters in reports: *Admin → Custom definitions → Create custom dimension*, scope *Event*, for `version`,
+  `from_version`, `os`, `store` and `channel` (and `install_line`, the page's copy event).
+
 ## 4. Publishing a release
 
 The product's release script builds into its `dist/` folder and uploads nothing. Upload with the lines
 `terraform output -raw upload` prints, `<dist>` being that `dist/` folder and `<version>` the version just built:
 
 ```sh
-az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/codestory-<version>.tar.gz -n codestory-<version>.tar.gz
+az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/sourcelegend-<version>.tar.gz -n sourcelegend-<version>.tar.gz
 az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/install.sh -n install.sh --overwrite
 az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/early.json -n early.json --overwrite
 az storage blob upload --auth-mode login --account-name <prefix>files -c releases -f <dist>/latest.json -n latest.json --overwrite
@@ -221,7 +269,7 @@ None of this can be tested without Azure. Each check says what to look at and wh
    in `function.tf`; it costs money every hour), `applicationinsights` 2.x, or a small `fetch` to the ingestion endpoint in
    place of the package. The owner's choice.
 9. **The product's install script against the real address, once:** `curl -fsSL <base>/install.sh | sh` on a clean machine,
-   after a first release is uploaded (section 4), and then `codestory update`. Each request shows up in `AppEvents`.
+   after a first release is uploaded (section 4), and then `sourcelegend update`. Each request shows up in `AppEvents`.
 
 The `apply` also warns (a `check` block) if Azure gave the app a host name other than `<prefix>-site.azurewebsites.net`, since
 the pages and mails use that address: then set `base` in `main.tf` to the `base` output and apply again.
@@ -256,6 +304,15 @@ Where the provider's documentation (azurerm 5.15.0) differed from the plan, the 
 - **azurerm 5.x, not 4.x.** 5.15.0 is the newest release; the plan, written from memory, said 4.x. Two of 5.0's changes show
   here: the provider no longer registers Azure resource providers on its own, so `main.tf` lists the six this needs; and
   Communication Services' `data_location` is now required, so it is a variable (`Europe` by default).
+- **From the first real `apply` (2026-11-26):** `Microsoft.Insights` stayed *NotRegistered* though `main.tf` lists it, and
+  Application Insights failed with `MissingSubscriptionRegistration`. On a new subscription, run
+  `az provider register -n Microsoft.Insights --wait` before the first `apply`; a failed `apply` simply goes on when run again.
+  And a table made with `storage_account_id` has no `resource_manager_id` (it is null): its `id` is the Azure resource id, which
+  the tables' role assignments use as their scope. Last, a Flex Consumption app keeps its certificates under the site
+  (`Microsoft.Web/sites/certificates`): azurerm's `azurerm_app_service_managed_certificate` is refused ("site scoped certificate
+  feature enabled"), so `domain.tf` makes the domain's managed certificate and its SNI binding with the `azapi` provider, the
+  only thing that provider does here. If a `destroy` stops at that certificate while it is still bound, run it again or delete
+  the resource group.
 - **`azurerm_function_app_flex_consumption` takes `auth_settings_v2`**, so the Flex Consumption plan stays; the `Y1` fallback
   isn't needed unless Azure itself refuses (check 2).
 - **Application Insights' connection string** goes in `site_config.application_insights_connection_string`, as the documentation

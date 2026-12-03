@@ -8,6 +8,8 @@ locals {
     aad    = "MICROSOFT_PROVIDER_AUTHENTICATION_SECRET"
   }
   providers = [for p in ["github", "google", "aad"] : p if local.client_ids[p] != ""]
+  # Installs, updates and update checks reported to Google Analytics, anonymous (README, section 3a); only with a secret.
+  ga_settings = var.ga_api_secret == "" ? {} : { GA_MEASUREMENT_ID = var.ga_measurement_id, GA_API_SECRET = var.ga_api_secret }
 }
 
 # The Functions host's own storage: its leases and the deployed package, no data of the site's.
@@ -64,7 +66,7 @@ resource "azurerm_function_app_flex_consumption" "site" {
     MAIL_SENDER                 = "DoNotReply@${azurerm_email_communication_service_domain.mail.from_sender_domain}"
     MAIL_PER_HOUR               = tostring(var.mail_per_hour)
     AzureWebJobsDisableHomepage = "true"
-  }, { for p in local.providers : local.secret_settings[p] => local.secrets[p] })
+  }, { for p in local.providers : local.secret_settings[p] => local.secrets[p] }, local.ga_settings)
 
   site_config {
     # The provider writes it as the setting APPLICATIONINSIGHTS_CONNECTION_STRING.
@@ -110,6 +112,9 @@ resource "azurerm_function_app_flex_consumption" "site" {
   }
 
   lifecycle {
+    # Azure adds this tag on its own to link the app to Application Insights in the portal.
+    ignore_changes = [tags["hidden-link: /app-insights-resource-id"]]
+
     # A client id without its secret would show a button whose sign-in fails. Whether a secret is empty isn't secret.
     precondition {
       condition     = alltrue([for p in local.providers : nonsensitive(local.secrets[p] != "")])

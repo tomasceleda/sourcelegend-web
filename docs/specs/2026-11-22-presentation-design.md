@@ -99,7 +99,7 @@ SourceLegend                                               Features · Install
   last line is the most prominent of the four. Agents "made it fast", never "solved it" *(user decision: "rephrase solved to
   speed up")*.
 - **The first three lines stress their key words** in bold and in the full ink colour, against the lines' softer grey:
-  "**Agents write**", "**People** … **decisions**" and "**understand**" *(user decision, 2026-12-03)*. The words are
+  "**Agents** … **fast**", "**People** … **decisions**" and "**understand**" *(user decision, 2026-12-03)*. The words are
   `<strong>`, styled by `.argument strong` in `site.css` with the theme's `--ink`, so both themes follow.
 - **The motto** plays with the name *(user decision: "it should play with the name")*. "Agents write the code. You read the
   legend." is the working motto: the owner said "maybe" to it and "also good" to "Every change has a legend." Both stay

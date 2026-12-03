@@ -126,7 +126,7 @@ test('Home opens with the motto, the four lines and the main clip', async () => 
   assert.ok(at.every((i) => i >= 0), String(at));
   assert.deepEqual([...at].sort((a, b) => a - b), at);
   for (const line of [
-    '<strong>Agents write</strong>, test and review code fast.',
+    '<strong>Agents</strong> write, test and review code <strong>fast</strong>.',
     '<strong>People</strong> are there to make the <strong>decisions</strong>.',
     'To decide, you need to <strong>understand</strong>.',
   ]) {

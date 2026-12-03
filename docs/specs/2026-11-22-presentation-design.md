@@ -266,7 +266,9 @@ the builder's placing.
    is implemented already and will be merged. use the specs": the article and its teaser are public like the others.)*
    On the teaser on Features, the points read *Add SourceLegend's MCP to Claude Code*; *Ask its skill to start a session for
    you, right from Claude Code*; *Then another skill gets the issues and fixes them*; the article's sections keep their
-   titles *(user decision, 2026-12-03)*.
+   titles. The teaser's text adds: "SourceLegend sees only your code; from your Claude Code you can add what it cannot see,
+   such as the pull request's description or the ticket from your project management system." *(user decision,
+   2026-12-03)*.
 
 **The articles' texts** are drafted in the mockup *(user decision, 2026-11-26: "Fill in the 'to write text'")*, from
 `specs/decisions.md`; the pages take them from there, and the owner reads them. Facts the drafts rest on, which the owner's

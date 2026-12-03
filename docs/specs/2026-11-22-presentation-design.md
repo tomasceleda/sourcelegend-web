@@ -146,7 +146,7 @@ SourceLegend                                               Features · Install
    title is the mockup's "Explain a change, understand the code, review it", and the three uses' texts are the mockup's
    *(user decision, 2026-12-03: the mockup's Home, carried to the page; it replaced the builder's "From one pull request to
    the whole architecture" and the texts below)*.
-   - **Every change has a legend.** Marked as the most used. Now *(2026-12-03)*: "Ask about a branch or a pull request in
+   - **Every change has a legend.** No longer marked as the most used *(user decision, 2026-12-03)*. Now *(2026-12-03)*: "Ask about a branch or a pull request in
      plain words. You get a diagram of the change and a story that walks you through it.", with points that follow the `ask`
      clip. Before, the point was context *(user decision: "it explains the change in
      wider context of existing code")*: "See a pull request in the context of the code that was already there, whether an

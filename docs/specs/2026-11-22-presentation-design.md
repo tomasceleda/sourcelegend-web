@@ -244,6 +244,8 @@ the builder's placing.
 2. **Pull requests and git diffs.** Opens with clip 2 (D32, D34). *Start a session: select a pull request, or prompt it*
    (D48's *PR…* and *Find*); *Git: select a branch or a pull request* (D48); *Configure branches and diffs* (the repositories
    dialog, D47); *Update on new changes* (to check against the product).
+   On the teaser on Features, the first point reads *Select a branch or a pull request, or describe it vaguely and let
+   SourceLegend find it* *(user decision, 2026-12-03)*; the article's section keeps its title.
 3. **How it works** *(the owner's points, 2026-11-25, replacing the four sections of 2026-11-22)*: *The server*; *How it uses
    your local Claude* (it needs the reader's Claude subscription); *It runs Claude in your project*; *No extra setup* (Claude
    sees the project's `CLAUDE.md`, rules and all context details); *A local database stores the sessions*; *Git diff

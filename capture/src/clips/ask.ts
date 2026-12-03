@@ -10,7 +10,7 @@ async function pointerOnTop(page: Page, into: string) {
 }
 
 /** 1. The mockup's screenplay: you type "Explain the changes on this branch" and press Start; the session shows what it
- *  compares, the branch and its base; the wait is cut; the diagram appears, only the classes the change touches, in lanes;
+ *  compares, the branch and its base; the wait is cut; the diagram appears, the changed classes and the related classes they work with, in lanes;
  *  the story opens beside it, step by step. Start is pointed at, never pressed: the cut goes to the stored session. */
 export const ask: Clip = { name: 'ask', budget: 2 * 1048576, steps: [
   { note: 'the prompt being typed', hold: 1000, zoom: p => [p.getByText('What do you want explained?'), p.locator('#new-prompt'), p.locator('.ns-start')], act: async p => {
@@ -38,7 +38,7 @@ export const ask: Clip = { name: 'ask', budget: 2 * 1048576, steps: [
     await p.getByRole('button', { name: /^Follow up/ }).click();
     await p.locator('cs-chat .msg.user').first().scrollIntoViewIfNeeded();
   } },
-  { note: 'the diagram: the classes the change touches, in lanes', hold: 3200, zoom: p => [p.locator('cs-class-card'), p.locator('cs-diff-legend')], act: async p => {
+  { note: 'the diagram: the changed classes and the related classes they work with, in lanes', hold: 3200, zoom: p => [p.locator('cs-class-card'), p.locator('cs-diff-legend')], act: async p => {
     await p.getByRole('button', { name: /^Follow up/ }).click();
   } },
   { note: 'the story beside it: step 1', hold: 3600, act: async p => { await click(p, step(p, 7)); await hidePointer(p); } },

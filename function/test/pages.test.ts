@@ -128,7 +128,7 @@ test('Home opens with the motto, the four lines and the main clip', async () => 
   for (const line of [
     '<strong>Agents</strong> write, test and review code <strong>fast</strong>.',
     '<strong>People</strong> are there to make the <strong>decisions</strong>.',
-    'To decide, you need to <strong>understand</strong>.',
+    '<strong>To decide</strong>, you need to <strong>understand</strong>.',
   ]) {
     assert.ok(html.includes(line), line);
   }

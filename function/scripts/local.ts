@@ -100,6 +100,11 @@ function makeDeps(base: string, dir: string, as: As | null, providers: Provider[
         print({ event, props });
       },
     },
+    analytics: {
+      async send(name, params) {
+        print({ analytics: { name, params } });
+      },
+    },
     people: memoryTable(),
     pending: memoryTable(),
     mail: {
@@ -159,7 +164,8 @@ async function handle(incoming: IncomingMessage, out: ServerResponse, deps: Deps
     console.error('route failed:', err);
     res = text(500, 'Something went wrong. Try again in a few minutes.');
   }
-  out.writeHead(res.status, res.headers);
+  // Locally nothing is kept by the browser, so a clip recorded again shows on the next reload.
+  out.writeHead(res.status, { ...res.headers, 'cache-control': 'no-store' });
   out.end(req.method === 'HEAD' ? undefined : res.body);
 }
 

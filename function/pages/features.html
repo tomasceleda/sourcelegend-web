@@ -1,9 +1,20 @@
 <!-- title: Features · SourceLegend -->
+<div class="with-contents">
+<nav class="article-contents" aria-label="Features">
+<p><a aria-current="page" href="/features">Features</a></p>
+<ul>
+<li><a href="#sessions">Sessions and the main chat</a></li>
+<li><a href="#diffs">Pull requests and git diffs</a></li>
+<li><a href="#how-it-works">How it works</a></li>
+<li><a href="#issues">Issues</a></li>
+<li><a href="#mcp">MCP</a></li>
+</ul>
+</nav>
 <section>
 <h1>Features</h1>
 <p>Five features. Each has a short clip here and an article of its own.</p>
 
-<section class="teaser">
+<section class="teaser" id="sessions">
 <div>
 <h2>Sessions and the main chat</h2>
 <p>Ask a question and a session starts. The answer is a story in steps, and every step has its diagrams.</p>
@@ -15,9 +26,24 @@
 <p><a class="more" href="/feature-sessions">Read the article</a></p>
 </div>
 <!-- clip: ask | A question typed into SourceLegend, then the diagram of the change and its walk-through -->
+<div class="clip-script" hidden>
+<p>Clip script: ask</p>
+<p>As recorded, 2026-11-27 (clip 1, capture/src/clips/ask.ts).</p>
+<ol>
+<li>You type "Explain the changes on this branch".</li>
+<li>You pick the branch: it is diffed against its base, like a pull request.</li>
+<li>The prompt and what the session will compare, ready to start; the pointer rests on Start.</li>
+<li>The wait is cut: "Claude reads the branch · 5½ minutes cut".</li>
+<li>The session opens: the branch and its base in its title, and the chat's "Diffing … merge-base" line.</li>
+<li>The diagram: only the classes the change touches, in lanes, with the legend of added, removed and changed.</li>
+<li>The story beside it: step 1.</li>
+<li>Step 2.</li>
+<li>Step 3: its classes marked on the map.</li>
+</ol>
+</div>
 </section>
 
-<section class="teaser flip">
+<section class="teaser flip" id="diffs">
 <div>
 <h2>Pull requests and git diffs</h2>
 <p>Start a session on a pull request or a branch, and the diagrams show what changed.</p>
@@ -30,9 +56,21 @@
 <p><a class="more" href="/feature-diffs">Read the article</a></p>
 </div>
 <!-- clip: real-diff | A class diagram with added, removed and changed members marked, switched between Before, Changes and After -->
+<div class="clip-script" hidden>
+<p>Clip script: real-diff</p>
+<p>As recorded, 2026-11-27 (clip 2, capture/src/clips/real-diff.ts).</p>
+<ol>
+<li>The Changes view: the new class ExecutionTrackingComponent green, an added method, changed methods marked "~", a removed one struck through.</li>
+<li>Closer: the test helper ResiliencePipelineExtensions counts its changes, "−1 ~3".</li>
+<li>The pointer rests on a changed method: its diff pops up.</li>
+<li>Switch to Before: the old structure, without the tracker.</li>
+<li>Switch to After: the new structure.</li>
+<li>Keep removed as ghosts unticked: After without the removed method's ghost.</li>
+</ol>
+</div>
 </section>
 
-<section class="teaser">
+<section class="teaser" id="how-it-works">
 <div>
 <h2>How it works</h2>
 <p>A small server on your machine that runs your own Claude Code inside your project.</p>
@@ -44,10 +82,10 @@
 </ul>
 <p><a class="more" href="/how-it-works">Read the article</a></p>
 </div>
-<div class="picture-missing" role="img" aria-label="Your browser, the SourceLegend server, Claude Code and your repository, all on your machine">Picture to come</div>
+<!-- still: how-it-works | Your browser, the SourceLegend server, Claude Code and your repository, all on your machine -->
 </section>
 
-<section class="teaser flip">
+<section class="teaser flip" id="issues">
 <div>
 <h2>Issues</h2>
 <p>Start with a code review. Its findings are shown as issues on the diagrams, where you can see what each is about.</p>
@@ -59,9 +97,22 @@
 <p><a class="more" href="/feature-issues">Read the article</a></p>
 </div>
 <!-- clip: issue | An issue shown on its method, in the code and on a sequence diagram of a race -->
+<div class="clip-script" hidden>
+<p>Clip script: issue</p>
+<p>As recorded, 2026-11-27 (clip 9, capture/src/clips/issue.ts).</p>
+<ol>
+<li>Step 4, the control flow of DisposeAsync: the issue marked on the wait loop.</li>
+<li>The issue in the code: review comment R1 and Claude's answer.</li>
+<li>Folded to its line, over lines 46–55, beside the loop on the map.</li>
+<li>Step 5's sequence: a call in flight while the registry is disposed.</li>
+<li>One path: the call entered before disposal, counted.</li>
+<li>The other path: the application disposes the registry.</li>
+<li>Where they meet: disposal waits for the call, and the issue is pinned there.</li>
+</ol>
+</div>
 </section>
 
-<section class="teaser">
+<section class="teaser" id="mcp">
 <div>
 <h2>MCP</h2>
 <p>Start a session from Claude Code, with the ticket and the pull request as context, and let it fix the issues you decided on.</p>
@@ -72,8 +123,31 @@
 </ul>
 <p><a class="more" href="/feature-mcp">Read the article</a></p>
 </div>
-<!-- clip: mcp | Claude Code starting a SourceLegend session, and later fixing the issues marked there -->
+<!-- clip: mcp | Claude Code starting a SourceLegend session for a pull request; in SourceLegend an issue marked Fix it; Claude Code fixing it, then the issue resolved with its reply -->
+<div class="clip-script" hidden>
+<p>Clip script: mcp</p>
+<p>As recorded, 2026-12-03 (clip 12, capture/src/clips/mcp.ts). The Claude Code frames are drawn (capture/src/pictures/mcp-terminal.html); the SourceLegend frames are recorded.</p>
+<ol>
+<li>Claude Code in ~/src/Polly: you ask it to open PR 1579 in SourceLegend and explain the changes on this branch.</li>
+<li>The start-session skill loads, checks the server with list_repos and reads the sources file.</li>
+<li>It gathers the pull request, its review threads and issue #1578 with gh.</li>
+<li>It calls create_session with them as context and gives you the session's link.</li>
+<li>The wait is cut: "Claude reads the branch · 5½ minutes cut".</li>
+<li>The link opens the session: the map and the walk-through.</li>
+<li>Its issues, from the pull request's review; the pointer on R2.</li>
+<li>R2 at its line: "Worth making a long?", and the author's answer that it is not needed.</li>
+<li>You reply: "Make it a long anyway: overflow is the only way it could go negative."</li>
+<li>Posted, and R2 marked Fix it.</li>
+<li>Back in Claude Code: "Fix R2 from the SourceLegend session".</li>
+<li>The work-issues skill: wait says the session is ready; fix_list gives three open threads, R2 marked to fix.</li>
+<li>The edit: private int _pendingExecutions becomes private long; the build has 0 errors.</li>
+<li>It replies on R2 with update_thread and resolves it.</li>
+<li>In SourceLegend, the issues list shows R2 resolved.</li>
+<li>R2's thread: your reply, then Claude Code's.</li>
+</ol>
+</div>
 </section>
 
 <p class="honest">Today SourceLegend is for one person, on your own machine, with your Claude Code subscription. It reads C# and TypeScript.</p>
 </section>
+</div>

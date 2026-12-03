@@ -7,9 +7,9 @@ import type { Req } from '../src/http.ts';
 function withRelease() {
   const deps = fakeDeps();
   deps.blobs.set('install.sh', '#!/bin/sh\n');
-  deps.blobs.set('latest.json', '{"version":"0.1.0","file":"codestory-0.1.0.tar.gz","sha256":"aa"}');
-  deps.blobs.set('early.json', '{"version":"0.2.0-rc.1","file":"codestory-0.2.0-rc.1.tar.gz","sha256":"bb"}');
-  deps.blobs.set('codestory-0.1.0.tar.gz', 'package');
+  deps.blobs.set('latest.json', '{"version":"0.1.0","file":"sourcelegend-0.1.0.tar.gz","sha256":"aa"}');
+  deps.blobs.set('early.json', '{"version":"0.2.0-rc.1","file":"sourcelegend-0.2.0-rc.1.tar.gz","sha256":"bb"}');
+  deps.blobs.set('sourcelegend-0.1.0.tar.gz', 'package');
   return deps;
 }
 
@@ -38,10 +38,10 @@ for (const channel of ['latest', 'early']) {
 
 test('/d/<file> redirects to the signed package and records the download', async () => {
   const deps = withRelease();
-  const res = await route(get('/d/codestory-0.1.0.tar.gz'), deps);
+  const res = await route(get('/d/sourcelegend-0.1.0.tar.gz'), deps);
   assert.equal(res.status, 302);
-  assert.equal(res.headers['location'], 'https://blob.test/codestory-0.1.0.tar.gz?sig=1');
-  assert.deepEqual(deps.recorded, [{ kind: 'download', props: { file: 'codestory-0.1.0.tar.gz' } }]);
+  assert.equal(res.headers['location'], 'https://blob.test/sourcelegend-0.1.0.tar.gz?sig=1');
+  assert.deepEqual(deps.recorded, [{ kind: 'download', props: { file: 'sourcelegend-0.1.0.tar.gz' } }]);
 });
 
 test('an unknown package is 404 and records nothing', async () => {
@@ -104,7 +104,7 @@ test('an event sink that never answers does not hold the redirect past 3 seconds
   const deps = withRelease();
   deps.events.record = () => new Promise(() => {});
   const started = Date.now();
-  const res = await route(get('/d/codestory-0.1.0.tar.gz'), deps);
+  const res = await route(get('/d/sourcelegend-0.1.0.tar.gz'), deps);
   assert.equal(res.status, 302);
   assert.ok(Date.now() - started < 3000);
   assert.equal(error.mock.callCount(), 1);
@@ -129,4 +129,78 @@ test('POST to a recording route is 405', async () => {
 test('an unknown address is 404', async () => {
   const res = await route(get('/nosuch/thing'), withRelease());
   assert.equal(res.status, 404);
+});
+
+// Installs, updates and update checks also go to Google Analytics, anonymous (user decision, 2026-12-02): the download
+// tells an install (v is the package's version) from an update (v is the version being replaced). Never the installation
+// id or the tag.
+test('a download whose v is the package version is reported as an install', async () => {
+  const deps = withRelease();
+  await route(get('/d/sourcelegend-0.1.0.tar.gz?v=0.1.0&id=abc&ref=k7f3q2&src=claude-directory&os=linux-x64'), deps);
+  assert.deepEqual(deps.reported, [{ name: 'sourcelegend_install', params: { version: '0.1.0', os: 'linux-x64', store: 'claude-directory' } }]);
+});
+
+test('a download from an older version is reported as an update, with the version it replaces', async () => {
+  const deps = withRelease();
+  await route(get('/d/sourcelegend-0.1.0.tar.gz?v=0.0.9&id=abc&ref=k7f3q2&os=darwin-arm64'), deps);
+  assert.deepEqual(deps.reported, [{ name: 'sourcelegend_update', params: { version: '0.1.0', from_version: '0.0.9', os: 'darwin-arm64' } }]);
+});
+
+test('a download without v is reported as an install', async () => {
+  const deps = withRelease();
+  await route(get('/d/sourcelegend-0.1.0.tar.gz'), deps);
+  assert.deepEqual(deps.reported, [{ name: 'sourcelegend_install', params: { version: '0.1.0' } }]);
+});
+
+test('a download of a file that is not a package is not reported', async () => {
+  const deps = withRelease();
+  deps.blobs.set('notes.txt', 'x');
+  await route(get('/d/notes.txt?v=0.1.0'), deps);
+  assert.equal(deps.recorded.length, 1);
+  assert.deepEqual(deps.reported, []);
+});
+
+test('a check from an installed app is reported with its version and channel; the check inside an install is not', async () => {
+  const deps = withRelease();
+  await route(get('/early.json?v=0.1.0&id=abc&ref=k7f3q2&os=linux-x64'), deps);
+  await route(get('/latest.json?id=abc&os=linux-x64'), deps);
+  assert.deepEqual(deps.reported, [{ name: 'sourcelegend_check', params: { version: '0.1.0', os: 'linux-x64', channel: 'early' } }]);
+  assert.equal(deps.recorded.length, 2);
+});
+
+test('the install script request is not reported', async () => {
+  const deps = withRelease();
+  await route(get('/install.sh?ref=k7f3q2'), deps);
+  assert.deepEqual(deps.reported, []);
+});
+
+test('no report carries the installation id or the tag', async () => {
+  const deps = withRelease();
+  const q = 'id=abc123id&ref=k7f3q2&src=s&os=linux-x64';
+  await route(get(`/d/sourcelegend-0.1.0.tar.gz?v=0.1.0&${q}`), deps);
+  await route(get(`/d/sourcelegend-0.1.0.tar.gz?v=0.0.1&${q}`), deps);
+  await route(get(`/latest.json?v=0.1.0&${q}`), deps);
+  assert.equal(deps.reported.length, 3);
+  const all = JSON.stringify(deps.reported);
+  assert.ok(!all.includes('abc123id') && !all.includes('k7f3q2'), all);
+});
+
+test('reported values are cleaned like the recorded ones', async () => {
+  const deps = withRelease();
+  await route(get(`/latest.json?v=0.1.0%0A&os=${'x'.repeat(100)}`), deps);
+  assert.deepEqual(deps.reported, [{ name: 'sourcelegend_check', params: { version: '0.1.0', os: 'x'.repeat(64), channel: 'latest' } }]);
+});
+
+test('analytics that throw or never answer do not stop the answer or the record', async (t) => {
+  const error = t.mock.method(console, 'error', () => {});
+  for (const send of [async () => { throw new Error('ga down'); }, () => new Promise<void>(() => {})]) {
+    const deps = withRelease();
+    deps.analytics.send = send;
+    const started = Date.now();
+    const res = await route(get('/d/sourcelegend-0.1.0.tar.gz?v=0.1.0'), deps);
+    assert.equal(res.status, 302);
+    assert.ok(Date.now() - started < 3000);
+    assert.equal(deps.recorded.length, 1);
+  }
+  assert.equal(error.mock.callCount(), 2);
 });

@@ -7,6 +7,7 @@ import type { HttpRequest, HttpResponseInit } from '@azure/functions';
 import { DefaultAzureCredential } from '@azure/identity';
 import { azureEvents } from './azure/events.ts';
 import { azureFiles } from './azure/files.ts';
+import { measurementProtocol, noAnalytics } from './azure/ga.ts';
 import { githubEmail } from './azure/github.ts';
 import { azureMail } from './azure/mail.ts';
 import { azureTable } from './azure/table.ts';
@@ -23,12 +24,13 @@ const here = import.meta.dirname;
 export const ROOT = [join(here, '..'), join(here, '../..')].find((dir) => existsSync(join(dir, 'host.json'))) ?? join(here, '../..');
 
 export function buildDeps(env: Record<string, string | undefined>): Deps {
-  const { base, support, providers, mailPerHour, account, container, mailEndpoint, mailSender, insights } = readConfig(env);
+  const { base, support, providers, mailPerHour, account, container, mailEndpoint, mailSender, insights, ga } = readConfig(env);
   const credential = new DefaultAzureCredential();
   return {
     config: { base, support, providers, mailPerHour },
     files: azureFiles(credential, account, container),
     events: azureEvents(insights),
+    analytics: ga ? measurementProtocol(ga.measurementId, ga.apiSecret) : noAnalytics,
     people: azureTable(credential, account, 'people'),
     pending: azureTable(credential, account, 'pending'),
     mail: azureMail(credential, mailEndpoint, mailSender),

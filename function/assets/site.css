@@ -1,4 +1,5 @@
-/* SourceLegend's look: the product's colours, IBM Plex, the ink band as the header. No request leaves the site. */
+/* SourceLegend's look: the product's colours, IBM Plex, the ink band as the header. No request leaves the site, but
+   Google Analytics after a visitor accepts it in the cookie bar. */
 
 @font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-style: normal; font-display: swap; src: url(/assets/plex-sans-400.woff2) format('woff2'); }
 @font-face { font-family: 'IBM Plex Sans'; font-weight: 500; font-style: normal; font-display: swap; src: url(/assets/plex-sans-500.woff2) format('woff2'); }
@@ -12,6 +13,7 @@
   --ink: #18202C; --ink-2: #485467; --ink-3: #7A8699; --line: #D3DAE4;
   --accent: #2E5BCC; --accent-hover: #22469F; --accent-soft: #E3EAFB; --accent-ink: #FFFFFF;
   --warn: #C2570C;
+  --mark-banner: #8E2232; --mark-sign: #E3B54C;
   --band: #141B2B; --band-ink: #E6EBF2; --band-ink-2: #97A3B8; --band-accent: #82A5FF;
   --f-body: 'IBM Plex Sans', system-ui, sans-serif;
   --f-display: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
@@ -85,8 +87,8 @@ pre { overflow-x: auto; padding: 12px 16px; border: 1px solid var(--line); borde
 }
 .brand:hover { color: var(--band-ink); }
 .brand svg { flex: none; }
-.mark-bg { fill: var(--band-accent); }
-.mark-fg { fill: none; stroke: var(--band); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark-bg { fill: var(--mark-banner); }
+.mark-fg { fill: none; stroke: var(--mark-sign); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
 .site-nav a { color: var(--band-ink-2); text-decoration: none; font-weight: 500; }
@@ -172,9 +174,10 @@ main > .hero { padding-block: 40px; }
 .use.flip, .teaser.flip, .row.flip { flex-direction: row; }
 .use > *, .teaser > * { flex: 1 1 340px; min-width: 0; order: 1; }
 .row > * { flex: 1 1 320px; min-width: 0; order: 1; }
-.use > .clip, .use > .still, .teaser > .clip, .teaser > .still, .teaser > .picture-missing { flex: 999 1 520px; order: 2; }
+.use > .clip, .use > .use-clip, .use > .still, .teaser > .clip, .teaser > .still, .teaser > .picture-missing { flex: 999 1 520px; order: 2; }
 .row > .clip, .row > .still, .row > .picture-missing { flex: 999 1 440px; order: 2; }
-.use + .use, .teaser + .teaser { margin-top: 56px; }
+/* Wide gaps, so a clip seldom shares the window with the next (site.js plays only one). */
+.use + .use, .teaser + .teaser { margin-top: 112px; }
 .use + p { margin-top: 40px; }
 .row + .row { margin-top: 32px; }
 .use ul, .teaser ul, .row ul { padding-left: 20px; }
@@ -212,7 +215,32 @@ main > .hero { padding-block: 40px; }
 .more:hover { text-decoration: underline; }
 
 /* An article: back link, lead, sections, and the links to its neighbours. */
-main > .article { padding-block: 40px 56px; }
+main > .article, main > .with-contents { padding-block: 40px 56px; }
+/* The articles' left panel (user request, 2026-12-02: "all the subpages should have some contents outline - maybe do it like
+   a left panel"): the five features, the open one with its sections under it. It stays in view while the article scrolls;
+   on a narrow screen it is a row of the five above the article, without the sections. */
+.with-contents { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
+.article-contents { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding-top: 4px; font-size: 0.9rem; }
+.article-contents p { margin: 0 0 12px; }
+.article-contents p a { color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.78rem; font-weight: 600; }
+.article-contents ul { margin: 0; padding: 0; list-style: none; }
+.article-contents li { margin: 0; }
+.article-contents a { display: block; padding: 5px 0 5px 12px; border-left: 2px solid var(--line); color: var(--ink-2); text-decoration: none; }
+.article-contents p a { display: inline; padding: 0; border: 0; }
+.article-contents a:hover { color: var(--accent); }
+.article-contents a[aria-current="page"] { border-left-color: var(--accent); color: var(--ink); font-weight: 600; }
+.article-contents li ul a { padding-left: 24px; font-size: 0.85rem; color: var(--ink-3); }
+.article-contents li ul a:hover { color: var(--accent); }
+.article-contents a.here { border-left-color: var(--accent); color: var(--ink); }   /* the section in view (site.js) */
+.with-contents .article-back { display: none; }    /* the panel's Features link takes its place */
+@media (max-width: 899px) {
+  .with-contents { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .article-contents { position: static; max-height: none; overflow: visible; }
+  .article-contents > ul { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .article-contents a { display: inline; padding: 0; border: 0; }
+  .article-contents a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .article-contents li ul { display: none; }
+}
 .article-back { display: inline-block; margin-bottom: 24px; color: var(--ink-3); text-decoration: none; font-size: 0.9rem; }
 .article-back:hover { color: var(--accent); }
 .lead { color: var(--ink-2); font-size: 1.2rem; }
@@ -220,7 +248,8 @@ main > .article { padding-block: 40px 56px; }
 /* Lists and clip rows in an article: one indent and one rhythm, whether a list sits in a row or follows it. */
 .article ul { margin: 0 0 16px; padding-left: 20px; }
 .article li { margin-bottom: 6px; }
-.article .row, .article > .picture-missing { margin-block: 32px; }
+.article .row, .article > .picture-missing, .article > .still { margin-block: 32px; }
+.section > .still { margin-block: 24px; }
 .row > div > :last-child { margin-bottom: 0; }
 .article-nav {
   display: flex;
@@ -346,3 +375,43 @@ button[hidden] { display: none; }
 }
 .site-footer a { color: var(--ink-2); }
 .site-footer a:hover { color: var(--accent); }
+.site-footer button { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; cursor: pointer; }
+.site-footer button:hover { color: var(--accent); }
+.cookie-settings:not([hidden]) { display: inline-flex; gap: 8px; }
+
+/* The cookie bar: the band's colours, Accept and Decline alike, so neither is the easy one. */
+.cookie-bar:not([hidden]) {
+  position: fixed;
+  z-index: 10;
+  right: var(--gutter);
+  bottom: 16px;
+  left: var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--band);
+  color: var(--band-ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+  font-size: 0.9rem;
+}
+.cookie-bar p { flex: 1 1 280px; margin: 0; }
+.cookie-bar a { color: var(--band-accent); }
+.cookie-bar button {
+  padding: 6px 16px;
+  border: 1px solid var(--band-ink-2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--band-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cookie-bar button:hover { border-color: var(--band-ink); }
+
+[id] { scroll-margin-top: 16px; }

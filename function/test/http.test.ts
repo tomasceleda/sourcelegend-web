@@ -15,7 +15,7 @@ test('html carries the security headers', () => {
   assert.equal(res.headers['content-type'], 'text/html; charset=utf-8');
   assert.equal(
     res.headers['content-security-policy'],
-    "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   );
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
   assert.equal(res.headers['referrer-policy'], 'same-origin');

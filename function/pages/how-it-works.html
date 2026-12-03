@@ -1,21 +1,42 @@
 <!-- title: How it works · SourceLegend -->
+<div class="with-contents">
+<nav class="article-contents" aria-label="Features">
+<p><a href="/features">Features</a></p>
+<ul>
+<li><a href="/feature-sessions">Sessions and the main chat</a></li>
+<li><a href="/feature-diffs">Pull requests and git diffs</a></li>
+<li><a aria-current="page" href="/how-it-works">How it works</a>
+<ul>
+<li><a href="#the-server">The server</a></li>
+<li><a href="#how-it-uses-your-local-claude">How it uses your local Claude</a></li>
+<li><a href="#it-runs-claude-in-your-project">It runs Claude in your project</a></li>
+<li><a href="#no-extra-setup">No extra setup</a></li>
+<li><a href="#a-local-database-stores-the-sessions">A local database stores the sessions</a></li>
+<li><a href="#git-diff-highlights-the-changes">Git diff highlights the changes</a></li>
+<li><a href="#a-language-server-is-optional">A language server is optional</a></li>
+</ul>
+</li>
+<li><a href="/feature-issues">Issues</a></li>
+<li><a href="/feature-mcp">MCP</a></li>
+</ul>
+</nav>
 <article class="article">
 <a class="article-back" href="/features">All features</a>
 <h1>How it works</h1>
 <p class="lead">A small server on your machine that runs your own Claude Code inside your project.</p>
-<div class="picture-missing" role="img" aria-label="Your browser, the SourceLegend server, Claude Code and your repository, all on your machine">Picture to come</div>
+<!-- still: how-it-works | Your browser, the SourceLegend server, Claude Code and your repository, all on your machine -->
 
-<section class="section">
+<section class="section" id="the-server">
 <h2>The server</h2>
 <p>SourceLegend is a small server that runs on your computer; you use it in your browser. There is no SourceLegend service in the cloud that your code passes through.</p>
 <ul>
 <li>It listens only on your own machine (127.0.0.1, port 4320) and answers nobody else on the network.</li>
-<li>It is started and stopped with the <code>codestory</code> command.</li>
+<li>It is started and stopped with the <code>sourcelegend</code> command.</li>
 <li>Today it is for one person: there are no accounts and no shared sessions.</li>
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="how-it-uses-your-local-claude">
 <h2>How it uses your local Claude</h2>
 <p>SourceLegend does not have an AI of its own. It starts the Claude Code you already have installed and logged in, the same way you would in a terminal.</p>
 <ul>
@@ -25,7 +46,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="it-runs-claude-in-your-project">
 <h2>It runs Claude in your project</h2>
 <p>Every question is a Claude Code run over your repositories, with a short list of what it may do.</p>
 <ul>
@@ -35,7 +56,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="no-extra-setup">
 <h2>No extra setup</h2>
 <p>Because it is your Claude Code in your project, it sees what Claude always sees there: the project's CLAUDE.md, its rules and all its context details.</p>
 <ul>
@@ -45,7 +66,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="a-local-database-stores-the-sessions">
 <h2>A local database stores the sessions</h2>
 <p>Sessions, diagrams, chats, comments and issues are stored in one local database file in SourceLegend's folder in your home directory.</p>
 <ul>
@@ -54,7 +75,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="git-diff-highlights-the-changes">
 <h2>Git diff highlights the changes</h2>
 <p>What changed is taken from git, not from the AI. SourceLegend compares the code where your branch left its base with the code in your folder, and marks added, removed and changed classes and methods from that.</p>
 <ul>
@@ -63,7 +84,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="a-language-server-is-optional">
 <h2>A language server is optional</h2>
 <p>It is not necessary. Without one, SourceLegend still finds classes, methods and calls from the code, and marks the answers it is not sure about as probable.</p>
 <ul>
@@ -79,3 +100,4 @@
 <a rel="next" href="/feature-issues">Next: Issues</a>
 </nav>
 </article>
+</div>

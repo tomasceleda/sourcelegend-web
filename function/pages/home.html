@@ -9,6 +9,24 @@
 </div>
 <div class="hero-clip">
 <!-- clip: main | SourceLegend explaining a pull request: the prompt, the diagram with its changes marked, the walk-through, the code and an issue | eager -->
+<div class="clip-script" hidden>
+<p>Clip script: main</p>
+<p>As recorded, 2026-11-27 (capture/src/clips/main.ts). Each frame is zoomed on what matters in it.</p>
+<ol>
+<li>You type the prompt "Explain the changes on this branch".</li>
+<li>You pick the branch, compared with main like a pull request; the pointer rests on Start.</li>
+<li>The wait is cut: "Claude reads the branch · 5½ minutes cut".</li>
+<li>Step 1 of the walk-through: the bug on main, as a sequence diagram.</li>
+<li>Step 2: the diagram follows.</li>
+<li>Step 6, the fix: its classes, the new ExecutionTrackingComponent among them.</li>
+<li>The same step as a sequence: the scenario on the branch, with what the branch adds marked.</li>
+<li>You right-click the added call ExecuteCore (count +1): its menu opens at Open code.</li>
+<li>Open code: the code docks beside the diagram, as the inline diff.</li>
+<li>The pointer rests on another message, "count &gt; 0": the code beside it follows.</li>
+<li>You open the issues list and point at "R1 — Loop condition".</li>
+<li>R1 opens in the code, above the wait loop: the reviewer's comment and Claude's answer.</li>
+</ol>
+</div>
 <p class="clip-note">Shortened. Recorded on <a href="https://github.com/App-vNext/Polly/pull/1579">a pull request of Polly</a>, an open-source library. <a class="more" href="/features">See all features</a></p>
 </div>
 </section>
@@ -51,48 +69,99 @@
 </section>
 
 <section>
-<h2>From one pull request to the whole architecture</h2>
+<h2>Explain a change, understand the code, review it</h2>
 <div class="use">
 <div>
 <span class="tag">Most used</span>
 <h3>Every change has a legend.</h3>
-<p>See a pull request in the context of the code that was already there, whether an agent or a colleague wrote it.</p>
+<p>Ask about a branch or a pull request in plain words. You get a diagram of the change and a story that walks you through it.</p>
 <ul>
-<li>The change drawn inside the existing code: the classes it touches and the ones it depends on</li>
-<li>Added, removed and changed code marked from the real diff</li>
-<li>Before, Changes and After views of the same diagram</li>
-<li>Paste a review and its findings become issues pinned to the code</li>
-<li>Copy a "fix it" list and hand it back to your agent</li>
+<li>Type what you want explained: "Explain the changes on this branch"</li>
+<li>Pick the branch: it is compared with its base, like a pull request</li>
+<li>The diagram shows only the classes the change touches</li>
+<li>Added, removed and changed code is marked, with a legend</li>
+<li>The story goes step by step, and each step marks its classes on the diagram</li>
 </ul>
 </div>
+<div class="use-clip">
 <!-- clip: ask | A question typed into SourceLegend, then the diagram of the change and its walk-through -->
+<div class="clip-script" hidden>
+<p>Clip script: ask</p>
+<p>As recorded, 2026-11-27 (clip 1, capture/src/clips/ask.ts).</p>
+<ol>
+<li>You type "Explain the changes on this branch".</li>
+<li>You pick the branch: it is diffed against its base, like a pull request.</li>
+<li>The prompt and what the session will compare, ready to start; the pointer rests on Start.</li>
+<li>The wait is cut: "Claude reads the branch · 5½ minutes cut".</li>
+<li>The session opens: the branch and its base in its title, and the chat's "Diffing … merge-base" line.</li>
+<li>The diagram: only the classes the change touches, in lanes, with the legend of added, removed and changed.</li>
+<li>The story beside it: step 1.</li>
+<li>Step 2.</li>
+<li>Step 3: its classes marked on the map.</li>
+</ol>
+</div>
+<p class="clip-note"><a class="more" href="/feature-diffs">Feature: Pull requests and git diffs</a></p>
+</div>
 </div>
 <div class="use flip">
 <div>
-<h3>See the architecture, not only the files.</h3>
-<p>Ask how a part of an existing codebase is built: which classes do the work, how they are connected and when each one runs.</p>
+<h3>Understand the code, down to the detail.</h3>
+<p>Ask how a part of an existing codebase works, then go as deep as you need: from the high level concepts, into a method's flow, down to the lines of code.</p>
 <ul>
-<li>Classes and their typed relations, arranged by when the code runs</li>
-<li>Structure, control flow, data flow and sequence views of a step</li>
-<li>One part at a time, in the detail your question asks for</li>
-<li>Go to definition and find references, as in an IDE</li>
-<li>Claude reads the folder and never changes it</li>
+<li>A flow diagram of what a module does, block by block</li>
+<li>Blocks open into a sub-diagram of its own</li>
+<li>The code beside the diagram: point at a box and its lines are highlighted</li>
+<li>Data flow with a tooltip on every item</li>
+<li>Ask AI on anything: a class, a method, a connection, a step or a few lines of code</li>
 </ul>
 </div>
+<div class="use-clip">
 <!-- clip: concept | A question about a part of an existing codebase, answered as a diagram and a walk-through -->
+<div class="clip-script" hidden>
+<p>Clip script: concept</p>
+<p>Recorded 2026-12-03 (capture/src/clips/concept.ts), from the scenes of the owner's mockup (Home, "Understand the code, down to the detail"; clip 5, Polly, no branch).</p>
+<ol>
+<li>A new session with no branch picked. You type "How does the circuit breaker decide to open?" The wait is cut.</li>
+<li>The story's step on opening the circuit shows its flow diagram: what the method does, block by block.</li>
+<li>You click a block: its sub-diagram is drawn (the wait is cut) and opens, with the breadcrumb above it.</li>
+<li>Show code: the editor docks beside the diagram.</li>
+<li>The pointer rests on a box: its lines are highlighted in the code.</li>
+<li>Then on another box: the code follows to its lines.</li>
+<li>Switch to Data flow; the pointer rests on a data item and a tooltip says what the data is.</li>
+<li>You right-click a box and choose Ask AI: "Why does the circuit open here and not in the strategy?" Claude answers in a thread on that box, with a file:line link.</li>
+</ol>
+</div>
+<p class="clip-note"><a class="more" href="/feature-sessions">Feature: Sessions and the main chat</a></p>
+</div>
 </div>
 <div class="use">
 <div>
-<h3>Keep the architecture from rotting.</h3>
-<p>Agents add code faster than anyone can watch the structure. Review and discuss the architecture of a change, not only its lines.</p>
+<h3>A central place for code review.</h3>
+<p>Bring in the code review you already have: attach a report or use your own review process. Issues show directly in the diagram, with the code around them.</p>
 <ul>
-<li>New classes and new connections stand out on the diagram</li>
-<li>Discuss the design in a thread on the exact class or connection, with Claude in it</li>
-<li>See and understand refactoring options quickly</li>
-<li>Turn what you decide into a "fix it" list or a follow-up ticket</li>
+<li>Paste or attach a review report, or send the findings from your review skill in Claude Code</li>
+<li>Each finding becomes an issue with a severity, pinned to its class, method or lines</li>
+<li>Issues are marked on the diagram, so you see each one in its context</li>
+<li>Ask Claude about an issue in its own thread</li>
+<li>Decide, mark it "Fix it", and hand the list to your agent</li>
 </ul>
 </div>
-<!-- clip: refactoring | A refactoring discussed in a thread on the diagram of a change -->
+<div class="use-clip">
+<!-- clip: code-review | An issue from a code review on the diagram of a change, discussed with Claude and marked Fix it -->
+<div class="clip-script" hidden>
+<p>Clip script: code-review</p>
+<p>Recorded 2026-12-03 (capture/src/clips/code-review.ts), from the scenes of the owner's mockup (Home, "A central place for code review"; Polly #1579, its real review).</p>
+<ol>
+<li>The flow diagram of the fix: the wait loop of DisposeAsync is an added box, green, with an issue mark on it.</li>
+<li>You click the mark: the issue opens. "R1 — Loop condition != 0 could spin on a negative count", its severity, the reviewer's comment.</li>
+<li>You ask in the thread: "Can the count ever go negative?" Dots pulse; the wait is cut.</li>
+<li>Claude answers in the thread, with a file:line link into the code.</li>
+<li>You reply with the decision: change it to &gt; 0.</li>
+<li>You mark the issue "Fix it": it now shows as to be fixed, on the diagram and in the issues list.</li>
+</ol>
+</div>
+<p class="clip-note"><a class="more" href="/feature-issues">Feature: Issues</a></p>
+</div>
 </div>
 <p><a class="more" href="/features">See all features</a></p>
 </section>
@@ -119,16 +188,6 @@
 <h2>Install</h2>
 <div class="command"><code>curl -fsSL {{base}}/install.sh | sh</code><button type="button" class="copy" hidden>Copy</button></div>
 <p class="note">Needs Linux, macOS or WSL, git and Claude Code.</p>
-<p class="note">SourceLegend installs as the <code>codestory</code> command.</p>
 </section>
 
 {{register}}
-
-<section class="sent-and-stored" id="sent-and-stored">
-<h2>What SourceLegend sends and stores</h2>
-<p>An installed SourceLegend looks for updates once a day, and when it is installed or updated. It sends Aitee Creative s.r.o., which runs this site, its version, a random installation id, your system's type, the store it was installed from and, if you registered, your registration's tag, which is tied to the name and email you registered with. You can turn the daily check off in Settings.</p>
-<p>Registering stores your name, your email, the user id of the provider you signed in with and your answer about news. An address typed into the form and not yet confirmed is kept for up to 30 days. They are used for support, for news about new versions if you asked for it, and to match installs to the person who registered.</p>
-<p>This site records each install, download, update check and page view: what was asked for, when, the details above, and a rough location (country and city). It keeps no IP address. Records are kept for a year. The only cookie is the sign-in's, set when you sign in.</p>
-<p>A mail to <a href="mailto:{{support}}">{{support}}</a> removes your registration. The install records stay until they expire, under a tag no longer tied to you.</p>
-<p>This site is run by Aitee Creative s.r.o., IČO 28872738, Voskovcova 1075/51, 152 00 Praha 5, which keeps the data above. SourceLegend's use is governed by its <a href="/license">license</a>.</p>
-</section>

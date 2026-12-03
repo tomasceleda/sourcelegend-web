@@ -43,7 +43,7 @@ function linkIn(mail: { body: string }): { path: string; token: string } {
 }
 
 function tagOf(html: string): string {
-  const tag = /codestory register ([a-z0-9]+)/.exec(html)?.[1];
+  const tag = /sourcelegend register ([a-z0-9]+)/.exec(html)?.[1];
   assert.ok(tag, 'the page shows a tag');
   return tag;
 }

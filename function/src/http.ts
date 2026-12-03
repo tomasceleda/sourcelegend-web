@@ -22,7 +22,17 @@ export function toReq(method: string, url: string, headers: Record<string, strin
 }
 
 const SECURITY_HEADERS = {
-  'content-security-policy': "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  // Google Tag Manager and Google Analytics, which the page script loads only after the visitor accepts them in the cookie
+  // bar (user decision, 2026-12-02); everything else comes from the site itself.
+  'content-security-policy': [
+    "default-src 'self'",
+    "script-src 'self' https://www.googletagmanager.com",
+    "img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com",
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+  ].join('; '),
   'x-content-type-options': 'nosniff',
   // Not no-referrer: under it a browser posts the email form with `Origin: null`, which the form refuses.
   'referrer-policy': 'same-origin',

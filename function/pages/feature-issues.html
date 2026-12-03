@@ -1,16 +1,50 @@
 <!-- title: Issues · SourceLegend -->
+<div class="with-contents">
+<nav class="article-contents" aria-label="Features">
+<p><a href="/features">Features</a></p>
+<ul>
+<li><a href="/feature-sessions">Sessions and the main chat</a></li>
+<li><a href="/feature-diffs">Pull requests and git diffs</a></li>
+<li><a href="/how-it-works">How it works</a></li>
+<li><a aria-current="page" href="/feature-issues">Issues</a>
+<ul>
+<li><a href="#start-with-a-code-review">Start with a code review</a></li>
+<li><a href="#issues-are-displayed">Issues are displayed</a></li>
+<li><a href="#ask-ai-follow-up-questions">Ask AI follow-up questions</a></li>
+<li><a href="#answer-them">Answer them</a></li>
+<li><a href="#mark-them-for-claude-to-fix">Mark them for Claude to fix</a></li>
+</ul>
+</li>
+<li><a href="/feature-mcp">MCP</a></li>
+</ul>
+</nav>
 <article class="article">
 <a class="article-back" href="/features">All features</a>
 <h1>Issues</h1>
 <p class="lead">Review findings, shown where they are in the code, so you can decide how each gets fixed.</p>
 
-<section class="section">
+<section class="section" id="start-with-a-code-review">
 <h2>Start with a code review</h2>
 <div class="row">
 <div>
 <p>On the start-session page, PR… asks: should Claude review the code first? The review runs beside the session and never holds it up: you read the story while it works.</p>
 </div>
-<!-- clip: review | A session started with a code review, and its findings appearing as issues on the diagram -->
+<!-- clip: review | A session started with a code review report, and its findings appearing as issues, each with a severity and pinned to its code -->
+<div class="clip-script" hidden>
+<p>Clip script: review</p>
+<p>As recorded, 2026-11-27 (clip 8, capture/src/clips/review.ts).</p>
+<ol>
+<li>On the start page, a pull request: its branch and what it merges into.</li>
+<li>You are asked: should Claude review the code first? You pick I have a report.</li>
+<li>The pull request's review, pasted.</li>
+<li>The review travels with the prompt; the pointer rests on Start.</li>
+<li>The wait is cut: "Claude reads the branch and the review · 6 minutes cut".</li>
+<li>The map opens, with the issues counted in the top bar.</li>
+<li>The issues list: each with a severity and its place in the code.</li>
+<li>R3, high, opens pinned to its test.</li>
+<li>R2, low, opens pinned to its field.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li><strong>Built-in review</strong>: Claude Code's own code review of the branch.</li>
@@ -21,13 +55,26 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="issues-are-displayed">
 <h2>Issues are displayed</h2>
 <div class="row flip">
 <div>
 <p>An issue sits on what it is about: a class, a method, a connection, a step or a range of lines. So you see it on the map, in its context, and not as a line in a list.</p>
 </div>
 <!-- clip: issue | An issue shown on its method, in the code and on a sequence diagram of a race -->
+<div class="clip-script" hidden>
+<p>Clip script: issue</p>
+<p>As recorded, 2026-11-27 (clip 9, capture/src/clips/issue.ts).</p>
+<ol>
+<li>Step 4, the control flow of DisposeAsync: the issue marked on the wait loop.</li>
+<li>The issue in the code: review comment R1 and Claude's answer.</li>
+<li>Folded to its line, over lines 46–55, beside the loop on the map.</li>
+<li>Step 5's sequence: a call in flight while the registry is disposed.</li>
+<li>One path: the call entered before disposal, counted.</li>
+<li>The other path: the application disposes the registry.</li>
+<li>Where they meet: disposal waits for the call, and the issue is pinned there.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>Three severities: high, medium, low. A diagram item carries a marker with its highest open severity.</li>
@@ -38,13 +85,25 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="ask-ai-follow-up-questions">
 <h2>Ask AI follow-up questions</h2>
 <div class="row">
 <div>
 <p>A line of review text rarely tells you what the issue is really about, or how it should be fixed. Ask in the issue's thread.</p>
 </div>
-<!-- clip: decide | A thread on an issue: a question to Claude, its answer, the decision and the Fix it mark -->
+<!-- clip: code-review | A thread on an issue: a question to Claude, its answer, the decision and the Fix it mark -->
+<div class="clip-script" hidden>
+<p>Clip script: code-review</p>
+<p>Recorded 2026-12-03 (capture/src/clips/code-review.ts), from the scenes of the owner's mockup (Home, "A central place for code review"; Polly #1579, its real review), which replaces clip 10's.</p>
+<ol>
+<li>The flow diagram of the fix: the wait loop of DisposeAsync is an added box, green, with an issue mark on it.</li>
+<li>You click the mark: the issue opens. "R1 — Loop condition != 0 could spin on a negative count", its severity, the reviewer's comment.</li>
+<li>You ask in the thread: "Can the count ever go negative?" Dots pulse; the wait is cut.</li>
+<li>Claude answers in the thread, with a file:line link into the code.</li>
+<li>You reply with the decision: change it to &gt; 0.</li>
+<li>You mark the issue "Fix it": it now shows as to be fixed, on the diagram and in the issues list.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>Is this real? What are the options? What would each one touch?</li>
@@ -53,7 +112,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="answer-them">
 <h2>Answer them</h2>
 <p>Then decide, and write it down in the thread: which option, or why not.</p>
 <ul>
@@ -63,7 +122,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="mark-them-for-claude-to-fix">
 <h2>Mark them for Claude to fix</h2>
 <p>Mark an issue, or any thread, with Fix it. Only you set that mark, never Claude.</p>
 <ul>
@@ -78,3 +137,4 @@
 <a rel="next" href="/feature-mcp">Next: MCP</a>
 </nav>
 </article>
+</div>

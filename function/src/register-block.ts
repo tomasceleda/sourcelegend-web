@@ -63,7 +63,7 @@ ${emailFields()}
     : '';
   return `<p class="registered">Registered as ${esc(label)}</p>
 ${command(line)}
-<p>Already installed? <code>codestory register ${esc(tag)}</code></p>${addEmail}`;
+<p>Already installed? <code>sourcelegend register ${esc(tag)}</code></p>${addEmail}`;
 }
 
 function emailFields(): string {

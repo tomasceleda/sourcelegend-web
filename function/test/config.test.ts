@@ -27,7 +27,21 @@ test('a full environment gives the whole configuration', () => {
     mailEndpoint: 'https://cs-mail.europe.communication.azure.com',
     mailSender: 'DoNotReply@example.azurecomm.net',
     insights: 'InstrumentationKey=00000000-0000-0000-0000-000000000000',
+    ga: null,
   });
+});
+
+// Google Analytics' Measurement Protocol (user decision, 2026-12-02): on only when its API secret is set.
+test('GA_API_SECRET with GA_MEASUREMENT_ID turns the reports to Google Analytics on', () => {
+  const config = readConfig({ ...FULL, GA_MEASUREMENT_ID: 'G-QBX396QR4R', GA_API_SECRET: 'secret1' });
+  assert.deepEqual(config.ga, { measurementId: 'G-QBX396QR4R', apiSecret: 'secret1' });
+  assert.equal(readConfig({ ...FULL, GA_MEASUREMENT_ID: 'G-QBX396QR4R', GA_API_SECRET: ' ' }).ga, null);
+});
+
+test('GA_API_SECRET without a valid GA_MEASUREMENT_ID is named', () => {
+  for (const id of [undefined, '', 'UA-123', 'G-qbx']) {
+    assert.throws(() => readConfig({ ...FULL, GA_MEASUREMENT_ID: id, GA_API_SECRET: 'secret1' }), (err: Error) => err.message.includes('GA_MEASUREMENT_ID') && !err.message.includes('secret1'));
+  }
 });
 
 for (const name of REQUIRED) {

@@ -1,4 +1,22 @@
 <!-- title: Pull requests and git diffs · SourceLegend -->
+<div class="with-contents">
+<nav class="article-contents" aria-label="Features">
+<p><a href="/features">Features</a></p>
+<ul>
+<li><a href="/feature-sessions">Sessions and the main chat</a></li>
+<li><a aria-current="page" href="/feature-diffs">Pull requests and git diffs</a>
+<ul>
+<li><a href="#start-a-session-select-a-pull-request-or-prompt-it">Start a session: select a pull request, or prompt it</a></li>
+<li><a href="#git-select-a-branch-or-a-pull-request">Git: select a branch or a pull request</a></li>
+<li><a href="#configure-branches-and-diffs">Configure branches and diffs</a></li>
+<li><a href="#update-on-new-changes">Update on new changes</a></li>
+</ul>
+</li>
+<li><a href="/how-it-works">How it works</a></li>
+<li><a href="/feature-issues">Issues</a></li>
+<li><a href="/feature-mcp">MCP</a></li>
+</ul>
+</nav>
 <article class="article">
 <a class="article-back" href="/features">All features</a>
 <h1>Pull requests and git diffs</h1>
@@ -9,6 +27,18 @@
 <p>Changes are marked by comparing the code, not guessed by Claude. A switch shows the structure Before, the Changes, and After.</p>
 </div>
 <!-- clip: real-diff | A class diagram with added, removed and changed members marked, switched between Before, Changes and After -->
+<div class="clip-script" hidden>
+<p>Clip script: real-diff</p>
+<p>As recorded, 2026-11-27 (clip 2, capture/src/clips/real-diff.ts).</p>
+<ol>
+<li>The Changes view: the new class ExecutionTrackingComponent green, an added method, changed methods marked "~", a removed one struck through.</li>
+<li>Closer: the test helper ResiliencePipelineExtensions counts its changes, "−1 ~3".</li>
+<li>The pointer rests on a changed method: its diff pops up.</li>
+<li>Switch to Before: the old structure, without the tracker.</li>
+<li>Switch to After: the new structure.</li>
+<li>Keep removed as ghosts unticked: After without the removed method's ghost.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>Added classes and methods are green, removed ones red and struck through, methods with a changed body carry a "~". A class card sums it up: "+2 −1 ~3".</li>
@@ -18,7 +48,7 @@
 <li>Changed files in a language SourceLegend does not read are not ignored silently: a note says how many were not compared.</li>
 </ul>
 
-<section class="section">
+<section class="section" id="start-a-session-select-a-pull-request-or-prompt-it">
 <h2>Start a session: select a pull request, or prompt it</h2>
 <p>On the start page, PR… asks three short questions and then writes the prompt for you:</p>
 <ul>
@@ -30,7 +60,7 @@
 <p>SourceLegend reads the pull request from git on your machine: a pull request is its branch and the branch it merges into. It does not talk to GitHub or Azure DevOps. The pull request's description and its ticket come along when you start from Claude Code: <a href="/feature-mcp">MCP</a>.</p>
 </section>
 
-<section class="section">
+<section class="section" id="git-select-a-branch-or-a-pull-request">
 <h2>Git: select a branch or a pull request</h2>
 <p>Select branch and diff lists, per repository, the local branches and the remote ones you already fetched; SourceLegend never fetches by itself. For each repository you pick the branch the session reads and what it is diffed against.</p>
 <ul>
@@ -42,7 +72,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="configure-branches-and-diffs">
 <h2>Configure branches and diffs</h2>
 <p>The repositories button of a session opens one dialog with every repository the session touches: the folder and branch it reads, its status, and its diff base.</p>
 <ul>
@@ -53,7 +83,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="update-on-new-changes">
 <h2>Update on new changes</h2>
 <p>A session is pinned to the commits it was made from. When the branch moves on, by new commits or a rebase, the session shows a warning line with Update the map….</p>
 <ul>
@@ -70,3 +100,4 @@
 <a rel="next" href="/how-it-works">Next: How it works</a>
 </nav>
 </article>
+</div>

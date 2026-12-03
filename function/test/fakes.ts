@@ -11,12 +11,14 @@ const pages = loadPages(join(import.meta.dirname, '../pages'), join(import.meta.
 type Fakes = {
   sent: { to: string; subject: string; body: string }[];
   recorded: { kind: string; props: Record<string, string> }[];
+  reported: { name: string; params: Record<string, string> }[];
   blobs: Map<string, string>;
 };
 
 export function fakeDeps(over: Partial<Deps> = {}): Deps & Fakes {
   const sent: Fakes['sent'] = [];
   const recorded: Fakes['recorded'] = [];
+  const reported: Fakes['reported'] = [];
   const blobs = new Map<string, string>();
   let tokens = 0;
   return {
@@ -32,6 +34,11 @@ export function fakeDeps(over: Partial<Deps> = {}): Deps & Fakes {
     events: {
       async record(kind, props) {
         recorded.push({ kind, props });
+      },
+    },
+    analytics: {
+      async send(name, params) {
+        reported.push({ name, params });
       },
     },
     people: memoryTable(),
@@ -51,6 +58,7 @@ export function fakeDeps(over: Partial<Deps> = {}): Deps & Fakes {
     ...over,
     sent,
     recorded,
+    reported,
     blobs,
   };
 }

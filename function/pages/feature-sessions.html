@@ -1,10 +1,28 @@
 <!-- title: Sessions and the main chat · SourceLegend -->
+<div class="with-contents">
+<nav class="article-contents" aria-label="Features">
+<p><a href="/features">Features</a></p>
+<ul>
+<li><a aria-current="page" href="/feature-sessions">Sessions and the main chat</a>
+<ul>
+<li><a href="#organised-into-sessions">Organised into sessions</a></li>
+<li><a href="#start-a-session-by-asking-a-question">1. Start a session by asking a question</a></li>
+<li><a href="#see-the-diagrams">2. See the diagrams</a></li>
+<li><a href="#ask-follow-up-questions">3. Ask follow-up questions</a></li>
+</ul>
+</li>
+<li><a href="/feature-diffs">Pull requests and git diffs</a></li>
+<li><a href="/how-it-works">How it works</a></li>
+<li><a href="/feature-issues">Issues</a></li>
+<li><a href="/feature-mcp">MCP</a></li>
+</ul>
+</nav>
 <article class="article">
 <a class="article-back" href="/features">All features</a>
 <h1>Sessions and the main chat</h1>
 <p class="lead">Everything happens in a session: one question, its story in diagrams, and the chat about it.</p>
 
-<section class="section">
+<section class="section" id="organised-into-sessions">
 <h2>Organised into sessions</h2>
 <p>Every question you start with becomes a session. The sidebar lists your sessions by day, each under a short name that SourceLegend takes from your prompt.</p>
 <p>A session keeps everything that belongs to its question: the prompt, the diagrams and their steps, the chat with every version of the story, the comments and issues, and which branch of each repository it reads. Come back a week later and it is as you left it.</p>
@@ -16,13 +34,28 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="start-a-session-by-asking-a-question">
 <h2>1. Start a session by asking a question</h2>
 <div class="row">
 <div>
 <p>Type what you want explained and press Start. Claude reads the code and answers with a diagram of the classes involved and a story that walks you through them.</p>
 </div>
 <!-- clip: ask | A question typed into SourceLegend, then the diagram of the change and its walk-through -->
+<div class="clip-script" hidden>
+<p>Clip script: ask</p>
+<p>As recorded, 2026-11-27 (clip 1, capture/src/clips/ask.ts).</p>
+<ol>
+<li>You type "Explain the changes on this branch".</li>
+<li>You pick the branch: it is diffed against its base, like a pull request.</li>
+<li>The prompt and what the session will compare, ready to start; the pointer rests on Start.</li>
+<li>The wait is cut: "Claude reads the branch · 5½ minutes cut".</li>
+<li>The session opens: the branch and its base in its title, and the chat's "Diffing … merge-base" line.</li>
+<li>The diagram: only the classes the change touches, in lanes, with the legend of added, removed and changed.</li>
+<li>The story beside it: step 1.</li>
+<li>Step 2.</li>
+<li>Step 3: its classes marked on the map.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>Ask about a change ("Explain the changes on this branch") or about code that is already there ("How does retry work?").</li>
@@ -35,7 +68,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="see-the-diagrams">
 <h2>2. See the diagrams</h2>
 <p>The main story is organised into numbered steps. Each step has a short text and lights up the classes and connections it talks about; the arrow keys move from step to step. A step can have multiple diagrams:</p>
 <ul>
@@ -53,6 +86,18 @@
 <p>Any block of a flow opens into a sub-diagram of its own, and a call opens the flow of the method it calls. A breadcrumb with Back takes you out again.</p>
 </div>
 <!-- clip: walk-through | A walk-through stepped through, into a sequence diagram and on to the code of one call -->
+<div class="clip-script" hidden>
+<p>Clip script: walk-through</p>
+<p>As recorded, 2026-11-27 (clip 3, capture/src/clips/walk-through.ts).</p>
+<ol>
+<li>Step 3 is open: its text, and the classes it talks about lit on the diagram.</li>
+<li>The pointer rests on Next.</li>
+<li>Step 4: the diagram follows, to the control flow of the disposal that waits.</li>
+<li>Step 5: a sequence diagram of the same disposal, with a call in flight.</li>
+<li>You pick one of its calls, the registry's ForceDisposeAsync(): the panel says what it does.</li>
+<li>Open code: the editor opens at that call in the code.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>The important sub-diagrams are drawn with the story; the rest are drawn when you click.</li>
@@ -67,6 +112,16 @@
 <p>Right-click a class, a method, a connection, a step or a few lines of code and choose Ask AI. Claude answers in a thread that stays on that item.</p>
 </div>
 <!-- clip: ask-ai | A question asked on a method of the diagram, and Claude's answer in a thread with a link into the code -->
+<div class="clip-script" hidden>
+<p>Clip script: ask-ai</p>
+<p>Recorded 2026-12-03 (capture/src/clips/ask-ai.ts), from the scenes of the owner's mockup (Sessions, "Ask AI"; clip 11).</p>
+<ol>
+<li>You select a method on the diagram.</li>
+<li>You write a question and click Ask AI: dots pulse while Claude reads the code.</li>
+<li>The answer arrives in the thread, with the AI badge and a file:line link.</li>
+<li>You click the link: the code opens at that line, with the thread inline.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>The answer links to the exact file and line it talks about, and back into the diagram.</li>
@@ -81,6 +136,18 @@
 <p>When the session is about a change, the diagrams mark what was added, removed and changed, and you can switch between before and after.</p>
 </div>
 <!-- clip: real-diff | A class diagram with added, removed and changed members marked, switched between Before, Changes and After -->
+<div class="clip-script" hidden>
+<p>Clip script: real-diff</p>
+<p>As recorded, 2026-11-27 (clip 2, capture/src/clips/real-diff.ts).</p>
+<ol>
+<li>The Changes view: the new class ExecutionTrackingComponent green, an added method, changed methods marked "~", a removed one struck through.</li>
+<li>Closer: the test helper ResiliencePipelineExtensions counts its changes, "−1 ~3".</li>
+<li>The pointer rests on a changed method: its diff pops up.</li>
+<li>Switch to Before: the old structure, without the tracker.</li>
+<li>Switch to After: the new structure.</li>
+<li>Keep removed as ghosts unticked: After without the removed method's ghost.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>More in <a href="/feature-diffs">Pull requests and git diffs</a>.</li>
@@ -92,6 +159,18 @@
 <p>Show code opens a read-only editor at whatever you select: the final code, an inline diff or a side-by-side diff.</p>
 </div>
 <!-- clip: code | A changed method opened from the diagram as an inline diff, a side-by-side diff and the final code -->
+<div class="clip-script" hidden>
+<p>Clip script: code</p>
+<p>As recorded, 2026-11-27 (clip 6, capture/src/clips/code.ts).</p>
+<ol>
+<li>The changed methods of the test helper, marked "~" on the diagram.</li>
+<li>You right-click the changed method GetStrategyInstance and point at Show code.</li>
+<li>The editor opens at the method, docked beside the diagram, as the inline diff.</li>
+<li>Switch to the side-by-side diff.</li>
+<li>Switch to the final code.</li>
+<li>You click another changed method, GetPipelineDescriptorCore, on the diagram: the code follows.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>While the editor is open, a click on any class, method, connection or link moves it there. Dock it left, right or at the bottom, or let it float.</li>
@@ -101,7 +180,7 @@
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="ask-follow-up-questions">
 <h2>3. Ask follow-up questions</h2>
 <div class="row flip">
 <div>
@@ -109,6 +188,20 @@
 <p>Follow up opens the chat. Claude either just answers, or changes the story: it adds, rewrites, reorders or removes steps.</p>
 </div>
 <!-- clip: follow-up | A follow-up question in the chat, and new steps appearing in the walk-through -->
+<div class="clip-script" hidden>
+<p>Clip script: follow-up</p>
+<p>As recorded, 2026-11-27 (clip 4, capture/src/clips/follow-up.ts).</p>
+<ol>
+<li>In the chat you type a question: "Add a new first step to the walk-through that describes the original bug …"</li>
+<li>The whole question, with the bug report (Polly issue #1578) pasted; the pointer rests on Send.</li>
+<li>The wait is cut: "Claude answers · 1¼ minutes cut".</li>
+<li>Claude's answer: a new first step in the walk-through.</li>
+<li>You open the new step: the bug, as a sequence diagram.</li>
+<li>You point at Roll back to here, on the reply before the question.</li>
+<li>Rolled back: the chat ends before the question.</li>
+<li>The walk-through as it was: 6 steps, version 1, the bug step gone.</li>
+</ol>
+</div>
 </div>
 <ul>
 <li>There can be multiple walk-throughs: when your question is about something else in the same code, Claude starts a second one. The walk-throughs of a session are tabs above the diagram and share one map of classes.</li>
@@ -122,3 +215,4 @@
 <a rel="next" href="/feature-diffs">Next: Pull requests and git diffs</a>
 </nav>
 </article>
+</div>

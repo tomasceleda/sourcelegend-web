@@ -1,4 +1,21 @@
 <!-- title: MCP · SourceLegend -->
+<div class="with-contents">
+<nav class="article-contents" aria-label="Features">
+<p><a href="/features">Features</a></p>
+<ul>
+<li><a href="/feature-sessions">Sessions and the main chat</a></li>
+<li><a href="/feature-diffs">Pull requests and git diffs</a></li>
+<li><a href="/how-it-works">How it works</a></li>
+<li><a href="/feature-issues">Issues</a></li>
+<li><a aria-current="page" href="/feature-mcp">MCP</a>
+<ul>
+<li><a href="#how-to-use-it-from-claude">How to use it from Claude</a></li>
+<li><a href="#starting-a-session">Starting a session</a></li>
+<li><a href="#fixing-issues">Fixing issues</a></li>
+</ul>
+</li>
+</ul>
+</nav>
 <article class="article">
 <a class="article-back" href="/features">All features</a>
 <h1>MCP</h1>
@@ -8,34 +25,57 @@
 <div>
 <p>The Claude Code session that works on your pull request knows things SourceLegend cannot fetch: the ticket, the pull request's description and its review threads. Over MCP it starts the SourceLegend session with that context, and later picks up what you decided there.</p>
 </div>
-<!-- clip: mcp | Claude Code starting a SourceLegend session, and later fixing the issues marked there -->
+<!-- clip: mcp | Claude Code starting a SourceLegend session for a pull request; in SourceLegend an issue marked Fix it; Claude Code fixing it, then the issue resolved with its reply -->
+<div class="clip-script" hidden>
+<p>Clip script: mcp</p>
+<p>As recorded, 2026-12-03 (clip 12, capture/src/clips/mcp.ts). The Claude Code frames are drawn (capture/src/pictures/mcp-terminal.html); the SourceLegend frames are recorded.</p>
+<ol>
+<li>Claude Code in ~/src/Polly: you ask it to open PR 1579 in SourceLegend and explain the changes on this branch.</li>
+<li>The start-session skill loads, checks the server with list_repos and reads the sources file.</li>
+<li>It gathers the pull request, its review threads and issue #1578 with gh.</li>
+<li>It calls create_session with them as context and gives you the session's link.</li>
+<li>The wait is cut: "Claude reads the branch · 5½ minutes cut".</li>
+<li>The link opens the session: the map and the walk-through.</li>
+<li>Its issues, from the pull request's review; the pointer on R2.</li>
+<li>R2 at its line: "Worth making a long?", and the author's answer that it is not needed.</li>
+<li>You reply: "Make it a long anyway: overflow is the only way it could go negative."</li>
+<li>Posted, and R2 marked Fix it.</li>
+<li>Back in Claude Code: "Fix R2 from the SourceLegend session".</li>
+<li>The work-issues skill: wait says the session is ready; fix_list gives three open threads, R2 marked to fix.</li>
+<li>The edit: private int _pendingExecutions becomes private long; the build has 0 errors.</li>
+<li>It replies on R2 with update_thread and resolves it.</li>
+<li>In SourceLegend, the issues list shows R2 resolved.</li>
+<li>R2's thread: your reply, then Claude Code's.</li>
+</ol>
+</div>
 </div>
 
-<section class="section">
+<section class="section" id="how-to-use-it-from-claude">
 <h2>How to use it from Claude</h2>
 <p>SourceLegend comes with a plugin for Claude Code. It connects Claude Code to the SourceLegend server on your machine, and to nothing else, and adds two skills: start-session and work-issues.</p>
 <ul>
-<li>The installer asks whether to add the plugin. Later, <code>codestory plugin install</code> adds it and <code>codestory plugin remove</code> takes it out.</li>
+<li>The installer asks whether to add the plugin. Later, <code>sourcelegend plugin install</code> adds it and <code>sourcelegend plugin remove</code> takes it out.</li>
 <li>The connection is local only and protected by a token that the server makes on its first start.</li>
 <li>Besides the skills, Claude Code gets SourceLegend's tools: start a session, ask a follow-up question, use Ask AI on an item, comment, raise an issue, change an issue's state, and read all of it.</li>
 <li>It cannot delete a session, roll back, edit the prompt or check out branches. Those stay yours.</li>
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="starting-a-session">
 <h2>Starting a session</h2>
 <p>Run start-session in Claude Code, on the branch you are working on. Claude gathers the context, starts the session and gives you the link.</p>
+<!-- still: mcp-start | Claude Code asked to use SourceLegend to explain how the circuit breaker decides to open: it runs start-session, starts the session and gives its link -->
 <ul>
 <li>It gathers the pull request (description, threads, source and target branch) and the ticket the branch or the pull request names (description, acceptance criteria, comments), and trims them.</li>
 <li>The session reads your branch, diffed against the pull request's target. It can start with a code review too.</li>
 <li>The gathered texts are shown as chips under the session's prompt, and the session says "Started by Claude Code".</li>
 <li>Claude checks each change against the stated intent: where the code disagrees with the ticket, the story says so.</li>
-<li>What to gather is a small file you can edit, per project (<code>.claude/codestory-sources.md</code>) or for all your projects, where you name your own tools for the ticket system and the code host.</li>
+<li>What to gather is a small file you can edit, per project (<code>.claude/sourcelegend-sources.md</code>) or for all your projects, where you name your own tools for the ticket system and the code host.</li>
 <li>More context can be added to a running session later; it is used from the next question on.</li>
 </ul>
 </section>
 
-<section class="section">
+<section class="section" id="fixing-issues">
 <h2>Fixing issues</h2>
 <p>Read the story in SourceLegend, decide on the issues and mark them Fix it. Then run work-issues in Claude Code.</p>
 <ul>
@@ -50,3 +90,4 @@
 <a rel="prev" href="/feature-issues">Previous: Issues</a>
 </nav>
 </article>
+</div>

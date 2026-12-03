@@ -13,7 +13,7 @@ import { route } from '../src/router.ts';
 import { fakeDeps } from './fakes.ts';
 
 const RUNNER = join(import.meta.dirname, '../scripts/local.ts');
-const PACKAGE = 'codestory-0.1.0-linux-x64.tar.gz';
+const PACKAGE = 'sourcelegend-0.1.0-linux-x64.tar.gz';
 const INSTALL_SH = '#!/bin/sh\necho "installing SourceLegend"\n';
 
 interface Runner { base: string; lines: string[]; waitFor(match: (line: string) => boolean): Promise<string>; stop(): void }

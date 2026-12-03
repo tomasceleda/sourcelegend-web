@@ -26,7 +26,7 @@ const GOOGLE = signedIn('google', { sub: '1098', name: 'Jan Novák', email: 'jan
 const GITHUB = signedIn('github', { [NAMEID]: '1234', name: 'Jan Novák' });
 
 function tagOf(html: string): string {
-  const tag = /codestory register ([a-z0-9]+)/.exec(html)?.[1];
+  const tag = /sourcelegend register ([a-z0-9]+)/.exec(html)?.[1];
   assert.ok(tag, 'the page shows a tag');
   return tag;
 }
@@ -54,7 +54,7 @@ test('a google sign-in: registered as its email, the install line, the tag, no-s
   const tag = tagOf(html);
   assert.match(tag, /^[a-z0-9]{5,12}$/);
   assert.ok(html.includes(`curl -fsSL &#39;https://site.test/install.sh?ref=${tag}&#39; | sh -s -- ${tag}`));
-  assert.ok(html.includes(`<code>codestory register ${tag}</code>`));
+  assert.ok(html.includes(`<code>sourcelegend register ${tag}</code>`));
   assert.ok(!html.includes('Add an email address'), 'no email form when the email is known');
   assert.deepEqual(deps.recorded, [{ kind: 'registered', props: { ref: tag, provider: 'google' } }]);
 });
@@ -144,7 +144,7 @@ test('a people table that always conflicts: 503 with what to do next, and no eve
   assert.ok(
     html.includes("Registering didn&#39;t work just now. Try again in a minute; if it keeps failing, write to support@example.com."),
   );
-  assert.ok(!html.includes('codestory register'));
+  assert.ok(!html.includes('sourcelegend register'));
   assert.deepEqual(deps.recorded, []);
   assert.equal(error.mock.callCount(), 1);
 });

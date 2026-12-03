@@ -121,12 +121,20 @@ test('Home opens with the motto, the four lines and the main clip', async () => 
     'To decide, you need to understand.',
     'Understanding is now the bottleneck.',
   ];
-  const at = lines.map((line) => html.indexOf(line));
+  const text = html.replace(/<\/?strong>/g, '');
+  const at = lines.map((line) => text.indexOf(line));
   assert.ok(at.every((i) => i >= 0), String(at));
   assert.deepEqual([...at].sort((a, b) => a - b), at);
+  for (const line of [
+    '<strong>Agents write</strong>, test and review code fast.',
+    '<strong>People</strong> are there to make the <strong>decisions</strong>.',
+    'To decide, you need to <strong>understand</strong>.',
+  ]) {
+    assert.ok(html.includes(line), line);
+  }
   assert.match(html, /<p class="[^"]*\bargument-last\b[^"]*">Understanding is now the bottleneck\.<\/p>/);
   const clip = html.search(/clip-main\.gif|aria-label="SourceLegend explaining a pull request/);
-  assert.ok(clip > at[3]!, 'the main clip, after the four lines');
+  assert.ok(clip > html.indexOf('Understanding is now the bottleneck.'), 'the main clip, after the four lines');
   assert.ok(clip < html.indexOf('The slow part'), 'the main clip, before The slow part');
   assert.ok(html.includes('<a href="https://github.com/App-vNext/Polly/pull/1579">a pull request of Polly</a>'));
 });

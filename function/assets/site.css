@@ -138,6 +138,7 @@ main > .band, main > .band + section { border-top: 0; }
 main > .hero { padding-block: 40px; }
 .motto { margin-bottom: 24px; }
 .argument { margin: 0 0 8px; color: var(--ink-2); font-size: 1.1rem; }
+.argument strong { color: var(--ink); font-weight: 600; }
 .argument-last { margin-top: 20px; color: var(--ink); font: 700 clamp(1.4rem, 1.1rem + 0.8vw, 1.75rem)/1.2 var(--f-display); }
 .clip-note { margin: 10px 0 0; color: var(--ink-3); font-size: 0.875rem; }
 

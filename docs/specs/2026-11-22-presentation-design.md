@@ -229,7 +229,9 @@ The sections of each article are the owner's notes, one section per line of the 
 the builder's placing.
 
 1. **Sessions and the main chat.**
-   - *Organised into sessions.*
+   - *Organised into sessions.* The session is the main handle on a topic: it holds the question, its diagrams, its story,
+     the chat and the comments and issues together, and it is the one thing the reader comes back to. The lead and the
+     section's first paragraph say so *(user decision, 2026-12-03)*.
    - *1. Start a session by asking a question.* Clip 1. Links to the diff article, to Issues ("you can add a code review")
      and to MCP ("or you can start directly from claude").
    - *2. See the diagrams.* The main story is organised into steps; each step can have multiple diagrams. Then the owner's

@@ -178,7 +178,11 @@ SourceLegend                                               Features · Install
 5. **Install and Register**, exactly as the install design's sketch has them. *What SourceLegend sends and stores* no longer
    follows them: it is the page `/privacy` *(user decision, 2026-11-27: "add a new section Privacy policy and move there
    paragraph"; the install design, *The privacy policy*)*.
-6. The footer line of the install design, whose first link is now *Privacy policy*.
+6. **Contact** *(user decision, 2026-12-03)*: after Register, a heading and a few plain sentences that ask for feedback (what
+   works, what doesn't, what the reader would want next) and for support when something doesn't work or is unclear, with a
+   mailto link to the support address (`{{support}}`, Terraform's `support_email`, info@sourcelegend.ai in the example), the
+   same address the footer gives *(builder's call: the address comes from the setting, not written into the page)*.
+7. The footer line of the install design, whose first link is now *Privacy policy*.
 
 Home therefore has four clips (the main one and one per use) and three still images. The first two use clips may be the same
 recordings as clips 1 and 5; the third is a recording of its own, of a refactoring on the demo repository. Home has no

@@ -149,7 +149,17 @@ test('Home has its sections in order', async () => {
     'Free, on your machine, with your own Claude',
     'Install',
     'Register support, and new versions first (optional)',
+    'Contact',
   ]);
+});
+
+// Contact closes Home: feedback and support, by mail to the support address (user decision, 2026-12-03).
+test('Home ends with Contact, which asks for feedback and gives the support address', async () => {
+  const html = body(await route(get('/'), fakeDeps()));
+  const section = /<section id="contact">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+  assert.ok(section.includes('<h2>Contact</h2>'), section);
+  assert.ok(section.includes('<a href="mailto:support@example.com">support@example.com</a>'), section);
+  assert.ok(html.indexOf('<section id="contact">') > html.indexOf('<section class="install" id="install">'));
 });
 
 test('every page\'s footer links to the privacy policy, the license and the support address', async () => {
@@ -373,7 +383,7 @@ test('the install line and the text on what is sent are as before', () => {
   const home = readFileSync(join(PAGES, 'home.html'), 'utf8');
   const at = home.indexOf('<section class="install" id="install">');
   assert.ok(at > 0, 'Install comes after the presentation');
-  assert.equal(home.slice(at), INSTALL_TO_END);
+  assert.equal(home.slice(at, home.indexOf('<section id="contact">')), `${INSTALL_TO_END}\n`);
   const privacy = readFileSync(join(PAGES, 'privacy.html'), 'utf8');
   assert.ok(privacy.includes(`<h1>Privacy policy</h1>\n${SENT_AND_STORED}`), privacy);
 });

@@ -264,6 +264,9 @@ the builder's placing.
    (`docs/superpowers/specs/2026-11-21-mcp-sessions-design.md`, D50): the plugin with its skills `start-session` and
    `work-issues`, installed by the installer's question or `sourcelegend plugin install`. *(User decision, 2026-11-26: "the MCP
    is implemented already and will be merged. use the specs": the article and its teaser are public like the others.)*
+   On the teaser on Features, the points read *Add SourceLegend's MCP to Claude Code*; *Ask its skill to start a session for
+   you, right from Claude Code*; *Then another skill gets the issues and fixes them*; the article's sections keep their
+   titles *(user decision, 2026-12-03)*.
 
 **The articles' texts** are drafted in the mockup *(user decision, 2026-11-26: "Fill in the 'to write text'")*, from
 `specs/decisions.md`; the pages take them from there, and the owner reads them. Facts the drafts rest on, which the owner's

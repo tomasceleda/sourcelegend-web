@@ -358,7 +358,11 @@ call)*:
 
 Recorded 2026-12-03 after `npm run extra` spent the Claude time (the owner's word): 5 concept (a new session), 10 code-review
 (named decide until 2026-12-03, owner's request; also Home's third use, in place of the refactoring clip that was never recorded)
-and 11 ask-ai (a question to Claude in a thread).
+and 11 ask-ai (a question to Claude in a thread). Code-review was zoomed again the same day *(user decision, 2026-12-03: "It is not clearly seen that it zooms
+to an issue - 'the issue' is not visible. The issue summary is not visible.")*: the whole window, then closer on the loop and its
+mark, then the issue opened over the loop at the full 2×, its head (Issue, Low, Active, *Fix it*), R1's title and the review's
+list down to the reviewer's comment and the reply, held 4.6 s; *Fix it* is marked in the same frame (11 frames, about 28 s,
+0.74 MB).
 
 Clip 12 (MCP) happens in Claude Code's terminal, which the capture does not record: its Claude Code frames are drawn, a mocked-up
 terminal like the article's still *mcp-start*, and its SourceLegend frames are recorded *(user decision, 2026-12-03: "can you

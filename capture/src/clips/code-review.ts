@@ -23,6 +23,16 @@ const glyph = (p: Page) => codeView(p).locator('.cv-glyph');
 const wrench = (p: Page) => codeView(p).locator('.cv-glyph.cv-glyph-fix');
 /** The answer's link to the line that declares the counter. */
 const lineLink = (p: Page) => comment(p, 'can\'t go negative').locator('a.code-link[title$="ExecutionTrackingComponent.cs:10"]');
+/** Line `n`'s number in the code's margin. */
+const lineNo = (p: Page, n: number) => codeView(p).locator('.line-numbers').filter({ hasText: new RegExp(`^\\s*${n}\\s*$`), visible: true });
+/** The issue as it reads: its head (the Issue badge, severity, state, Fix it), R1's title and the review's list down to the
+ *  author's reply, under the code line above the loop it opens over (Claude's paragraph below the list is left out). The head at
+ *  HEAD_Y puts all of it in one frame at the full 2x, framed like the loop before it. */
+const issueView = (p: Page) => {
+  const first = thread(p).locator('.th-comment').first();
+  return [lineNo(p, 45), thread(p).locator('.th-head'), first.locator('.md > p').first(), first.locator('li').filter({ hasText: 'Reply:' })];
+};
+const HEAD_Y = 400;
 
 /** The code view's line numbers on screen, with their tops. */
 async function lineYs(p: Page): Promise<{ n: number; y: number }[]> {
@@ -90,16 +100,19 @@ export const codeReview: Clip = { name: 'code-review', budget: 2 * 1048576, step
     await thread(p).waitFor({ state: 'detached' });
     await codeView(p).locator('.cv-glyph.cv-glyph-folded').waitFor();
   } },
-  { note: 'the wait loop of DisposeAsync, added by the branch, with an issue mark', hold: 2600, act: async p => {
+  { note: 'the wait loop of DisposeAsync, added by the branch, with an issue mark', hold: 2200, act: async p => {
     const g = (await glyph(p).boundingBox())!;                     // drawn only: a hover's card would cover the loop's first line
     await drawPointer(p, g.x + g.width - 2, g.y + g.height - 2);   // the tip at its corner: the mark stays in sight
   } },
-  { note: 'the mark opens issue R1: Loop condition != 0 could spin on a negative count', hold: 3000,
-    zoom: p => [thread(p).locator('.th-head'), thread(p).locator('.th-comment').first()], act: async p => {
+  { note: 'closer: the mark on line 46, the loop\'s first line', hold: 1800,
+    zoom: p => [glyph(p), lineNo(p, 39), lineNo(p, 57), codeView(p).locator('.view-line').filter({ hasText: 'while (HasPendingExecutions)' })],
+    act: async () => {} },
+  { note: 'the mark opens issue R1 over the loop: Loop condition != 0 could spin on a negative count, severity, the reviewer\'s comment',
+    hold: 4600, zoom: issueView, act: async p => {
       await click(p, glyph(p));
       await thread(p).waitFor();
       await hidePointer(p);
-      await partAt(p, thread(p), await codeTop(p));
+      await partAt(p, thread(p).locator('.th-head'), HEAD_Y);
     } },
   { note: 'you ask Claude in the thread: Can the count ever go negative?', hold: 2400,
     zoom: p => [thread(p).locator('.th-comment').first().locator('p').last(), comment(p, QUESTION)], act: async p => {
@@ -136,9 +149,9 @@ export const codeReview: Clip = { name: 'code-review', budget: 2 * 1048576, step
     await hidePointer(p);
     await partAt(p, composer(p), 520);
   } },
-  { note: 'you mark the issue Fix it', hold: 2400, zoom: p => [thread(p).locator('.th-head'), thread(p).locator('.th-comment').first().locator('.th-by')],
+  { note: 'you mark the issue Fix it', hold: 2600, zoom: issueView,
     act: async p => {
-      await partAt(p, thread(p), await codeTop(p));
+      await partAt(p, thread(p).locator('.th-head'), HEAD_Y);
       const fix = thread(p).locator('button.th-fix');
       await click(p, fix);
       await thread(p).locator('button.th-fix[aria-pressed="true"]').waitFor();

@@ -152,8 +152,8 @@
 <p>Clip script: code-review</p>
 <p>Recorded 2026-12-03 (capture/src/clips/code-review.ts), from the scenes of the owner's mockup (Home, "A central place for code review"; Polly #1579, its real review).</p>
 <ol>
-<li>The flow diagram of the fix: the wait loop of DisposeAsync is an added box, green, with an issue mark on it.</li>
-<li>You click the mark: the issue opens. "R1 — Loop condition != 0 could spin on a negative count", its severity, the reviewer's comment.</li>
+<li>The flow diagram of the fix: the wait loop of DisposeAsync is an added box, green, with an issue mark on it; its code beside it, the same mark on the loop's first line.</li>
+<li>Closer on the loop and its mark. You click the mark: the issue opens over the loop, zoomed on: the Issue badge, its severity (Low) and state (Active), "R1 — Loop condition != 0 could spin on a negative count", and the reviewer's comment.</li>
 <li>You ask in the thread: "Can the count ever go negative?" Dots pulse; the wait is cut.</li>
 <li>Claude answers in the thread, with a file:line link into the code.</li>
 <li>You reply with the decision: change it to &gt; 0.</li>

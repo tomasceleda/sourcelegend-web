@@ -184,19 +184,6 @@ main > .hero { padding-block: 40px; }
 .use ul, .teaser ul, .row ul { padding-left: 20px; }
 .use li, .teaser li, .row li { margin-bottom: 6px; }
 
-.tag {
-  display: inline-block;
-  margin-bottom: 8px;
-  padding: 2px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  color: var(--warn);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 /* Free, local, your own Claude: the ink band again. */
 .band {
   display: flex;

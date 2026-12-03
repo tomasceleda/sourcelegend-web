@@ -193,7 +193,7 @@ test('Home shows the recorded ask clip in its first use', async () => {
   const html = body(await route(get('/'), fakeDeps()));
   const firstUse = html.split(/<div class="use(?: flip)?">/)[1] ?? '';
   assert.ok(firstUse.includes('/assets/clip-ask.gif'), firstUse);
-  assert.ok(firstUse.includes('<span class="tag">Most used</span>'), firstUse);
+  assert.ok(!html.includes('Most used'), 'no "Most used" label');
 });
 
 test('GET /features lists the five features in the owner\'s order, each linked to its article', async () => {

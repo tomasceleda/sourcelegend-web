@@ -264,8 +264,9 @@ the builder's placing.
    (`docs/superpowers/specs/2026-11-21-mcp-sessions-design.md`, D50): the plugin with its skills `start-session` and
    `work-issues`, installed by the installer's question or `sourcelegend plugin install`. *(User decision, 2026-11-26: "the MCP
    is implemented already and will be merged. use the specs": the article and its teaser are public like the others.)*
-   On the teaser on Features, the points read *Add SourceLegend's MCP to Claude Code*; *Ask its skill to start a session for
-   you, right from Claude Code*; *Then another skill gets the issues and fixes them*; the article's sections keep their
+   On the teaser on Features, the points read *Add SourceLegend's MCP to Claude Code*; *Ask the start-session skill to start a
+   session for you, right from Claude Code*; *Then the work-issues skill gets the issues and fixes them* (the skills named in
+   plain text, as the article names them); the article's sections keep their
    titles. The teaser's text adds: "SourceLegend sees only your code; from your Claude Code you can add what it cannot see,
    such as the pull request's description or the ticket from your project management system." *(user decision,
    2026-12-03)*.

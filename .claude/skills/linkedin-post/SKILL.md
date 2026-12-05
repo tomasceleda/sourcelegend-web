@@ -65,8 +65,8 @@ posting* up to date, and append the owner's message to its notes file.
   match, show once where they would sit in the picked draft, and name anything to watch (a claim that needs its limit from
   `facts.md`, a word that undersells). Save them at the end of `## Drafts` under `### Ideas: <what for>`.
 - **A change** (tense, length, tone). Rewrite one draft: the one the message names, else the picked one, else ask which. It
-  carries only what that draft had. Label it with the next free capital letter (`C`). When the change goes against a line of
-  `voice.md`, ask whether it holds for every post.
+  carries only what that draft had. Label it with the next free capital letter (`C`). "Back to V1, shorter" is this round, on V1. A change for
+  one draft needs no question; when it goes against a line of `voice.md`, say so and offer the lesson.
 - **Back to an earlier draft, with everything since** ("with all of it", "with all the info"). Four versions of that draft,
   from the same four angles as *more versions*, each carrying everything the owner added after it: later notes, the ideas
   they kept, the changes they asked for. Label them `V1` onwards; a later such round continues the numbers.
@@ -95,7 +95,7 @@ Run this list on each draft before it is shown or saved.
 - **Hashtag.** An event's hashtag follows the event's name where the post first names it. An event with no hashtag in
   `facts.md` and none found gets none.
 - **People.** A speaker is named only with their published talk. Anyone else from the notes (someone the owner met, and their
-  employer) appears as "a developer I talked to" unless the notes say to name them; tell the owner you left the name out. The
+  employer) appears by the role the notes give them ("a team lead I talked to") unless the notes say to name them; tell the owner you left the name out. The
   name stays in the notes file, which git ignores.
 - **Words.** English, whatever language the notes are in. The owner's words and their order, with the English corrected.
   `voice.md` holds the rest.

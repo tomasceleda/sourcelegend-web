@@ -201,7 +201,7 @@ One pattern keeps coming back: agents write the code, and we humans fall behind.
 
 Understanding is the bottleneck now.
 
-I struggle with it myself, so I'm building SourceLegend for it: a free map and walk-through of a pull request.
+I struggle with it myself, so I'm building SourceLegend for it: a map and walk-through of a pull request. It's free and runs on your machine, with your own Claude.
 sourcelegend.ai
 
 How do you keep up?

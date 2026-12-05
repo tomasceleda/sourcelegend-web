@@ -17,6 +17,14 @@ The site has two halves:
   [docs/plans/2026-11-27-presentation.md](docs/plans/2026-11-27-presentation.md) with their texts in
   [docs/plans/2026-11-27-presentation-texts.md](docs/plans/2026-11-27-presentation-texts.md).
 
+## LinkedIn posts
+
+`linkedin/` holds the owner's LinkedIn strategy, the facts a post may state, the owner's voice and the log of posts; the skill
+`/linkedin-post` turns the owner's raw notes into a post. Designed in
+[docs/specs/2026-12-04-linkedin-design.md](docs/specs/2026-12-04-linkedin-design.md), planned in
+[docs/plans/2026-12-05-linkedin.md](docs/plans/2026-12-05-linkedin.md). When a page of the site changes what the product is
+said to do, cost or need, `linkedin/facts.md` changes with it.
+
 ## The name
 
 The product is **SourceLegend**, at the domain **sourcelegend.ai** (owner's decision, 2026-11-26). *Code Story* and `codestory`

@@ -48,4 +48,7 @@ to make the decisions.", "To decide, you need to understand.", "understanding is
 
 ## Learned from edits
 
-Nothing yet.
+- 2026-12-04: Of a full draft and a short one that opened on the problem, the owner chose the full one.
+- 2026-12-04: Present tense while the event is on: "turn it into present tense. the summit is not over".
+- 2026-12-05: The product is not called a hobby project or a side project; the post says "I'm building SourceLegend for it".
+- 2026-12-05: Links are bare: `sourcelegend.ai`, no tags.

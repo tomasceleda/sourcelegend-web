@@ -19,7 +19,8 @@ owner's edits: the last section is where each lesson lands.
 - The key line stands alone on its own line.
 - A full post may run to ten short paragraphs. The owner chose the fuller draft over the short one.
 - An event's hashtag follows the event's name where the post first names it. Other hashtags, three at most, go at the end.
-- A "know me" post and a bridge end on a question the reader can answer from their own work. A "try it" post ends on the link.
+- A bridge ends on a question the reader can answer from their own work; a "know me" post on a thought or such a question.
+  A "try it" post ends on the link.
 - Talk titles and other people's words are in quotation marks, exactly as published.
 
 ## Never

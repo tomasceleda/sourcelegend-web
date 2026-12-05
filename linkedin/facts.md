@@ -56,11 +56,13 @@ One feature per "try it" post. Names and sentences are the Features page's (`fun
   Picture: `still-how-it-works.png`.
 - The whole product in one clip: `clip-main.gif` (a pull request explained: the prompt, the diagram with its changes marked,
   the walk-through, the code and an issue). (`function/pages/home.html`)
-- The clips are recorded on a pull request of Polly, an open-source library. (`function/pages/home.html`)
+- The clips are recorded on Polly, an open-source library; most show one of its pull requests. (`function/pages/home.html`)
 
 ## The owner's story
 
-The paragraph a bridge post reuses, told the same way each time (the owner's notes, 2026-12-04):
+The paragraph a bridge post reuses, told the same way each time. The owner's notes of 2026-12-04 say "I really struggled with
+the problem. So I created my [...] project for it... and it is free"; the two sentences below are Claude's wording of that
+struggle, from the first post's drafts, **for the owner to confirm once** (`linkedin/posts/2026-12-04-ai-coding-summit.md`):
 
 - The owner struggled with the problem themselves: their agents wrote more than they could follow.
 - They approved pull requests they did not really understand.
@@ -93,10 +95,11 @@ Bare, as written here: no `https://`, no `utm` tags (the owner's decision, 2026-
 
 ## Events
 
-- **AI Coding Summit Berlin** (GitNation), 2026-12-04 to 2026-12-07, in Berlin and online. The owner was there in person on
+- **AI Coding Summit Berlin** (listed by GitNation), two days: 2026-12-04 in Berlin and 2026-12-07 online. The owner was there in person on
   2026-12-04 and first called it "agentic coding summit". In-person schedule: `aicodingsummit.com/berlin/schedule-offline`;
   talks: `gitnation.com/events/ai-coding-summit-berlin/talks`. No official hashtag found on 2026-12-05.
-  - Its two days: 2026-12-04 (a Friday) in person in Berlin, 2026-12-07 online. (`aicodingsummit.com/berlin`, read 2026-12-05)
+  - 2026-12-04 was a Friday. The in-person schedule lists only that day; the online schedule
+    (`aicodingsummit.com/berlin/schedule`) lists 2026-12-07 too. (read 2026-12-04 and 05)
 
 ## Hashtags
 
@@ -111,4 +114,8 @@ Bare, as written here: no `https://`, no `utm` tags (the owner's decision, 2026-
 - "Hobby project" or "side project". (the owner's decision, 2026-12-05)
 - Anything about what SourceLegend sends and stores beyond "the details are at sourcelegend.ai/privacy".
 - That it is open source: it is closed source and free to use. (`function/pages/license.html`)
+- "Free forever", or any promise about its future price: this version is free of charge, and later versions may come with
+  other terms, including paid ones. (`function/pages/license.html`)
+- "Nothing leaves your machine": your code is not sent to SourceLegend, but the app checks for updates once a day and the
+  install is recorded. Say "there is no SourceLegend server that reads your code". (`function/pages/privacy.html`, Home)
 - A number of users, installs or customers.

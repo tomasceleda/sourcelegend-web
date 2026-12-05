@@ -16,12 +16,15 @@ Three documents in `linkedin/` are the source of truth. Read all three whole at 
 
 - **No notes and no message about a post** (`/linkedin-post` alone): ask for the notes in one line.
 - **A message about drafts that exist** (a pick, "more versions", "just ideas", a change, "back to A", a pasted final text): a
-  *later round*, below. Its post is the file in `linkedin/posts/` whose status is not `posted` and which has the label the
-  message names. When several files fit, or none, ask which post in one line.
+  *later round*, below. Its post is the one this conversation is working on. In a new conversation it is the newest file in
+  `linkedin/posts/` (by the date in its name, then by when it was last changed) whose status is not `posted` and which has
+  the label the message names, or any such file when the message names no label; a pasted final text belongs to the file
+  whose drafts it matches. Ask which post, in one line, only when two files of the same day both fit.
 - **Anything else**: new notes, the *first round*. Notes that could also be an idea for an open post are a new post; say so in
   one line, so the owner can redirect.
 
-A turn that ends in a question to the owner writes no file.
+A turn that only asks for the notes, which post or which draft writes no file. A proposed lesson is an offer, made after the
+round's files are written.
 
 ## The first round
 
@@ -31,9 +34,10 @@ A turn that ends in a question to the owner writes no file.
 3. **Look up what the notes name.** For a named event, take what `facts.md` holds under *Events* and find the rest on the
    web: its official name, its dates, its hashtag, and the schedule of the owner's day there, with the talks whose published
    titles touch the post's point. Search with the event's name only; a person, an employer and the rest of the notes are never
-   searched. Add what you find to the event's entry in `facts.md`, with its address and the date you read it. When the event
-   cannot be found or the web cannot be reached, say so, write from the notes and `facts.md` alone, add nothing to `facts.md`,
-   and take the tense from the notes. Notes that name no event need no lookup.
+   searched. Add what you find to `facts.md` under *Events* and *Hashtags*, with its address and the date you read it. When the
+   event cannot be found or the web cannot be reached, say so, write from the notes and `facts.md` alone, and add nothing to
+   `facts.md`. Notes that name no event need no lookup.
+   **Tense:** draft in the tense of the notes ("was at" is past, "I'm at" is present).
 4. **Write two drafts that differ in shape**: A full, B short or opening elsewhere. Give each one line naming its angle.
 5. **Check each draft** against the list in *Every draft*, and fix it until every line holds.
 6. **Save.** The notes go to `linkedin/notes/<date>-<slug>.md`, the drafts to `linkedin/posts/<date>-<slug>.md` in the layout
@@ -43,8 +47,10 @@ A turn that ends in a question to the owner writes no file.
    **Before you post**, the list of what only the owner can check; the media to attach; whether the Company Page reposts it;
    the two files' paths.
 
-When *Every draft* strikes everything the notes asked for, write no draft: say what was struck and why, and offer in one line
-the nearest post that `facts.md` supports.
+When *Every draft* strikes everything the notes asked for, write no draft and no file: say what was struck and why, and offer
+in one line the nearest post that `facts.md` supports.
+
+Committing `linkedin/posts/` and the edits to `facts.md` and `voice.md` is the owner's step.
 
 **Media.** A try it post takes its feature's clip, by file name from `facts.md`'s *Features*. A post about an event or a
 conversation takes a photo the owner took, with `clip-main.gif` as the fallback for a bridge.
@@ -57,7 +63,7 @@ says the page reposts once it exists.
 Tell which of these the owner's message is and do that one. Append new drafts to the post's file, bring its *Check before
 posting* up to date, and append the owner's message to its notes file.
 
-- **A pick** ("I like A"). Set the status to `picked A`. Write no draft.
+- **A pick** ("I like A", a bare "go back to A"). Set the status to `picked A`. Write no draft.
 - **More versions of a draft.** Four versions, each from a different angle named in its heading: the evidence (what was said
   or shown), the owner's story first, a question the event or topic raised, short. Label them from the draft they come from
   (`A1` to `A4`, continuing the numbers if some exist). Say which you would post and why.
@@ -69,7 +75,8 @@ posting* up to date, and append the owner's message to its notes file.
   one draft needs no question; when it goes against a line of `voice.md`, say so and offer the lesson.
 - **Back to an earlier draft, with everything since** ("with all of it", "with all the info"). Four versions of that draft,
   from the same four angles as *more versions*, each carrying everything the owner added after it: later notes, the ideas
-  they kept, the changes they asked for. Label them `V1` onwards; a later such round continues the numbers.
+  they kept, the changes they asked for. Label them `V1` onwards; a later such round continues the numbers. Set the status back to `drafting`: the earlier pick
+  is superseded until the owner picks a version.
 - **The posted text.** Store it under `## Posted` with the label of the draft it is closest to, and set the status to
   `posted <today>`. In the notes file write one line pointing at `## Posted`. Compare the text with that draft: for each edit
   that shows a preference, propose a lesson.
@@ -91,12 +98,14 @@ Run this list on each draft before it is shown or saved.
   conclusion) is yours: keep at most one per draft and quote it under *Before you post* for the owner to confirm.
 - **What only the owner knows is listed** under *Before you post*, not written into the draft: a hashtag not confirmed; each
   named talk, with "delete if you did not see it"; a word that depends on the day of posting ("today", "yesterday"); the
-  tense, when the event still runs but the owner's day there may be over.
-- **Hashtag.** An event's hashtag follows the event's name where the post first names it. An event with no hashtag in
-  `facts.md` and none found gets none.
+  tense, whenever the post is about an event ("I'm at" holds only on the owner's day there); an event's name and dates, when
+  the lookup did not confirm them.
+- **Hashtag.** Placed as `voice.md` says. An event with no hashtag in `facts.md` and none found gets none.
 - **People.** A speaker is named only with their published talk. Anyone else from the notes (someone the owner met, and their
-  employer) appears by the role the notes give them ("a team lead I talked to") unless the notes say to name them; tell the owner you left the name out. The
-  name stays in the notes file, which git ignores.
+  employer) appears by the role the notes give them ("a team lead I talked to"), else as "someone I talked to", unless the
+  notes say to name them. The name and the employer appear nowhere in what is committed: the post file with its title and
+  check list, its file name, `facts.md`. Say in your answer that you left them out; they stay in the notes file, which git
+  ignores.
 - **Words.** English, whatever language the notes are in. The owner's words and their order, with the English corrected.
   `voice.md` holds the rest.
 - **Product.** SourceLegend appears as much as the post's kind allows (`strategy.md`). "Free" comes with where it runs. Links

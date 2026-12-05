@@ -2,16 +2,18 @@
 
 - Date: 2026-12-04
 - Kind: bridge
-- Status: picked A
+- Status: drafting
 - Check before posting:
   - The hashtag `#AICodingSummit` is unconfirmed: search LinkedIn for what people at the event use.
   - A1, A5 and V3 name talks ("When the Agent Ships and Nobody Reviews", "It Said It Was Done", "A Test That Passes for the
     Wrong Reason"); A2 quotes a talk's title ("Agentic AI Can Modernize It. But can you Prove it Did?"); A3 names a discussion
     ("The Future of the Developer: Craft and Competence in the Age of AI"). Delete any you did not see.
-  - A, B and A1 to A5 were written before the owner's decisions of 2026-12-05: A5 and the Ideas say "side project" or "hobby
-    project", which a post no longer says. V1 to V4 are current.
-
-Written by hand with the owner on 2026-12-04 and 05, before the `/linkedin-post` skill existed.
+  - The tense: V1 to V4 and A5 say "I'm at the AI Coding Summit in Berlin", and A1 and A3 say "today". That held on
+    2026-12-04, your day there. Posted later, it is "I was at" and "kept coming back"; ask for a past-tense version.
+  - "My agents write more than I can follow" and "approving pull requests I don't really understand" are Claude's wording of
+    your "I really struggled with the problem". Confirm that they are true of you: every later bridge post reuses them.
+  - Use V1 to V4. The owner picked A on 2026-12-04; the drafts before V1 predate the decisions of 2026-12-05 (A5 and the
+    Ideas still say "side project" or "hobby project").
 
 ## Drafts
 

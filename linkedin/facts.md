@@ -53,6 +53,7 @@ One feature per "try it" post. Names and sentences are the Features page's (`fun
   Clip: `clip-mcp.gif`.
 - **How it works.** A small server on your machine that runs your own Claude Code inside your project. It sees your CLAUDE.md,
   rules and context with no extra setup; sessions are kept in a local database. Article: `sourcelegend.ai/how-it-works`.
+  Picture: `still-how-it-works.png`.
 - The whole product in one clip: `clip-main.gif` (a pull request explained: the prompt, the diagram with its changes marked,
   the walk-through, the code and an issue). (`function/pages/home.html`)
 - The clips are recorded on a pull request of Polly, an open-source library. (`function/pages/home.html`)
@@ -87,13 +88,15 @@ Bare, as written here: no `https://`, no `utm` tags (the owner's decision, 2026-
 
 - SourceLegend, one word, capital S and L. Claude Code. Pull request, not PR, in a post's running text.
 - The owner is the founder of SourceLegend and writes in the first person.
-- The Company Page on LinkedIn is named SourceLegend; tag it as `@SourceLegend` once the owner has created it.
+- The Company Page on LinkedIn is named SourceLegend. **It does not exist yet** (2026-12-05); when the owner says it does,
+  this line changes and posts tag it as `@SourceLegend`.
 
 ## Events
 
 - **AI Coding Summit Berlin** (GitNation), 2026-12-04 to 2026-12-07, in Berlin and online. The owner was there in person on
   2026-12-04 and first called it "agentic coding summit". In-person schedule: `aicodingsummit.com/berlin/schedule-offline`;
   talks: `gitnation.com/events/ai-coding-summit-berlin/talks`. No official hashtag found on 2026-12-05.
+  - Its two days: 2026-12-04 (a Friday) in person in Berlin, 2026-12-07 online. (`aicodingsummit.com/berlin`, read 2026-12-05)
 
 ## Hashtags
 

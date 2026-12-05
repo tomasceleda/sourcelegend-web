@@ -15,7 +15,7 @@ The owner's steps, once:
 - [ ] Create the Company Page **SourceLegend**: the logo from `oauth-logo/sourcelegend-512.png`, the tagline "Agents write the
   code. You read the legend.", the website `sourcelegend.ai`.
 - [ ] On the owner's profile, add the current position *Founder* at that page.
-- [ ] Tell Claude the page exists, so posts start tagging `@SourceLegend`.
+- [ ] Tell Claude the page exists: `facts.md`'s *Names* then says so, and posts start tagging `@SourceLegend`.
 
 ## The three kinds
 

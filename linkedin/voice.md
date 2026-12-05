@@ -9,7 +9,8 @@ owner's edits: the last section is where each lesson lands.
 - The owner's struggle is told as their own ("I catch myself approving pull requests I don't really understand"), not as the
   reader's problem ("you are probably merging code you don't understand").
 - The problem is the trade's. A post never says "you need this product"; it says what the owner is building and why.
-- Present tense while an event is still on ("I'm at", "keeps coming back"); past tense once it is over.
+- Present tense while an event is still on ("I'm at", "keeps coming back"); past tense once it is over. When the event still
+  runs but the owner's own day there has passed, the owner says which.
 - Statements, not teasers. The first line says where the owner is or what they think.
 
 ## Shape
@@ -17,7 +18,7 @@ owner's edits: the last section is where each lesson lands.
 - Short paragraphs, one thought each, a blank line between them.
 - The key line stands alone on its own line.
 - A full post may run to ten short paragraphs. The owner chose the fuller draft over the short one.
-- An event's hashtag sits in the first line, after the event's name. Other hashtags, three at most, go at the end.
+- An event's hashtag follows the event's name where the post first names it. Other hashtags, three at most, go at the end.
 - A "know me" post and a bridge end on a question the reader can answer from their own work. A "try it" post ends on the link.
 - Talk titles and other people's words are in quotation marks, exactly as published.
 

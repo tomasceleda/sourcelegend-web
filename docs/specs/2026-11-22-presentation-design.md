@@ -238,8 +238,15 @@ the builder's placing.
      section's first paragraph say so *(user decision, 2026-12-03)*.
    - *1. Start a session by asking a question.* Clip 1. Links to the diff article, to Issues ("you can add a code review")
      and to MCP ("or you can start directly from claude").
-   - The teaser on Features adds a point after this one, *See the overview first, then walk through different aspects of
-     the topic*, which the article has no section of its own for *(user decision, 2026-12-03)*.
+     It ends with *The summary diagram, then the walk-through* *(user decision, 2026-12-03)*: the session opens on a summary
+     diagram (the overview of the classes the question is about and the related classes they work with, not the whole
+     codebase), with the walk-through's steps beside it; Home's `map` still shows it. Then how to go through the steps, only
+     as the product records it built (`specs/diagram_features.md` §6; D36, D47, D54): a click on a step or the arrow keys, the
+     next step's button at the end of a step, the step's classes and connections lit and the rest dimmed (or the view the step
+     opens on), Escape back to the summary. A TODO in the page asks for the `ask` clip to be recorded again, perhaps as a
+     still of a new session with the Explain… dialog open.
+   - The teaser on Features has a point for that section, *See the overview first, then walk through different aspects of
+     the topic* *(user decision, 2026-12-03)*.
    - *2. See the diagrams.* The main story is organised into steps; each step can have multiple diagrams. Then the owner's
      four: *Dig deeper* (clip 3), *Ask AI* (clip 11: a thread on an item; comments have no article of their own), *See the
      diffs in the diagrams* (clip 2, with a link to the diff article), *Go to the code* (clip 6).

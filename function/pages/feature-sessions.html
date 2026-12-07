@@ -57,21 +57,37 @@
 <li>Step 3: its classes marked on the map.</li>
 </ol>
 </div>
+<!-- TODO: regenerate the ask clip. It could be just a static image instead: a new session with the Explain… dialog open. -->
 </div>
 <ul>
 <li>Ask about a change ("Explain the changes on this branch") or about code that is already there ("How does retry work?").</li>
 <li>Explain… helps you write the prompt: it asks what you want explained and what to focus on (data flow, error handling, your own words), and writes the prompt into the box.</li>
-<li>The diagram shows the classes your question is about and the related classes they work with, not the whole codebase. All Classes is one tab away.</li>
 <li>If Claude cannot do what the prompt asks, no session is wasted: your next message simply is the first prompt again.</li>
 <li>To ask about a pull request or a branch, pick it first: <a href="/feature-diffs">Pull requests and git diffs</a>.</li>
 <li>You can add a code review to the session: <a href="/feature-issues">Issues</a>.</li>
 <li>Or start directly from Claude Code, which brings the ticket and the pull request's description along: <a href="/feature-mcp">installing MCP</a>.</li>
 </ul>
+
+<div class="row">
+<div>
+<h3>The summary diagram, then the walk-through</h3>
+<p>The session opens on a summary diagram: an overview of the classes your question is about and the related classes they work with, not the whole codebase. All Classes is one tab away.</p>
+<p>Beside it is the walk-through: the story, in numbered steps.</p>
+</div>
+<!-- still: map | The summary diagram of a change in Polly: the changed classes and the related classes they work with, and the walk-through's steps beside it -->
+</div>
+<p>To go through the steps:</p>
+<ul>
+<li>Click a step in the walk-through, or press the left and right arrow keys.</li>
+<li>At the end of a step, the next one is a button with its title.</li>
+<li>On each step the diagram lights up the classes and connections the step talks about and dims the rest, or opens the view that explains the step best.</li>
+<li>Escape takes you back to the summary diagram.</li>
+</ul>
 </section>
 
 <section class="section" id="see-the-diagrams">
 <h2>2. See the diagrams</h2>
-<p>The main story is organised into numbered steps. Each step has a short text and lights up the classes and connections it talks about; the arrow keys move from step to step. A step can have multiple diagrams:</p>
+<p>Each step of the walk-through has a short text, and a step can have multiple diagrams:</p>
 <ul>
 <li><strong>Structure</strong>: the classes, their members and the typed connections between them.</li>
 <li><strong>Control flow</strong>: what a method does, block by block, with its callers above and its result below.</li>
